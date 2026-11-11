@@ -201,9 +201,19 @@ Distribution sur les 394 entrées :
 | Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
 
 Les 97 entrées à `0` occupent les index 256 à 383 et portent les Médalliums
-**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…), et le seul
-`8` est Papilmitation. C'est cette sentinelle qui valide le champ : une classe
-de rareté ne se viderait pas exactement sur la liste des boss.
+**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…). C'est cette
+sentinelle qui valide le champ : une classe de rareté ne se viderait pas
+exactement sur la liste des boss.
+
+**Le seul `8` n'est pas un Yo-kai rare.** C'est l'entrée 254 : Médallium 244,
+tribu `0`, et des statistiques de boss (PV **8500**, FOR 360, ESP 420, DEF 190,
+VIT 300) là où une espèce normale tient dans 20-40. La littérature `[externe,
+non vérifiée ici]` l'identifie comme **Ogralos**, pas comme Papilmitation.
+
+Il porte donc le palier le plus dur (`1/1024`) tout en restant non recrutable.
+Ce n'est pas contradictoire : `IsDesireFriend` refuse un boss sur ses `flags`
+dans `chara_base` **avant** de lire le taux d'amitié. Le palier d'une entrée de
+boss ne sert jamais — il n'existe que parce que la table est uniforme.
 
 L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas**
 dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le

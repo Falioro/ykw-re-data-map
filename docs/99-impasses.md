@@ -160,6 +160,21 @@ La leçon est la même que pour l'écart 7 → 1 : avant de conclure « ce n'est
 le même fichier », il faut se demander *de quelle révision* on parle. L'ARC0
 contient deux `chara_param`, de tailles d'enregistrement différentes.
 
+**« Le seul Yo-kai de palier `8` est Papilmitation. »**
+Faux, et cette erreur a vécu une journée dans `docs/03`. L'entrée 254 a la
+**tribu `0`**, le Médallium **244** et des statistiques de boss — PV `8500`,
+FOR `360`, ESP `420` — là où une espèce normale tient dans 20-40. C'est Ogralos,
+pas un Yo-kai rare.
+
+Test qui tranche, sans émulateur : lire `+0x1C` (tribu) et `+0x20` (PV) de
+l'entrée à `+0x34 == 8`. Une tribu hors `1..8` suffit à disqualifier l'entrée
+comme espèce jouable.
+
+La leçon dépasse le champ : un palier de difficulté n'a de sens que pour une
+entrée recrutable. Sur un boss, il est là parce que la table est uniforme, et
+`IsDesireFriend` l'ignore de toute façon — elle refuse les boss sur leurs
+`flags` de `chara_base` avant de lire le taux.
+
 **« Les huit hashes du recrutement sont dans le binaire. »**
 Six sur huit. `0xABCB4EE6`, `0xD854C36D`, `0x0EEE0DA5`, `0x1DD878BF`,
 `0xFFE7D897` et `0xD73492CD` sont présents ; `0xB69495A4` (antipathie) et
