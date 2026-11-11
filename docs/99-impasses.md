@@ -62,3 +62,30 @@ l'exécution du script. Chercher dans le code, pas dans le `.xq`.
 **« Un écart de 20 octets dans les offsets est anodin. »**
 Non : il fait lire les stats d'une entrée voisine. Toujours valider par
 `count × stride == section` avant de publier une table.
+
+## Sur le code exécutable et l'aléa (session du 11/11)
+
+**« Le `.code` de l'ExeFS est compressé en BLZ. »**
+Faux, en tout cas pas sous cette forme. Deux conventions d'en-tête BLZ testées
+sur les 32 768 premiers offsets du fichier : **zéro flux valide**. La vraie
+compression est un **LZSS inverse** à pied de 8 octets, qui se décode à rebours
+depuis la fin du fichier — le décodeur est dans `tools/lzss.py` et sort les
+5 242 880 octets attendus. Le piège : les 4 premiers octets ressemblent à du
+code ARM parce que le tampon de sortie commence comme une copie du flux.
+
+**« Le LCG du jeu décide du recrutement. »**
+Non étayé. Un combat complet, avec surveillance en lecture de la classe
+d'amitié, n'a produit que deux tirages : `[-2, 3]` et `[100, 127]`. Un jet de
+recrutement se comparerait à un seuil de classe, donc un intervalle du type
+`[0, 1000]`. Voir [06-rng](06-rng.md).
+
+**« La classe d'amitié est lue par le code de recrutement à `0x002619DC`. »**
+Faux : ce chemin **remplit une structure** (appel virtuel, écriture de champs
+`u16`) pour l'affichage. La lecture de `[r0, #0x17]` y est réelle — elle valide
+l'offset du champ dans la structure runtime — mais elle ne décide de rien.
+
+**« Tracer le RNG avec un point d'arrêt ne change que la vitesse. »**
+Faux : la graine est réamorcée depuis `GetSystemTick`. Chaque arrêt décale
+l'horloge lue, donc la séquence observée n'est pas celle d'une partie non
+instrumentée. Une trace sur le consommateur par frame fait en plus tomber
+l'émulation de 100 % à 60 %.

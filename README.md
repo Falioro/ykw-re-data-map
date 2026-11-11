@@ -34,6 +34,7 @@ what `tools/validate.py` is for.
 | 03 | [Tables](docs/03-tables.md) | capsule, params, encounters | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
 | 05 | [Save](docs/05-save.md) | `game1.yw` | ❌ |
+| 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
