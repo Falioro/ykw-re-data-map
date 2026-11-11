@@ -1,6 +1,6 @@
 # ykw-re-data-map
 
-French | English
+French | English (README.en.md)
 
 Notes de reverse engineering et cartographie des données de Yo-kai Watch : structures, fonctions, fichiers et responsabilités.
 
