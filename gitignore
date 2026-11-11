@@ -1,0 +1,39 @@
+# Rien du jeu, jamais.
+*.3ds
+*.cci
+*.cia
+*.cxi
+*.app
+*.tmd
+*.ncch
+*.exefs
+*.romfs
+
+# Extraits volumineux
+yw1_a.fa
+*.fa
+romfs/
+exefs/
+out/
+
+# Sauvegardes
+*.yw
+game1.yw
+save/
+data/00000001/
+
+# Dumps mémoire et code
+ram_*.bin
+*_code*.bin
+*.dmp
+
+# Divers
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
