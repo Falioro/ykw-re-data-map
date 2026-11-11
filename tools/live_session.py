@@ -71,6 +71,27 @@ def build_gdb_args(gdb: str, port: int, reads: list[tuple[int, int]]) -> list[st
     return args
 
 
+def filter_addresses(
+    segments: list[tuple[str, int, int]], addresses: list[int]
+) -> tuple[list[tuple[int, str]], list[int]]:
+    """Sépare les adresses lisibles de celles qui feraient tomber la cible.
+
+    Une adresse est lisible si elle tombe dans un segment que l'exheader
+    déclare chargé. La borne haute est exclue. C'est ce filtre qui évite de
+    demander `0x08000000` avant que le tas linéaire existe — la lecture fautive
+    qui laissait la cible arrêtée et faisait mourir l'émulateur.
+    """
+    kept: list[tuple[int, str]] = []
+    refused: list[int] = []
+    for address in addresses:
+        name = next((n for n, start, end in segments if start <= address < end), None)
+        if name is None:
+            refused.append(address)
+        else:
+            kept.append((address, name))
+    return kept, refused
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rom", type=Path, required=True, help="dump .3ds (non chiffré)")
@@ -87,17 +108,13 @@ def main(argv: list[str]) -> int:
     for name, start, end in segments:
         print(f"  {name:<10} {start:#010x} .. {end:#010x}")
 
-    reads: list[tuple[int, int]] = []
-    refused = 0
-    for raw in args.read:
-        addr = int(raw, 0)
-        inside = next((n for n, s, e in segments if s <= addr < e), None)
-        if inside is None:
-            print(f"  refusé : {addr:#010x} hors des segments mappés au chargement")
-            refused += 1
-            continue
-        print(f"  lecture {addr:#010x} ({args.words} mots, segment {inside})")
-        reads.append((addr, args.words))
+    kept, refused_addresses = filter_addresses(segments, [int(raw, 0) for raw in args.read])
+    for address in refused_addresses:
+        print(f"  refusé : {address:#010x} hors des segments mappés au chargement")
+    for address, name in kept:
+        print(f"  lecture {address:#010x} ({args.words} mots, segment {name})")
+    reads: list[tuple[int, int]] = [(address, args.words) for address, _ in kept]
+    refused = len(refused_addresses)
 
     if not reads and args.read:
         print("aucune adresse valide : rien à lire", file=sys.stderr)
