@@ -203,3 +203,14 @@ borne haute entre `79 999` et `10 239 999`. Le wrapper
 `((max - min + 1) × rand16) >> 16` déborde bien au-delà de 65 535. C'est
 pourquoi la surveillance du consommateur par frame n'a jamais vu le jet : ce
 n'est pas le bon appelant du générateur.
+
+
+**« `+0x34` est l'index de la classe d'amitié. »**
+Faux, et c'est une erreur qui a structuré la page `03` pendant une journée. Le
+descripteur à six nibbles est au champ **#27 (`+0x80`)** : huit échelles, zéro
+sur les 97 boss. `+0x34` ne concorde avec le premier nibble que sur 136 entrées,
+donc il mesure autre chose.
+
+Test qui tranche : `u32 @ +0x80`, décalé de 28 bits, doit égaler la classe — et
+les sept échelles non nulles (`123456`, `223456`, `334567`, `444567`, `555678`,
+`666678`, `777788`) doivent apparaître, ce qui n'est pas le cas de `+0x34`.

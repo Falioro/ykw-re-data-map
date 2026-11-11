@@ -111,6 +111,35 @@ observée sur les wikis, et elle est ici en une instruction.
 chargeur convertit neuf `int32` en une structure plus compacte où le
 dénominateur est un `int16` (`ldrh r7, [r5]` dans l'appelant).
 
+## Le descripteur est au champ 27 (`+0x80`)
+
+`func_6` lit le descripteur à `param + 0x1C`. Ce n'est pas là que le fichier le
+range : c'est le champ **#27**, à `+0x80`, qui porte six nibbles — exactement la
+forme que la fonction consomme.
+
+| Valeur | Entrées | Nibbles, de 0 à 5 exemplaires |
+|---|---|---|
+| `0x555678..` | 51 | 5, 5, 5, 6, 7, 8 |
+| `0x666678..` | 42 | 6, 6, 6, 6, 7, 8 |
+| `0x444567..` | 39 | 4, 4, 4, 5, 6, 7 |
+| `0x223456..` | 32 | 2, 2, 3, 4, 5, 6 |
+| `0x334567..` | 27 | 3, 3, 4, 5, 6, 7 |
+| `0x123456..` | 26 | 1, 2, 3, 4, 5, 6 |
+| `0x777788..` | 6 | 7, 7, 7, 8, 8, 8 |
+| `0` | 164 | — |
+
+**Huit échelles** : sept non nulles et le zéro. C'est la classe de recrutement,
+et les **97 boss** ont tous `0` — donc `NULL`, donc jamais recrutables, la même
+exclusion que celle observée sur `+0x34`.
+
+L'octet bas du champ prend sept valeurs (`0, 5, 10, 20, 30, 40, 50`) : il ne
+fait pas partie de l'échelle.
+
+**Conséquence, et elle est gênante** : `+0x34`, que ce dépôt appelait « index
+d'amitié », n'est pas la classe de recrutement. Il ne concorde avec le premier
+nibble que sur 136 entrées sur 394. Son rôle reste **[ouvert]** — et la
+distribution publiée dans `docs/03` décrit autre chose que le taux.
+
 ## Ce que la table n'explique pas
 
 **L'effet du nombre d'exemplaires possédés.** La documentation publique décrit

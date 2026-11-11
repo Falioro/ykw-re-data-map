@@ -187,6 +187,12 @@ Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
 ### `+0x34` est un index dans la table d'amitié
 
+> **Correction** : ce n'est pas la classe de recrutement. Le descripteur à six
+> nibbles est au champ **#27 (`+0x80`)**, et `+0x34` ne concorde avec son
+> premier nibble que sur 136 entrées. Les chiffres ci-dessous restent exacts —
+> ils décrivent `+0x34` — mais attribuer ce champ au taux d'amitié était faux.
+> Voir [07](07-friend-rate.md).
+
 MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. Ce n'est
 ni un taux, ni un descripteur compressé : le mot vaut `1`, `4`, `7`… c'est un
 **entier de 0 à 8**, index direct dans les neuf lignes de
