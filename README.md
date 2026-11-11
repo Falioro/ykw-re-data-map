@@ -33,7 +33,7 @@ what `tools/validate.py` is for.
 | 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | 🟡 |
 | 03 | [Tables](docs/03-tables.md) | capsule, params, encounters | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
-| 05 | [Save](docs/05-save.md) | `game1.yw` | 🟡 |
+| 05 | [Save](docs/05-save.md) | `game1.yw` | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table, nine classes | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
@@ -50,6 +50,7 @@ data/     the map's data, machine-readable
 tools/    the scripts
   validate.py     re-checks tables.json against extracted files
   friend_rate.py  reads the befriend table out of chara_param
+  yw_sections.py  walks the save section tree
 ```
 
 ## Quick start
@@ -75,7 +76,7 @@ French):
 capsule_config.cfg.bin
   [ok]   taille 24032
   [ok]   data_size = 23744 @0x04
-  [ok]   CAPSULE_ITEM_INFO : 359 entrées x 52 o
+  [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o
   [ok]   hash d'arbre 0x8e7c5f77 sur 359/359
   [ok]   somme A..E == 100 sur 359/359
   [ok]   séparateur d'arbre 0xffffff00 @0x490c

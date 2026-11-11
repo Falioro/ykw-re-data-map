@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "target": {
     "game": "Yo-kai Watch (3DS)",
     "region": "EU",
@@ -8,40 +8,68 @@
   },
   "header": {
     "nodes_at": "0x00",
-    "data_size_at": "0x04",
+    "string_table_at": "0x04",
     "first_tree_count_at": "0x18",
     "first_entry": "0x1C",
-    "data_base": "0x30",
-    "note": "data_size est mesuré depuis 0x30 : 0x30 + data_size = début de la table des noms"
+    "note": "0x04 donne l'offset de la table des chaînes ; les nœuds portent en +0x10 le crc32 de leur nom suivi de _BEGIN"
   },
   "files": [
     {
       "id": "capsule_config",
       "path": "capsule_config.cfg.bin",
-      "aliases": ["capsule_config.cfg.bin"],
+      "aliases": [
+        "capsule_config.cfg.bin"
+      ],
       "size": 24032,
       "nodes": 681,
       "data_size": 23744,
       "doc": "docs/03-tables.md",
       "trees": [
         {
-          "name": "CAPSULE_ITEM_INFO",
+          "name": "CAPSULE_CONFIG_INFO",
           "hash": "0x8E7C5F77",
           "count": 359,
           "entry_base": "0x1C",
           "stride": 52,
           "hash_offset": 0,
           "checks": [
-            { "kind": "sum", "offset": "0x20", "count": 5, "expect": 100, "label": "somme A..E == 100" },
-            { "kind": "separator", "expect": "0xFFFFFF00" }
+            {
+              "kind": "sum",
+              "offset": "0x20",
+              "count": 5,
+              "expect": 100,
+              "label": "somme A..E == 100"
+            },
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
           ]
+        },
+        {
+          "name": "CAPSULE_RATE_DATA",
+          "hash": "0x6DE7D080",
+          "count": 25,
+          "entry_base": "0x4930",
+          "stride": 16,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ],
+          "count_at": "0x492C"
         }
       ]
     },
     {
-      "id": "chara_param",
+      "id": "chara_param_001",
       "path": "chara_param_0.01.cfg.bin",
-      "aliases": ["chara_param_0.01.cfg.bin", "chara_param01_raw.bin"],
+      "aliases": [
+        "chara_param_0.01.cfg.bin",
+        "chara_param01_raw.bin"
+      ],
       "size": 105488,
       "nodes": 700,
       "data_size": 104912,
@@ -55,22 +83,85 @@
           "stride": 220,
           "hash_offset": 0,
           "checks": [
-            { "kind": "separator", "expect": "0xFFFFFF00" }
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
           ]
+        },
+        {
+          "name": "CHARA_FRIEND_RATE_INFO",
+          "hash": "0x9DC1AD51",
+          "count": 9,
+          "entry_base": "0x19838",
+          "stride": 44,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ],
+          "count_at": "0x19834"
+        }
+      ]
+    },
+    {
+      "id": "chara_param_002",
+      "path": "chara_param_0.02.cfg.bin",
+      "aliases": [
+        "chara_param_0.02.cfg.bin"
+      ],
+      "size": 107968,
+      "nodes": 704,
+      "data_size": 107392,
+      "archive_offset": "0x202F2390",
+      "doc": "docs/03-tables.md",
+      "trees": [
+        {
+          "name": "CHARA_PARAM_INFO",
+          "hash": "0x4BC0A14A",
+          "count": 398,
+          "entry_base": "0x1C",
+          "stride": 224,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        },
+        {
+          "name": "CHARA_FRIEND_RATE_INFO",
+          "hash": "0x9DC1AD51",
+          "count": 9,
+          "entry_base": "0x1A1E0",
+          "stride": 44,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ],
+          "count_at": "0x1A1DC"
         }
       ]
     },
     {
       "id": "enc_chr_act_prm",
       "path": "enc_chr_act_prm.cfg.bin",
-      "aliases": ["enc_chr_act_prm.cfg.bin"],
+      "aliases": [
+        "enc_chr_act_prm.cfg.bin"
+      ],
       "size": 4896,
       "nodes": 238,
       "data_size": 4768,
       "doc": "docs/03-tables.md",
       "trees": [
         {
-          "name": "ENC_CHR_ACT_PRM",
+          "name": "ENC_CHR_PRM_INFO",
           "hash": "0x83FB3FA8",
           "count": 236,
           "entry_base": "0x1C",
@@ -87,7 +178,10 @@
               "min_matches": 230,
               "label": "B == 3*A + 0.3 (233/236 attendus)"
             },
-            { "kind": "separator", "expect": "0xFFFFFF00" }
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
           ]
         }
       ]

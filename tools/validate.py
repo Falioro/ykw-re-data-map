@@ -92,7 +92,12 @@ def check_tree(buf: bytes, tree: dict, rep: Report) -> None:
     want_hash = num(tree["hash"])
     name = tree.get("name", "arbre")
 
-    rep.expect(u32(buf, 0x18), count, f"{name} : compte à 0x18")
+    # Le compte du premier arbre est à 0x18 ; ceux des arbres suivants sont
+    # dans la valeur de leur nœud `_BEGIN`, à `entry_base - 4`. Un arbre sans
+    # `count_at` n'est pas contrôlé de ce côté.
+    count_at = tree.get("count_at", "0x18")
+    if count_at:
+        rep.expect(u32(buf, num(count_at)), count, f"{name} : compte à {count_at}")
     rep.good(f"{name} : {count} entrées x {stride} o depuis {tree['entry_base']}")
 
     bad_hashes = [

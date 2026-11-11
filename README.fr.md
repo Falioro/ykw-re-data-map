@@ -33,7 +33,7 @@ c'est à ça que sert `tools/validate.py`.
 | 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | 🟡 |
 | 03 | [Tables](docs/03-tables.md) | capsule, paramètres, rencontres | 🟡 |
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
-| 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | 🟡 |
+| 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | ✅ |
 | 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes de recrutement | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
@@ -50,6 +50,7 @@ data/     les données de la carte, lisibles par machine
 tools/    les scripts
   validate.py     re-vérifie tables.json sur des fichiers extraits
   friend_rate.py  lit la table d'amitié dans chara_param
+  yw_sections.py  parcourt l'arbre des sections d'une sauvegarde
 ```
 
 ## Démarrage rapide
@@ -74,7 +75,7 @@ compare aux valeurs de `data/tables.json`. Sortie attendue :
 capsule_config.cfg.bin
   [ok]   taille 24032
   [ok]   data_size = 23744 @0x04
-  [ok]   CAPSULE_ITEM_INFO : 359 entrées x 52 o
+  [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o
   [ok]   hash d'arbre 0x8e7c5f77 sur 359/359
   [ok]   somme A..E == 100 sur 359/359
   [ok]   séparateur d'arbre 0xffffff00 @0x490c
