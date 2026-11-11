@@ -92,6 +92,16 @@ def check_tree(buf: bytes, tree: dict, rep: Report) -> None:
     want_hash = num(tree["hash"])
     name = tree.get("name", "arbre")
 
+    # Un fichier tronqué, ou un spec trop ambitieux, doit être signalé — pas
+    # provoquer une lecture hors tampon.
+    needed = base + count * stride + 8
+    if needed > len(buf):
+        rep.bad(
+            f"{name} : entrées jusqu'à 0x{needed:X}, au-delà du fichier "
+            f"(0x{len(buf):X})"
+        )
+        return
+
     # Le compte du premier arbre est à 0x18 ; ceux des arbres suivants sont
     # dans la valeur de leur nœud `_BEGIN`, à `entry_base - 4`. Un arbre sans
     # `count_at` n'est pas contrôlé de ce côté.
