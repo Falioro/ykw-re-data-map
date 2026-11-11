@@ -43,30 +43,42 @@ la table, pas à son début** — c'est le piège classique.
 | `icon` | 14 016 o |
 | `logo` | 8 192 o |
 
-## Piège : le `.code` du ROM n'est pas l'image exécutée
+## Le `.code` est compressé : LZSS inverse
 
-Comparaison mot à mot entre le `.code` extrait de l'ExeFS et la mémoire de
-l'émulateur : identique sur les premiers `0x50` octets (la table de sauts),
-**divergent ensuite**. Le `.code` du conteneur n'est donc pas ce que le CPU
-exécute.
+Le flag `CompressExefsCode` de l'exheader (`NCCH+0x20D`, bit 0) vaut **1**, et
+le segment texte déclaré fait `0x3C07E8` octets pour un `.code` de `0x313CF4` :
+le loader décompresse avant de mapper.
 
-**Conséquence pratique : toujours dumper le code depuis la mémoire.**
+Le format n'est pas un LZSS qui avance : c'est un **LZSS inverse**, celui
+qu'implémente Azahar dans `src/core/file_sys/ncch_container.cpp`
+(`LZSS_Decompress`).
+
+| Élément | Valeur |
+|---|---|
+| pied | 8 octets à la fin du fichier |
+| `pied+0x0` | `top` (octet haut) et `bottom` (24 bits bas) |
+| `pied+0x4` | `taille_décompressée − taille_compressée` |
+| départ | `index = taille − top`, décroissant |
+| arrêt | `index ≤ taille − bottom` |
+| écriture | à rebours, depuis la fin du tampon de sortie |
+
+Un octet de contrôle donne 8 bits, du plus fort au plus faible : bit à 1 =
+recopie (2 octets : longueur `(seg >> 12) + 3`, déplacement `(seg & 0xFFF) + 2`),
+bit à 0 = littéral.
+
+**Vérification** : `tools/lzss.py` sort `5 242 880` octets, dont
+**786 432 mots sur 786 432** identiques au dump mémoire sur 3 Mo. Ces 5 Mo sont
+exactement la somme des trois segments déclarés : texte `0x3C1000` +
+read-only `0xFE000` + data `0x41000`.
 
 ```bash
-# Azahar lancé avec le stub GDB sur 4003
-arm-none-eabi-gdb -q -batch \
-  -ex "set confirm off" -ex "target remote 127.0.0.1:4003" \
-  -ex "dump binary memory ykw_code_mem.bin 0x00100000 0x00400000" \
-  -ex "detach"
+python tools/lzss.py jeu.3ds -o code.bin
 ```
 
-Dump de référence : 3 Mo à la base `0x00100000`, recoupé à `0x288C38`.
-
-> **Hypothèse en cours** : le `.code` serait compressé **BLZ** (format 3DS
-> documenté sur [3dbrew](https://www.3dbrew.org/wiki/BLZ)), éventuellement
-> signalé par un flag de l'exheader NCCH. Test : décompresser le `.code` et
-> comparer à `ykw_code_mem.bin`. Si ça recoupe, l'énigme est résolue.
-> **[à confirmer]**
+**Conséquence pratique** : le code complet s'obtient sans émulateur. Le dump
+mémoire garde son intérêt pour l'état *exécuté*, mais il n'est plus nécessaire
+pour lire le code statique — et celui de référence était tronqué :
+`0x00100000`–`0x00400000` ne couvre que 76 % du segment texte.
 
 ## Comment vérifier
 
