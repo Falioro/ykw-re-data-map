@@ -1,0 +1,133 @@
+# 07 — La table d'amitié (`CHARA_FRIEND_RATE_INFO`)
+
+**Statut : prouvé pour la table, ouvert pour l'effet du nombre d'exemplaires.**
+
+Pendant longtemps, le taux de recrutement d'un Yo-kai n'était qu'une valeur
+statistique : on savait que `+0x34` valait 0 à 8 et que 0 signifiait « jamais »,
+sans savoir d'où venaient les valeurs. La table est maintenant localisée,
+lue et vérifiée octet par octet. Elle ne contient pas de probabilité : elle
+contient des **dénominateurs**.
+
+## Où elle est
+
+Dans `chara_param_0.01.cfg.bin` (105 488 octets, version européenne), en fin de
+fichier, comme sixième et dernier arbre du CfgBin :
+
+| Nœud | Offset | Taille | Contenu |
+|---|---|---|---|
+| `CHARA_FRIEND_RATE_INFO_BEGIN` | `0x1982C` | 12 | tag, descripteur, valeur `9` |
+| `CHARA_FRIEND_RATE_INFO[0]` | `0x19838` | 44 | classe 0 |
+| `CHARA_FRIEND_RATE_INFO[1..8]` | `+0x2C` chaque | 44 | classes 1 à 8 |
+| `CHARA_FRIEND_RATE_INFO_END` | `0x199C4` | 8 | tag et `0xFFFFFF00` |
+
+`0x19838 + 9 × 44 = 0x199C4` : la table fait exactement neuf lignes, et la
+fermeture tombe à l'octet. Un décalage d'un seul octet casse cette égalité,
+ce qui en fait un contrôle gratuit.
+
+Les tags sont des CRC32, et ils se recalculent :
+
+```python
+zlib.crc32(b"CHARA_FRIEND_RATE_INFO")        # 0x9DC1AD51
+zlib.crc32(b"CHARA_FRIEND_RATE_INFO_BEGIN")  # 0x73B6998C
+zlib.crc32(b"CHARA_FRIEND_RATE_INFO_END")    # 0x257EC7C3
+```
+
+## Comment se lit une ligne
+
+Un nœud CfgBin fait `8 + 4 × n` octets : tag CRC32, descripteur de type, puis
+les champs. Ici le descripteur vaut `0x01555509`, soit `param_count = 9` et neuf
+paramètres `Int` — neuf champs de quatre octets, donc 44 octets par ligne.
+
+## Les neuf lignes
+
+Mesurées sur le fichier, pas recopiées :
+
+| Classe | Dénominateur | Taux | Nourriture 1→4 | Sympathie | Antipathie |
+|---|---|---|---|---|---|
+| 0 | 0 | — | 0, 0, 0, 0 | 0 | 0 |
+| 1 | 8 | 1/8 | 1000, 1500, 2000, 2500 | +1000 | −1000 |
+| 2 | 16 | 1/16 | 500, 800, 1100, 1400 | +500 | −500 |
+| 3 | 32 | 1/32 | 400, 600, 800, 1000 | +400 | −300 |
+| 4 | 64 | 1/64 | 400, 500, 600, 700 | +400 | −100 |
+| 5 | 128 | 1/128 | 300, 400, 500, 600 | +300 | −70 |
+| 6 | 256 | 1/256 | 200, 300, 400, 500 | +200 | −30 |
+| 7 | 512 | 1/512 | 150, 200, 300, 400 | +100 | −18 |
+| 8 | 1024 | 1/1024 | 100, 100, 200, 300 | +100 | −8 |
+
+Les bonus sont en dix-millièmes : `1000` vaut `+10 %`. Les deux derniers champs
+du nœud valent `1000` et `10000` sur les huit classes recrutables ; `MyTags`
+les nomme `BlueWisp` et `GoldenWisp`, ce qui n'est pas vérifié ici.
+
+## Ce que la table explique
+
+**Les 97 Yo-kai non recrutables.** Ils ont `+0x34 = 0`, et la ligne 0 a un
+dénominateur nul. Il n'y a donc pas de liste d'exceptions dans le code : le
+recrutement refuse un taux dont le dénominateur est zéro. Ces 97 entrées
+occupent les index 256 à 383 et portent les numéros de Médallium 224 à 242.
+
+**La forme du tirage.** Le dénominateur est une puissance de deux, et il est
+multiplié par 10 000 dans le calcul final. C'est ce qui explique pourquoi la
+recherche d'une table de flottants `0.125`, `0.0625`… dans le code n'a rien
+donné : le jeu ne stocke jamais une probabilité, seulement `n`, puis compare
+des entiers.
+
+## Ce que la table n'explique pas
+
+**L'effet du nombre d'exemplaires possédés.** La documentation publique décrit
+une progression du taux à mesure qu'on possède des copies (`1/8`, puis `1/32`,
+`1/32`, `1/64`…). Cette progression n'est pas dans la table : elle n'a qu'une
+ligne par classe. Elle est donc calculée par le code, dans l'appel
+`func_6(table, param, owned)` — reste à localiser.
+
+**L'écart 7 → 1 en mémoire.** Les entrées 238 à 241 valent `7` dans le fichier
+et `1` en RAM. La table ne l'explique pas, et l'hypothèse « le jeu lit une
+autre révision » est tombée : le fichier `chara_param_raw.bin` de 107 968
+octets, présenté comme la révision `0.02`, ne contient aucun tag CfgBin et
+n'est pas un CfgBin du tout.
+
+## Le code
+
+La formule publiée par 101Leafy (Mt. Wildwood), non rejouée ici :
+
+```c
+int n = rate->denominator;
+/* nourriture, sympathie, antipathie, cloche… -> bonus, en dix-millièmes */
+return func_13(1, n * 10000 - 1) < bonus * n + base_chance * 10000;
+```
+
+Six des huit constantes de cette fonction sont présentes dans le code
+décompressé. Le pool littéral à `0x388804` les aligne :
+
+| Offset | Valeur | Rôle publié |
+|---|---|---|
+| `0x388804` | `0xABCB4EE6` | recrutement garanti |
+| `0x38880C` | `0xD854C36D` | nourriture préférée, ×1.5 |
+| `0x388810` | `0x0EEE0DA5` | nourriture détestée, ×0.4 |
+| `0x388814` | `0xFB93BD3A` | **inconnu** |
+| `0x388818` | `0x8C948DAC` | **inconnu** |
+| `0x38881C` | `0x1DD878BF` | premier exemplaire |
+| `0x388820` | `0xFFE7D897` | constante `4` |
+
+Deux hashes de la littérature sont absents du binaire : `0xB69495A4`
+(antipathie) et `0x8B049510` (cloche). Les deux inconnus du pool sont les
+candidats les plus sérieux pour les remplacer dans la version européenne —
+c'est la piste ouverte la plus courte.
+
+## Vérifier soi-même
+
+```bash
+python tools/friend_rate.py chara_param_0.01.cfg.bin
+YKW_DATA=/chemin/vers/fichiers_extraits python -m unittest discover -s tests -v
+```
+
+Le lecteur refuse un fichier dont les dénominateurs ne sont pas
+`0, 8, 16, 32, 64, 128, 256, 512, 1024` : un fichier d'une autre révision est
+signalé au lieu d'être lu de travers.
+
+## Écarts avec les sources publiées
+
+Trois lignes diffèrent de la table de Mt. Wildwood : la classe 4
+(`400, 500` et non `300, 450`), la classe 5 (`300, 400, 500` et non
+`250, 350, 450`) et la classe 8 (`100` et non `150` au deuxième rang de
+nourriture). Dans les trois cas, c'est le fichier qui fait foi — et c'est
+précisément l'intérêt d'avoir la table locale plutôt qu'une capture de wiki.

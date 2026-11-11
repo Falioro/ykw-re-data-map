@@ -35,6 +35,7 @@ c'est à ça que sert `tools/validate.py`.
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | 🟡 |
 | 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
+| 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes de recrutement | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
@@ -48,6 +49,7 @@ data/     les données de la carte, lisibles par machine
   tables.json     description des tables + invariants vérifiables
 tools/    les scripts
   validate.py     re-vérifie tables.json sur des fichiers extraits
+  friend_rate.py  lit la table d'amitié dans chara_param
 ```
 
 ## Démarrage rapide

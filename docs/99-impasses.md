@@ -97,3 +97,56 @@ Faux : la graine est réamorcée depuis `GetSystemTick`. Chaque arrêt décale
 l'horloge lue, donc la séquence observée n'est pas celle d'une partie non
 instrumentée. Une trace sur le consommateur par frame fait en plus tomber
 l'émulation de 100 % à 60 %.
+
+## Sur la table d'amitié (session du 11/11, deuxième passe)
+
+Quatre affirmations sont arrivées de l'extérieur avec des sources sérieuses.
+Trois sont tombées au contact du fichier ; la quatrième a déplacé le problème
+au lieu de le résoudre.
+
+**« Il existe un fichier `chara_friend_rate.cfg.bin`. »**
+Non : la table est un arbre **secondaire** de `chara_param`, entre `0x1982C` et
+`0x199C4`. Aucun fichier de ce nom dans les 27 828 entrées de l'ARC0.
+
+**« `+0x34` est un descripteur de 32 bits dont six nibbles donnent la classe
+selon le nombre d'exemplaires possédés. »**
+Faux au niveau du stockage. Le mot à `+0x34` vaut `1`, `4`, `7` — c'est un
+**entier de 0 à 8** qui indexe directement les neuf lignes de
+`CHARA_FRIEND_RATE_INFO`. Il n'y a ni nibble ni décalage à appliquer ici.
+Test : `u32@+0x34` sur les 394 entrées ne sort jamais de `[0, 8]`, et la table
+visée possède exactement neuf lignes — dont une de dénominateur nul.
+L'effet du nombre d'exemplaires existe, mais il est calculé par `func_6`, pas
+lu dans ce champ.
+
+**« L'écart 7 → 1 en mémoire vient de la révision `0.02`. »**
+Faux : `chara_param_raw.bin` (107 968 octets), présenté comme la `0.02`, ne
+contient **aucun** tag d'arbre (`0x4BC0A14A`, `0x9DC1AD51`, `0x73B6998C` :
+zéro occurrence) et commence par `1, 0, 0, 0`. Ce n'est pas un CfgBin. Le
+fichier réellement lisible est `chara_param_0.01.cfg.bin`. L'écart 7 → 1 reste
+inexpliqué, mais l'hypothèse « deux révisions » n'a plus de support.
+
+**« `yokaispot_common_0.08h.cfg.bin` est un fragment de `chara_param` décalé de
+`0x14`. »**
+Le symptôme est réel — l'extraction ARC0 produit des fichiers tronqués
+(`chara_param_0.01.cfg.bin` fait 3 octets, `chara_param_0.02.cfg.bin` en fait
+0) — mais l'explication est fausse. Ce tampon contient bien des
+`CHARA_PARAM_INFO`, à **pas de 224 octets**, pas 220 : c'est une autre table,
+pas un fragment de la nôtre. Conclusion : l'appariement nom ↔ contenu est
+cassé dans l'extraction, ce qui reste à corriger, mais aucune conclusion ne
+doit être tirée de ces trois fichiers tant que l'extraction n'est pas refaite
+avec la table des répertoires.
+
+**« Les huit hashes du recrutement sont dans le binaire. »**
+Six sur huit. `0xABCB4EE6`, `0xD854C36D`, `0x0EEE0DA5`, `0x1DD878BF`,
+`0xFFE7D897` et `0xD73492CD` sont présents ; `0xB69495A4` (antipathie) et
+`0x8B049510` (cloche) sont **absents**. Le pool littéral à `0x388804` contient
+deux hashes que personne n'a documentés — `0xFB93BD3A` et `0x8C948DAC` — qui
+sont les remplaçants probables dans la version européenne. C'est la piste
+ouverte la plus courte pour retrouver le recrutement.
+
+**« Le tirage peut passer par le wrapper 16 bits `0x00270268`. »**
+Non : les bonus sont en dix-millièmes, donc le seuil vaut `n × 10 000`, soit une
+borne haute entre `79 999` et `10 239 999`. Le wrapper
+`((max - min + 1) × rand16) >> 16` déborde bien au-delà de 65 535. C'est
+pourquoi la surveillance du consommateur par frame n'a jamais vu le jet : ce
+n'est pas le bon appelant du générateur.

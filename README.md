@@ -35,6 +35,7 @@ what `tools/validate.py` is for.
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
 | 05 | [Save](docs/05-save.md) | `game1.yw` | 🟡 |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
+| 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table, nine classes | âœ… |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
@@ -48,6 +49,7 @@ data/     the map's data, machine-readable
   tables.json     table description + verifiable invariants
 tools/    the scripts
   validate.py     re-checks tables.json against extracted files
+  friend_rate.py  reads the befriend table out of chara_param
 ```
 
 ## Quick start

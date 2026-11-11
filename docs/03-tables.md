@@ -50,13 +50,33 @@ Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) vient
 `data/res/character/chara_param_0.01.cfg.bin` · 105 488 octets (non compressé)
 `data/res/character/chara_param_0.02.cfg.bin` · 107 968 octets
 
-**Le jeu lit la version `0.02`** ; les deux fichiers existent, patcher les deux
-en cas de doute.
+**La révision `0.02` ne se lit pas comme un CfgBin.** Ses quatre premiers mots
+sont `1, 0, 0, 0` et elle ne contient aucun des tags d'arbre
+(`0x4BC0A14A`, `0x9DC1AD51`, `0x73B6998C` : zéro occurrence sur 107 968
+octets). Toutes les mesures de cette page viennent donc de `0.01`.
+L'affirmation « le jeu lit la `0.02` » n'est plus étayée et reste
+**[à confirmer]**.
 
 - nombre annoncé à `+0x00` : **700** → nœuds de **tous** les arbres du fichier ;
 - premier arbre `CHARA_PARAM_INFO`, hash **`0x4BC0A14A`**, compte à `0x18` :
   **394 entrées** de **220 octets**, à partir de `0x1C` (fin `0x152B4`) ;
 - arbre suivant : `BOSS_CHARA_INFO` (nom lu dans la table des noms, à `0x19A00`).
+
+Les six arbres du fichier, localisés par le CRC32 de leur nom — la table des
+noms à `0x199D0` les liste tous :
+
+| Arbre | `_BEGIN` | `_END` |
+|---|---|---|
+| `CHARA_PARAM_INFO` | `0x10` | `0x152B4` |
+| `BOSS_CHARA_INFO` | `0x152BC` | `0x1956C` |
+| `BOSS_PARTS_INFO` | `0x152CC` | `0x15364` |
+| `CHARA_GROW_PARAM_BREED_INFO` | `0x19574` | `0x19720` |
+| `CHARA_EVOLVE_INFO` | `0x19728` | `0x19824` |
+| `CHARA_FRIEND_RATE_INFO` | `0x1982C` | `0x199C4` |
+
+`0x1C + 394 × 220 = 0x152AC`, suivi du marqueur `0xFFFFFF00` : les 394 entrées
+tombent exactement sur la frontière de l'arbre, ce qui valide d'un coup le
+nombre d'entrées et la taille de 220 octets.
 
 ```
 +0x00  0x14 octets   descripteur de champs (masque de types, 0x5555…)
@@ -111,20 +131,29 @@ Huit tribus, numérotées `1` à `8` : Vaillant, Mystérieux, Costaud, Mignon,
 Bienveillant, Sombre, Sinistre, Insaisissable. Vérifié contre la liste du
 Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
-### `+0x34` est le palier de taux d'amitié
+### `+0x34` est un index dans la table d'amitié
 
-MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. `0` =
-**non recrutable**, `1`–`8` = les huit classes du jeu (`1/8` à `1/1024`).
+MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. Ce n'est
+ni un taux, ni un descripteur compressé : le mot vaut `1`, `4`, `7`… c'est un
+**entier de 0 à 8**, index direct dans les neuf lignes de
+`CHARA_FRIEND_RATE_INFO` (voir [07 — la table d'amitié](07-friend-rate.md)).
+`0` désigne la ligne au dénominateur nul, donc **non recrutable** : l'exclusion
+des boss est une donnée, pas une règle du code.
+
 Distribution sur les 394 entrées :
 
 | Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
 
-Les 97 entrées à `0` sont **toutes** des boss (Médallium 224–245 : Hydreux,
-Crocho, Porcinator, Carpitaine, Styx VI…), et le seul `8` est Papilmitation.
-C'est cette sentinelle qui valide le champ : une classe de rareté ne se viderait
-pas exactement sur la liste des boss.
+Les 97 entrées à `0` occupent les index 256 à 383 et portent les Médalliums
+**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…), et le seul
+`8` est Papilmitation. C'est cette sentinelle qui valide le champ : une classe
+de rareté ne se viderait pas exactement sur la liste des boss.
+
+L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas**
+dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
+code, dans `func_6(table, param, owned)`. **[à confirmer]**
 
 ### Numéro de Médallium : un champ, pas une formule
 
