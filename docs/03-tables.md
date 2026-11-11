@@ -219,6 +219,34 @@ L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pa
 dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
 code, dans `func_6(table, param, owned)`. **[à confirmer]**
 
+### `chara_base_0.02d` — la jointure `BaseHash`, et ce qu'elle donne
+
+Le fichier fait **32 016 octets** et porte deux arbres : `CHARA_BASE_INFO`
+(`0xAFD7B691`, 157 nœuds de 10 champs) et un second (`0x247BF9EA`, 263 nœuds de
+20 champs). C'est le second que référence `chara_param` : les `BaseHash` de
+`+0x18` tombent sur son premier champ pour **366 entrées sur 394**.
+
+Sur ces 366 — 93 boss et 273 jouables — trois champs séparent les deux groupes
+sans ambiguïté :
+
+| Champ | Boss | Jouables | Lecture probable |
+|---|---|---|---|
+| 10 | `0` | `0..5` | rang |
+| 11 | `0` | `0..11` | nourriture préférée |
+| 12 | `0` | `0..11` | seconde catégorie de nourriture |
+| 13 | `0xD4` et suivants | `1..6` | taille ou catégorie |
+| 18, 19 | `0` | constant `0x6C8C68A6`, `0x9A89BF7C` | hashes partagés |
+
+Seule la **partition boss / jouable** est mesurée ; les noms restent
+**[à confirmer]**. Elle recoupe en revanche l'hypothèse d'un rang et d'un goût
+alimentaire portés par la base et non par `chara_param`.
+
+**Ce qui n'est pas trouvé : les `flags`.** Le code décompilé d'`IsDesireFriend`
+teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
+boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
+sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
+assemblée en mémoire à partir des deux. **[ouvert]**
+
 ### `+0x84` est bien `AbilityHash`, mais par deux étages
 
 `chara_ability_0.02j.cfg.bin` — 7 008 octets, deux arbres de 117 et 95 nœuds —
