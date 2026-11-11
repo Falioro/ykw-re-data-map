@@ -183,6 +183,11 @@ deux hashes que personne n'a documentés — `0xFB93BD3A` et `0x8C948DAC` — qu
 sont les remplaçants probables dans la version européenne. C'est la piste
 ouverte la plus courte pour retrouver le recrutement.
 
+**Correction** : les hashes absents ne manquaient pas au binaire, ils étaient
+dans un autre fichier. `chara_ability_0.02j.cfg.bin` contient `0xD73492CD` au
+nœud `0x0BB4`, et les 262 valeurs non nulles de `+0x84` joignent ses deux
+arbres sur 394. Le test qui échouait était mal posé, pas le binaire incomplet.
+
 **« Le tirage peut passer par le wrapper 16 bits `0x00270268`. »**
 Non : les bonus sont en dix-millièmes, donc le seuil vaut `n × 10 000`, soit une
 borne haute entre `79 999` et `10 239 999`. Le wrapper

@@ -219,6 +219,17 @@ L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pa
 dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
 code, dans `func_6(table, param, owned)`. **[à confirmer]**
 
+### `+0x84` est bien `AbilityHash`, mais par deux étages
+
+`chara_ability_0.02j.cfg.bin` — 7 008 octets, deux arbres de 117 et 95 nœuds —
+porte les talents. Les **262** valeurs non nulles de `+0x84` sont **toutes** la
+première valeur d'un nœud de ce fichier ; les **132** autres valent `0`.
+
+Le hash d'effet n'est donc pas dans `chara_param`. `0xD73492CD` (Sympathie) est
+le **quatrième champ** du nœud `0x2CB901EE` situé à `0x0BB4`. C'est pourquoi le
+test direct « `+0x84 == 0xD73492CD` » donnait `0/394` : il supposait un seul
+étage là où il y en a deux.
+
 ### Numéro de Médallium : un champ, pas une formule
 
 `+0xD8` donne directement le numéro de Médallium (`1` pour Woko, `93` pour

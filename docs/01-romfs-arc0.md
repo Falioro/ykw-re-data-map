@@ -176,6 +176,8 @@ C'est la cause des extractions cassées qui ont coûté une session entière :
 faisait 0, et `yokaispot_common` contenait en réalité un fragment de la `0.02`.
 Les noms, eux, venaient bien de la table ; ce sont les offsets qui étaient faux.
 
+L'outil qui applique cette règle : `tools/arc0_extract.py`.
+
 ```python
 ARC, DATA = "yw1_a.fa", 0x7CB78
 with open(ARC, "rb") as f:
