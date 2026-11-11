@@ -60,26 +60,50 @@ en cas de doute.
 
 ```
 +0x00  0x14 octets   descripteur de champs (masque de types, 0x5555…)
-+0x14  u32          $keyParamID        (clé publiée par yo-docs)
-+0x18  u32          hash secondaire
-+0x1C  u32          tribu (1 = Vaillant … 8 = Insaisissable)
-+0x20  u32          PV      (base)
-+0x24  u32          Force
-+0x28  u32          Esprit
-+0x2C  u32          Défense
-+0x30  u32          Vitesse
-+0x34  u32          palier de taux d'amitié (0 = non recrutable, 1–8)
-+0x38 … 0xDC        suites (courbes, compétence) [à confirmer]
++0x14  50 × u32      champs, dans l'ordre ci-dessous (0x14 + 50×4 = 220)
 ```
+
+| # | Offset | Champ | # | Offset | Champ |
+|---|---|---|---|---|---|
+| 0 | `+0x14` | `ParamHash` | 25 | `+0x78` | `Unk8` |
+| 1 | `+0x18` | `BaseHash` | 26 | `+0x7C` | `Unk9` |
+| 2 | `+0x1C` | **`Tribe`** | 27 | `+0x80` | `Unk10` |
+| 3 | `+0x20` | `MinHP` | 28 | `+0x84` | `AbilityHash` |
+| 4 | `+0x24` | `MinStrength` | 29 | `+0x88` | `Money` |
+| 5 | `+0x28` | `MinSpirit` | 30 | `+0x8C` | `Experience` |
+| 6 | `+0x2C` | `MinDefense` | 31 | `+0x90` | `Drop1Hash` |
+| 7 | `+0x30` | `MinSpeed` | 32 | `+0x94` | `Drop1Rate` |
+| 8 | `+0x34` | **`Unk1` = `FriendRateDescriptor`** | 33 | `+0x98` | `Drop2Hash` |
+| 9 | `+0x38` | `AttackHash` | 34 | `+0x9C` | `Drop2Rate` |
+| 10 | `+0x3C` | `AttackPercentage` (f32) | 35 | `+0xA0` | `Unk11` |
+| 11 | `+0x40` | `TechniqueHash` | 36 | `+0xA4` | `Unk12` |
+| 12 | `+0x44` | `TechniquePercentage` (f32) | 37 | `+0xA8` | `Unk13` |
+| 13 | `+0x48` | `InspiritHash` | 38 | `+0xAC` | `Unk14` |
+| 14 | `+0x4C` | `InspiritPercentage` (f32) | 39 | `+0xB0` | `Unk15` |
+| 15 | `+0x50` | `GuardHash` | 40 | `+0xB4` | `Unk16` |
+| 16 | `+0x54` | `GuardPercentage` (f32) | 41 | `+0xB8` | `Unk17` |
+| 17 | `+0x58` | `Unk7` | 42 | `+0xBC` | `ExperienceCurve` |
+| 18 | `+0x5C` | dégâts Feu (f32) | 43 | `+0xC0` | `Quote1` |
+| 19 | `+0x60` | dégâts Glace (f32) | 44 | `+0xC4` | `Quote2` |
+| 20 | `+0x64` | dégâts Terre (f32) | 45 | `+0xC8` | `Quote3` |
+| 21 | `+0x68` | dégâts Foudre (f32) | 46 | `+0xCC` | `BefriendQuote` |
+| 22 | `+0x6C` | dégâts Eau (f32) | 47 | `+0xD0` | `Unk18` |
+| 23 | `+0x70` | dégâts Vent (f32) | 48 | `+0xD4` | `EvolveOffset` |
+| 24 | `+0x74` | `SoultimateHash` | 49 | `+0xD8` | **`MedaliumOffset`** |
+
+> L'ordre des champs vient du modèle `Charaparam` d'
+> [Albatross](https://github.com/Tiniifan/Albatross) (`Games/YW1/Logic`), et les
+> noms de `MyTags`. Les deux concordent : après les cinq statistiques vient
+> `Unk1`, que MyTags nomme `FriendRateDescriptor`.
 
 Exemples vérifiés :
 
-| Yo-kai | n° | tribu | palier | stats |
-|---|---|---|---|---|
-| Woko | 0 | 1 — Vaillant | 1 | 30, 25, 19, 18, 26 |
-| Jibanyan | 90 | 4 — Mignon | 1 | 30, 19, 21, 23, 35 |
-| Komasan | 103 | 4 — Mignon | 2 | 25, 22, 30, 23, 27 |
-| Corniot | 121 | 7 — Sinistre | 5 | 24, 25, 23, 20, 25 |
+| Yo-kai | n° | tribu | `Unk1` | Médallium | stats |
+|---|---|---|---|---|---|
+| Woko | 0 | 1 — Vaillant | 1 | `+0xD8` = 1 | 30, 25, 19, 18, 26 |
+| Jibanyan | 90 | 4 — Mignon | 1 | `+0xD8` = 93 | 30, 19, 21, 23, 35 |
+| Komasan | 103 | 4 — Mignon | 2 | `+0xD8` = 99 | 25, 22, 30, 23, 27 |
+| Corniot | 121 | 7 — Sinistre | 5 | `+0xD8` = 169 | 24, 25, 23, 20, 25 |
 
 ### `+0x1C` est la tribu, pas une classe de rareté
 
@@ -89,7 +113,8 @@ Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
 ### `+0x34` est le palier de taux d'amitié
 
-`0` = **non recrutable**, `1`–`8` = les huit classes du jeu (`1/8` à `1/1024`).
+MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. `0` =
+**non recrutable**, `1`–`8` = les huit classes du jeu (`1/8` à `1/1024`).
 Distribution sur les 394 entrées :
 
 | Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -101,15 +126,21 @@ Crocho, Porcinator, Carpitaine, Styx VI…), et le seul `8` est Papilmitation.
 C'est cette sentinelle qui valide le champ : une classe de rareté ne se viderait
 pas exactement sur la liste des boss.
 
+### Numéro de Médallium : un champ, pas une formule
+
+`+0xD8` donne directement le numéro de Médallium (`1` pour Woko, `93` pour
+Jibanyan, `169` pour Corniot, conformes au wiki). L'écart avec le `ParamID`
+n'est donc pas une constante à deviner — c'est une donnée du fichier.
+
+`+0xD4` (`EvolveOffset`) vaut `0xFFFFFFFF` pour un Yo-kai sans évolution.
+L'ancien champ `ShowInMedalium` d'Albatross tomberait à `+0xDC`, hors de
+l'enregistrement de 220 octets : il doit être un bit dans un champ voisin.
+**[à confirmer]**
+
 ### Nom français d'un `ParamID`
 
 `index = ParamID + 2407` dans `data/res/text/chara_text_fr.cfg.bin`. Vérifié :
-`0 → Woko`, `1 → Pagno`, `90 → Jibanyan`, `121 → Corniot`, tous conformes au
-Médallium.
-
-> **Piège** : le numéro de Médallium **n'est pas** le `ParamID`, et l'écart n'est
-> pas constant — Jibanyan 93 → 90, Komasan 99 → 103, Corniot 169 → 121. Ne
-> jamais utiliser un numéro de Médallium comme index dans `chara_param`.
+`0 → Woko`, `1 → Pagno`, `90 → Jibanyan`, `121 → Corniot`.
 
 > **Piège** : le tableau ci-dessus commence à la clé (`+0x14`), pas au début de
 > l'entrée. L'entrée *n* est à `0x1C + n*220` ; sa clé est à `+0x14`.
