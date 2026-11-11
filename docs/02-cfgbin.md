@@ -13,28 +13,33 @@ Mesuré sur trois fichiers, identique en structure :
 
 ```
 +0x00  u32  nombre total de nœuds du fichier        (700 / 681 / 238)
-+0x04  u32  taille de la zone de données            (104912 / 23744 / 4768)
++0x04  u32  offset de la table des chaînes          (0x199D0 / 0x5CC0 / 0x12A0)
 +0x08  u32  0
 +0x0C  u32  0
-+0x10  u32  empreinte du fichier  (0xEEEFA832, 0x61CFF7F4, 0x63C33392)
-+0x14  u32  0xFFFF0101  (constante sur les trois)
-+0x18  u32  nombre d'entrées du premier arbre        (394 / 359 / 236)
-+0x1C  ...  première entrée
++0x10  u32  crc32("<NOM>_BEGIN")   0xEEEFA832 = CHARA_PARAM_INFO_BEGIN
++0x14  u32  descripteur de type    0xFFFF0101 = 1 champ Int
++0x18  u32  valeur du nœud d'ouverture              (394 / 359 / 236)
++0x1C  ...  première entrée de l'arbre
 ```
 
-Deux champs restent à éclaircir : `+0x00` n'est pas le nombre d'entrées (les
-tests le montrent), et `+0x10` varie d'un fichier à l'autre — peut-être une
-empreinte du schéma (jeu de champs) plutôt qu'une version. **[à confirmer]**
+Les deux champs qui restaient obscurs sont identifiés. `+0x10` est le
+`crc32` du nom du nœud d'ouverture : `0xEEEFA832` = `CHARA_PARAM_INFO_BEGIN`,
+`0x61CFF7F4` = `CAPSULE_CONFIG_INFO_BEGIN`, `0x63C33392` =
+`ENC_CHR_PRM_INFO_BEGIN`. Il varie donc d'un fichier à l'autre parce que chaque
+fichier ouvre un arbre différent.
 
-La constante `0xFFFF0101` ressemble à une version de parseur « 1.1 ».
+`0xFFFF0101` n'est pas une version de parseur mais le **descripteur de type** du
+nœud : octet 0 = nombre de champs (1), octets suivants = 2 bits par champ
+(`01` = `Int`), complétés par des `FF`. Les nœuds de fermeture portent le même
+schéma avec la valeur `0xFFFFFF00`.
 
 ## Règles vérifiées
 
 1. **Le compte précède les entrées.** `u32` à `0x18` = nombre d'entrées du
    premier arbre ; les entrées commencent à `0x1C`.
 2. **Taille fixe par arbre.** Toutes les entrées d'un arbre ont la même taille :
-   52 octets pour `CAPSULE_ITEM_INFO`, 220 pour `CHARA_PARAM_INFO`, 20 pour
-   `enc_chr_act_prm`.
+   52 octets pour `CAPSULE_CONFIG_INFO`, 220 pour `CHARA_PARAM_INFO`, 20 pour
+   `ENC_CHR_PRM_INFO`.
 3. **Marqueur de fin d'arbre.** Juste après la dernière entrée, à
    `entry_end + 4`, on trouve `0xFFFFFF00`. Vérifié sur les trois fichiers :
 
@@ -44,11 +49,13 @@ La constante `0xFFFF0101` ressemble à une version de parseur « 1.1 ».
    | `chara_param01` | `0x152B4` | `0xFFFFFF00` |
    | `enc_chr_act_prm` | `0x128C` | `0xFFFFFF00` |
 
-4. **La zone de données se termine à `0x30 + data_size`.** À partir de là
-   commence la table des noms : des couples `(hash, offset)` puis des chaînes
-   terminées par `00`, dont on lit déjà les noms d'arbres
-   (`CHARA_PARAM_INFO_BEGIN`, `BOSS_CHARA_INFO`, …). La disposition exacte de
-   cette table reste **[à confirmer]**.
+4. **La table des chaînes commence à l'offset donné par `+0x04`.** Elle
+   s'ouvre sur 16 octets d'en-tête (taille, nombre de chaînes, …), puis
+   `nombre de chaînes` couples `(crc32, offset)` — 17 couples dans
+   `chara_param`, dont `(0xEEEFA832, 0)`, `(0x4BC0A14A, 23)`,
+   `(0xDDD7A899, 40)` — et enfin les noms, terminés par `00`, aux offsets
+   annoncés. C'est ce qui permet de nommer un arbre à partir de son tag :
+   `zlib.crc32(nom) == tag`.
 
 > **Conséquence** : un parseur qui avance à taille fixe sans lire le compte
 > finit par avaler le nœud de fin et produit une entrée fantôme. C'est
@@ -78,7 +85,7 @@ fichiers rencontrés, et deux seulement sont des CfgBin au sens de cette page.
 | `enc_chr_act_prm.cfg.bin` | 4 896 | **CfgBin** | compteur `0xEE` |
 | `chara_ability_0.02j.cfg.bin` | 7 004 | inconnu | premier mot `0x4FA8AF03` : entropie haute, aucun en-tête CfgBin |
 | `chara_base_0.02d.cfg.bin` | 86 776 | inconnu | idem — flux compressé, pas le conteneur |
-| `yokaispot_common_0.08h.cfg.bin` | 19 596 | inconnu | pas de `data_size` à `+0x04`, hash `0x4BC0A14A` à `+0x14` : autre variante **[à confirmer]** |
+| `yokaispot_common_0.08h.cfg.bin` | 19 596 | mal extrait | pas d'en-tête CfgBin, et des `CHARA_PARAM_INFO` au pas de **224** : c'est un fragment de `chara_param_0.02`, pas ce fichier |
 | `chara_param_0.01.cfg.bin` | 3 | tronqué | extraction incomplète |
 
 Conséquence : **ne jamais supposer qu'un `.cfg.bin` est un CfgBin**. Classer

@@ -150,14 +150,15 @@ même fichier qu'eux.
 
 **« `yokaispot_common_0.08h.cfg.bin` est un fragment de `chara_param` décalé de
 `0x14`. »**
-Le symptôme est réel — l'extraction ARC0 produit des fichiers tronqués
-(`chara_param_0.01.cfg.bin` fait 3 octets, `chara_param_0.02.cfg.bin` en fait
-0) — mais l'explication est fausse. Ce tampon contient bien des
-`CHARA_PARAM_INFO`, à **pas de 224 octets**, pas 220 : c'est une autre table,
-pas un fragment de la nôtre. Conclusion : l'appariement nom ↔ contenu est
-cassé dans l'extraction, ce qui reste à corriger, mais aucune conclusion ne
-doit être tirée de ces trois fichiers tant que l'extraction n'est pas refaite
-avec la table des répertoires.
+✅ **Vrai — et nous l'avons nié à tort.** Le tampon contient des
+`CHARA_PARAM_INFO` au pas de **224 octets**, qui est celui de la révision
+`0.02`, pas de la `0.01` (220). C'est donc bien un fragment de `chara_param`,
+simplement de l'autre révision. Notre réfutation ne tenait qu'en oubliant la
+`0.02`, découverte une heure plus tôt.
+
+La leçon est la même que pour l'écart 7 → 1 : avant de conclure « ce n'est pas
+le même fichier », il faut se demander *de quelle révision* on parle. L'ARC0
+contient deux `chara_param`, de tailles d'enregistrement différentes.
 
 **« Les huit hashes du recrutement sont dans le binaire. »**
 Six sur huit. `0xABCB4EE6`, `0xD854C36D`, `0x0EEE0DA5`, `0x1DD878BF`,

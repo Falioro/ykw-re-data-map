@@ -44,6 +44,13 @@ class Header:
     nodes: int
     data_size: int
     format_hash: int
+    """`crc32` du nom du nœud d'ouverture, `<ARBRE>_BEGIN`.
+
+    Le nom est historique : ce n'est pas une empreinte de format, mais le tag
+    CRC32 de l'arbre que le fichier ouvre (`0xEEEFA832` =
+    `CHARA_PARAM_INFO_BEGIN`).
+    """
+
     flags: int
     first_tree_count: int
 
@@ -93,7 +100,10 @@ def parse_header(buf: bytes) -> Header:
 
 
 MAGIC_FLAGS = 0xFFFF0101
-"""Valeur constante lue à +0x14 dans les CfgBin bruts ; sert à les reconnaître."""
+"""Descripteur de type du nœud d'ouverture : 1 champ, de type `Int`.
+
+Ce n'est pas une version de parseur : le même schéma de 2 bits par champ décrit
+les 50 champs de `CHARA_PARAM_INFO` (`0x32` en tête, puis `55 55 55 …`)."""
 
 
 def sniff(buf: bytes) -> str:

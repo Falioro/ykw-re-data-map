@@ -14,12 +14,12 @@ chiffres sont ceux de la version **européenne** et sont revérifiés par
 `data/res/capsule/capsule_config.cfg.bin` · 24 032 octets
 
 - nombre annoncé à `+0x00` : **681** → nœuds au total, **pas** des capsules ;
-- premier arbre `CAPSULE_ITEM_INFO`, hash **`0x8E7C5F77`**, compte à `0x18` :
+- premier arbre **`CAPSULE_CONFIG_INFO`**, hash **`0x8E7C5F77`**, compte à `0x18` :
   **359 entrées** de **52 octets**, à partir de `0x1C`.
 
 ```
 +0x00  u32  hash d'arbre        0x8E7C5F77
-+0x04  u32  flags               0x1555550B
++0x04  u32  descripteur de type 0x1555550B  (11 champs Int)
 +0x08  u32  RewardID
 +0x0C  u32  IsItem              0 = Yo-kai, 1 = objet
 +0x10  u32  ParamID \ ItemID
@@ -34,14 +34,20 @@ chiffres sont ceux de la version **européenne** et sont revérifiés par
 ```
 
 Première entrée : `RewardID 0x85BCF84D`, `IsItem 0`, `ParamID 0xAD283FB7`,
-`CapsuleBefriendID 0x61925B18`, A..E = `0, 0, 100, 0, 0`.
+`CapsuleBefriendID 0x61925B18`, A..E = `0, 100, 0, 0, 0`.
+
+Le nom de l'arbre n'était pas `CAPSULE_ITEM_INFO` : `crc32("CAPSULE_ITEM_INFO")`
+vaut `0x3CA9E440`. La table des chaînes du fichier donne le vrai nom,
+`CAPSULE_CONFIG_INFO`.
 
 **Invariant** : `A + B + C + D + E == 100`, vérifié sur **359/359**.
 C'est le test le plus rapide pour savoir si un parseur est aligné.
 
-Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) vient
-`CAPSULE_RATE_DATA` : entrées autour de `0x493C`, hash `0x6DE7D080`, 5 entrées
-**[à confirmer]**.
+Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) viennent deux arbres
+plus petits. Le second est **`CAPSULE_RATE_DATA`** (`0x6DE7D080`) : à partir de
+`0x4930`, **25 nœuds de 16 octets** — tag, descripteur `0xFFFF0502`, `RewardID`,
+poids. Les poids sont `5, 5, 5, 5, 5, 5, 4 ×14, 3 ×4, 2` et somment à **100**.
+C'est la pondération des récompenses de capsules, pas une table de 5 lignes.
 
 ---
 
@@ -93,9 +99,10 @@ noms à `0x199D0` les liste tous :
 | `CHARA_EVOLVE_INFO` | `0x19728` | `0x19824` |
 | `CHARA_FRIEND_RATE_INFO` | `0x1982C` | `0x199C4` |
 
-`0x1C + 394 × 220 = 0x152AC`, suivi du marqueur `0xFFFFFF00` : les 394 entrées
-tombent exactement sur la frontière de l'arbre, ce qui valide d'un coup le
-nombre d'entrées et la taille de 220 octets.
+`0x1C + 394 × 220 = 0x152B4` : les 394 entrées tombent exactement sur la
+frontière de l'arbre, ce qui valide d'un coup le nombre d'entrées et la taille
+de 220 octets. Le nœud de fermeture y commence (`0xDDD7A899` =
+`crc32("CHARA_PARAM_INFO_END")`, puis `0xFFFFFF00`).
 
 ```
 +0x00  0x14 octets   descripteur de champs (masque de types, 0x5555…)
@@ -114,22 +121,31 @@ nombre d'entrées et la taille de 220 octets.
 | 7 | `+0x30` | `MinSpeed` | 32 | `+0x94` | `Drop1Rate` |
 | 8 | `+0x34` | **`Unk1` = `FriendRateDescriptor`** | 33 | `+0x98` | `Drop2Hash` |
 | 9 | `+0x38` | `AttackHash` | 34 | `+0x9C` | `Drop2Rate` |
-| 10 | `+0x3C` | `AttackPercentage` (f32) | 35 | `+0xA0` | `Unk11` |
+| 10 | `+0x3C` | `AttackPercentage` (Int, 0–100) | 35 | `+0xA0` | `Unk11` |
 | 11 | `+0x40` | `TechniqueHash` | 36 | `+0xA4` | `Unk12` |
-| 12 | `+0x44` | `TechniquePercentage` (f32) | 37 | `+0xA8` | `Unk13` |
+| 12 | `+0x44` | `TechniquePercentage` (Int) | 37 | `+0xA8` | `Unk13` |
 | 13 | `+0x48` | `InspiritHash` | 38 | `+0xAC` | `Unk14` |
-| 14 | `+0x4C` | `InspiritPercentage` (f32) | 39 | `+0xB0` | `Unk15` |
+| 14 | `+0x4C` | `InspiritPercentage` (Int) | 39 | `+0xB0` | `Unk15` |
 | 15 | `+0x50` | `GuardHash` | 40 | `+0xB4` | `Unk16` |
-| 16 | `+0x54` | `GuardPercentage` (f32) | 41 | `+0xB8` | `Unk17` |
+| 16 | `+0x54` | `GuardPercentage` (Int) | 41 | `+0xB8` | `Unk17` |
 | 17 | `+0x58` | `Unk7` | 42 | `+0xBC` | `ExperienceCurve` |
-| 18 | `+0x5C` | dégâts Feu (f32) | 43 | `+0xC0` | `Quote1` |
-| 19 | `+0x60` | dégâts Glace (f32) | 44 | `+0xC4` | `Quote2` |
-| 20 | `+0x64` | dégâts Terre (f32) | 45 | `+0xC8` | `Quote3` |
-| 21 | `+0x68` | dégâts Foudre (f32) | 46 | `+0xCC` | `BefriendQuote` |
-| 22 | `+0x6C` | dégâts Eau (f32) | 47 | `+0xD0` | `Unk18` |
-| 23 | `+0x70` | dégâts Vent (f32) | 48 | `+0xD4` | `EvolveOffset` |
+| 18 | `+0x5C` | dégâts Feu (Int ou Float) | 43 | `+0xC0` | `Quote1` |
+| 19 | `+0x60` | dégâts Glace (Int ou Float) | 44 | `+0xC4` | `Quote2` |
+| 20 | `+0x64` | dégâts Terre (Int ou Float) | 45 | `+0xC8` | `Quote3` |
+| 21 | `+0x68` | dégâts Foudre (Int ou Float) | 46 | `+0xCC` | `BefriendQuote` |
+| 22 | `+0x6C` | dégâts Eau (Int ou Float) | 47 | `+0xD0` | `Unk18` |
+| 23 | `+0x70` | dégâts Vent (Int ou Float) | 48 | `+0xD4` | `EvolveOffset` |
 | 24 | `+0x74` | `SoultimateHash` | 49 | `+0xD8` | **`MedaliumOffset`** |
 
+> **Les types sont dans le descripteur, et ils ne sont pas fixes.** Les 16
+> octets à `+0x04` commencent par le nombre de champs (`0x32` = 50) puis
+> donnent 2 bits par champ (`01` = `Int`, `10` = `Float`, `00` = `String`).
+> Décodé sur les 394 entrées, cela donne **47 descripteurs différents** : le
+> type est choisi **par entrée**, pas par colonne. Sur l'entrée de Woko, un
+> seul champ est un `Float` — `#18` (`+0x5C`) — et il vaut `0.7`. Les champs
+> `#10`, `#12`, `#14`, `#16` sont des `Int` (60, 25, 10, 5) : les lire en
+> `f32` donne des dénormaux, pas des pourcentages.
+>
 > L'ordre des champs vient du modèle `Charaparam` d'
 > [Albatross](https://github.com/Tiniifan/Albatross) (`Games/YW1/Logic`), et les
 > noms de `MyTags`. Les deux concordent : après les cinq statistiques vient
@@ -209,7 +225,8 @@ Les clés sont listées sur
 `data/res/battle/enc_chr_act_prm.cfg.bin` · 4 896 octets
 
 - nombre annoncé à `+0x00` : **238** nœuds ;
-- arbre, hash **`0x83FB3FA8`**, compte à `0x18` : **236 entrées** de **20 octets**.
+- arbre **`ENC_CHR_PRM_INFO`** (nom lu dans sa table de chaînes), hash
+  **`0x83FB3FA8`**, compte à `0x18` : **236 entrées** de **20 octets**.
 
 ```
 +0x00  u32    hash d'entrée     0x83FB3FA8
