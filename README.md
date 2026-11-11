@@ -90,6 +90,21 @@ capsule_config.cfg.bin
 - A count is always validated by `count × stride == section size`. A table whose
   product does not land exactly is parsed wrong.
 
+## Tests
+
+The CfgBin rules are covered by a dependency-free suite that builds its own
+files in memory — no game file is required:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The same tests check the real files when pointed at an extraction folder:
+
+```bash
+YKW_DATA=/path/to/extracted python -m unittest discover -s tests -v
+```
+
 ## Contributing
 
 Corrections are welcome, especially those that **contradict** a page: open an

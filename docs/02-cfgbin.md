@@ -67,6 +67,25 @@ assert u32(b, 0x1C + count * stride + 4) == 0xFFFFFF00
 Si l'une des deux assertions casse, la taille ou le compte est faux — inutile
 d'aller plus loin.
 
+## Tous les `.cfg.bin` ne sont pas des CfgBin bruts
+
+Mesuré sur le dossier de travail : `tools/cfgbin.sniff()` classe les six
+fichiers rencontrés, et deux seulement sont des CfgBin au sens de cette page.
+
+| Fichier | Taille | Classe | Indice |
+|---|---|---|---|
+| `capsule_config.cfg.bin` | 24 032 | **CfgBin** | compteur `0x2A9`, `data_size` `0x5CC0` |
+| `enc_chr_act_prm.cfg.bin` | 4 896 | **CfgBin** | compteur `0xEE` |
+| `chara_ability_0.02j.cfg.bin` | 7 004 | inconnu | premier mot `0x4FA8AF03` : entropie haute, aucun en-tête CfgBin |
+| `chara_base_0.02d.cfg.bin` | 86 776 | inconnu | idem — flux compressé, pas le conteneur |
+| `yokaispot_common_0.08h.cfg.bin` | 19 596 | inconnu | pas de `data_size` à `+0x04`, hash `0x4BC0A14A` à `+0x14` : autre variante **[à confirmer]** |
+| `chara_param_0.01.cfg.bin` | 3 | tronqué | extraction incomplète |
+
+Conséquence : **ne jamais supposer qu'un `.cfg.bin` est un CfgBin**. Classer
+d'abord, parser ensuite. Un parseur qui accepte tout produit des tables fausses
+qui « ont l'air » de fonctionner — c'est exactement comme ça qu'on publie un
+« 681 capsules » au lieu de 359.
+
 ## Outils
 
 - [CfgBin Editor](https://github.com/onepiecefreak3/CfgBinEditor/releases/latest)

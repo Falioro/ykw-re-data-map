@@ -89,6 +89,21 @@ capsule_config.cfg.bin
 - Un compteur se valide toujours par `nombre × taille == taille de section`.
   Une table dont le produit ne tombe pas juste est mal parsée.
 
+## Tests
+
+Les règles du format CfgBin sont couvertes par une suite sans dépendance, qui
+construit ses propres fichiers en mémoire — aucun fichier du jeu n'est requis :
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Les mêmes tests vérifient les vrais fichiers quand on leur indique le dossier :
+
+```bash
+YKW_DATA=/chemin/vers/fichiers_extraits python -m unittest discover -s tests -v
+```
+
 ## Contribuer
 
 Les corrections sont bienvenues, surtout celles qui **contredisent** une page :
