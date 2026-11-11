@@ -1,5 +1,7 @@
 # ykw-re-data-map
 
+French | English (README.en.md)
+
 Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
 tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
 re-vérifier chaque ligne soi-même.
