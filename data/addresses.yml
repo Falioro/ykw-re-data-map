@@ -1,0 +1,80 @@
+# Carnet d'adresses — Yo-kai Watch 1 (3DS, EU)
+#
+# Lisible et éditable à la main : c'est la version « humaine » de la carte.
+# Les invariants des fichiers de données sont dans data/tables.json.
+#
+# ATTENTION : les adresses RAM changent à chaque redémarrage de l'émulateur.
+# Elles sont valables pour une session ; re-localiser avant de s'en servir
+# (méthode dans docs/04-ram.md).
+
+meta:
+  game: "Yo-kai Watch (Nintendo 3DS)"
+  region: EU
+  product_code: "CTR-P-AYWP"
+  title_id: "0004000000167800"
+  emulator: "Azahar 2126.2, stub GDB -g 4003"
+  fcram_base: "0x08000000"
+  fcram_end: "~0x08BD0000"
+
+ram:
+  - id: money
+    name: "Argent (centimes)"
+    address: "0x0868D118"
+    type: u32
+    status: proven
+    evidence: "63 -> 179 après un combat ; écriture de 9999 -> « 99,99 € » affiché"
+
+  - id: item_qty
+    name: "Quantité d'un objet (Riz à la prune)"
+    address: "0x0868D8B0"
+    type: u32
+    status: proven
+    evidence: "5 achetés -> 4 -> 3 sur deux usages concordants"
+
+  - id: neighbor_counter_880
+    name: "Compteur voisin (PAS la quantité d'objet)"
+    address: "0x0868D880"
+    type: u32
+    status: refuted
+    evidence: "valait 1 alors que l'inventaire était vide ; voir docs/99-impasses.md"
+
+  - id: item_counters
+    name: "Autres compteurs d'objets (voisinage)"
+    address: "0x0868D890"
+    type: u32
+    status: to_confirm
+    evidence: "vue à côté de 0x0868D8B0 lors des diffs"
+
+  - id: param_table_ram
+    name: "Copie de la table des paramètres Yo-kai"
+    address: "0x08530000"
+    type: blob
+    status: to_confirm
+    evidence: "clés Yo-kai retrouvées dans la zone 0x0853xxxx"
+
+  - id: battle_structs
+    name: "Structures de combat"
+    address: "0x08740000"
+    type: blob
+    status: to_confirm
+    evidence: "zone qui bouge entre avant et après combat (0x0874xxxx)"
+
+code:
+  - id: item_consume_method
+    name: "Méthode appelée à la consommation d'un objet"
+    address: "0x288B00"
+    status: proven
+    evidence: "point d'arrêt atteint lors d'une utilisation ; dispatch par vtable (blx) depuis 0x288AFC"
+
+  - id: counter_decrement
+    name: "Décrément d'un compteur (ldr/sub/str [r4,#0xC])"
+    address: "0x288C3C"
+    status: proven
+    evidence: "observé au watchpoint sur 0x0868D880 — concerne ce compteur, pas la quantité d'objet"
+
+files:
+  - id: code_dump
+    name: "Code exécuté, dumpé de la mémoire"
+    address: "0x00100000-0x00400000"
+    status: proven
+    evidence: "3 Mo ; recoupé à 0x288C38 ; NE PAS utiliser le .code de l'ExeFS"

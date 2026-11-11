@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "target": {
+    "game": "Yo-kai Watch (3DS)",
+    "region": "EU",
+    "product_code": "CTR-P-AYWP",
+    "title_id": "0004000000167800"
+  },
+  "header": {
+    "nodes_at": "0x00",
+    "data_size_at": "0x04",
+    "first_tree_count_at": "0x18",
+    "first_entry": "0x1C",
+    "data_base": "0x30",
+    "note": "data_size est mesuré depuis 0x30 : 0x30 + data_size = début de la table des noms"
+  },
+  "files": [
+    {
+      "id": "capsule_config",
+      "path": "capsule_config.cfg.bin",
+      "aliases": ["capsule_config.cfg.bin"],
+      "size": 24032,
+      "nodes": 681,
+      "data_size": 23744,
+      "doc": "docs/03-tables.md",
+      "trees": [
+        {
+          "name": "CAPSULE_ITEM_INFO",
+          "hash": "0x8E7C5F77",
+          "count": 359,
+          "entry_base": "0x1C",
+          "stride": 52,
+          "hash_offset": 0,
+          "checks": [
+            { "kind": "sum", "offset": "0x20", "count": 5, "expect": 100, "label": "somme A..E == 100" },
+            { "kind": "separator", "expect": "0xFFFFFF00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chara_param",
+      "path": "chara_param_0.01.cfg.bin",
+      "aliases": ["chara_param_0.01.cfg.bin", "chara_param01_raw.bin"],
+      "size": 105488,
+      "nodes": 700,
+      "data_size": 104912,
+      "doc": "docs/03-tables.md",
+      "trees": [
+        {
+          "name": "CHARA_PARAM_INFO",
+          "hash": "0x4BC0A14A",
+          "count": 394,
+          "entry_base": "0x1C",
+          "stride": 220,
+          "hash_offset": 0,
+          "checks": [
+            { "kind": "separator", "expect": "0xFFFFFF00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enc_chr_act_prm",
+      "path": "enc_chr_act_prm.cfg.bin",
+      "aliases": ["enc_chr_act_prm.cfg.bin"],
+      "size": 4896,
+      "nodes": 238,
+      "data_size": 4768,
+      "doc": "docs/03-tables.md",
+      "trees": [
+        {
+          "name": "ENC_CHR_ACT_PRM",
+          "hash": "0x83FB3FA8",
+          "count": 236,
+          "entry_base": "0x1C",
+          "stride": 20,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "linear",
+              "a": "0x0C",
+              "b": "0x10",
+              "factor": 3.0,
+              "offset": 0.3,
+              "tolerance": 0.001,
+              "min_matches": 230,
+              "label": "B == 3*A + 0.3 (233/236 attendus)"
+            },
+            { "kind": "separator", "expect": "0xFFFFFF00" }
+          ]
+        }
+      ]
+    }
+  ]
+}
