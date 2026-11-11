@@ -33,7 +33,7 @@ c'est à ça que sert `tools/validate.py`.
 | 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | 🟡 |
 | 03 | [Tables](docs/03-tables.md) | capsule, paramètres, rencontres | 🟡 |
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
-| 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | ❌ |
+| 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | 🟡 |
 | 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
