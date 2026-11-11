@@ -119,11 +119,34 @@ L'effet du nombre d'exemplaires existe, mais il est calculé par `func_6`, pas
 lu dans ce champ.
 
 **« L'écart 7 → 1 en mémoire vient de la révision `0.02`. »**
-Faux : `chara_param_raw.bin` (107 968 octets), présenté comme la `0.02`, ne
-contient **aucun** tag d'arbre (`0x4BC0A14A`, `0x9DC1AD51`, `0x73B6998C` :
-zéro occurrence) et commence par `1, 0, 0, 0`. Ce n'est pas un CfgBin. Le
-fichier réellement lisible est `chara_param_0.01.cfg.bin`. L'écart 7 → 1 reste
-inexpliqué, mais l'hypothèse « deux révisions » n'a plus de support.
+✅ **Vrai — et nous l'avons réfuté à tort pendant une heure.** Le raisonnement
+était juste, la prémisse fausse : nous avions examiné un tampon de 107 968
+octets sans aucun tag d'arbre, et conclu « la `0.02` n'est pas un CfgBin ».
+Ce tampon ne venait pas de la bonne extraction.
+
+La vraie `0.02` est dans l'archive à **`0x202F2390`** : 704 nœuds, 398 entrées
+de **224** octets. Ses entrées 238 à 241 valent `1` là où la `0.01` vaut `7` :
+
+| Entrée | `ParamHash` | `0.01` | `0.02` |
+|---|---|---|---|
+| 238 | `0x99860887` | 7 | **1** |
+| 239 | `0x008F593D` | 7 | **1** |
+| 240 | `0x778869AB` | 7 | **1** |
+| 241 | `0xE9ECFC08` | 7 | **1** |
+
+Le test qui tranche, sans émulateur : chercher dans `yw1_a.fa` la signature
+`32 A8 EF EE 01 01 FF FF 8A 01 00 00` (nœud `CHARA_PARAM_INFO_BEGIN` suivi du
+compte `394`). Elle n'apparaît **qu'une fois**, à `0x202D878C`, parce que la
+`0.02` a 398 entrées et ne peut pas produire les mêmes octets. En revanche
+`CHARA_FRIEND_RATE_INFO_BEGIN` apparaît **deux fois** — `0x202F1FA8` et
+`0x2030C564` — et la seconde trahit le second fichier.
+
+**La leçon vaut plus que le résultat.** Une réfutation fondée sur un fichier
+extrait de travers ne réfute que l'extraction : deux révisions d'un même
+CfgBin peuvent avoir des tailles d'enregistrement différentes (220 et 224), et
+c'est la `0.02` — celle que le jeu charge — qui a les 224 octets. Avant de
+déclarer faux un fait établi par d'autres, il faut vérifier qu'on lit bien le
+même fichier qu'eux.
 
 **« `yokaispot_common_0.08h.cfg.bin` est un fragment de `chara_param` décalé de
 `0x14`. »**

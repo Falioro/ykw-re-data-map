@@ -54,6 +54,10 @@ Mesurées sur le fichier, pas recopiées :
 | 7 | 512 | 1/512 | 150, 200, 300, 400 | +100 | −18 |
 | 8 | 1024 | 1/1024 | 100, 100, 200, 300 | +100 | −8 |
 
+Ces valeurs sont celles de la **`0.01`**. La **`0.02`**, que le jeu charge,
+diffère sur un seul point : la classe 7 commence sa nourriture à `100` au lieu
+de `150`. Les huit dénominateurs sont identiques dans les deux révisions.
+
 Les bonus sont en dix-millièmes : `1000` vaut `+10 %`. Les deux derniers champs
 du nœud valent `1000` et `10000` sur les huit classes recrutables ; `MyTags`
 les nomme `BlueWisp` et `GoldenWisp`, ce qui n'est pas vérifié ici.
@@ -79,11 +83,12 @@ une progression du taux à mesure qu'on possède des copies (`1/8`, puis `1/32`,
 ligne par classe. Elle est donc calculée par le code, dans l'appel
 `func_6(table, param, owned)` — reste à localiser.
 
-**L'écart 7 → 1 en mémoire.** Les entrées 238 à 241 valent `7` dans le fichier
-et `1` en RAM. La table ne l'explique pas, et l'hypothèse « le jeu lit une
-autre révision » est tombée : le fichier `chara_param_raw.bin` de 107 968
-octets, présenté comme la révision `0.02`, ne contient aucun tag CfgBin et
-n'est pas un CfgBin du tout.
+**L'écart 7 → 1 en mémoire.** Résolu — et ce n'était pas un écart. Les entrées
+238 à 241 valent `7` dans la `0.01` et `1` dans la **`0.02`**, le fichier que
+le jeu charge réellement. L'hypothèse « deux révisions » avait été écartée à
+tort, sur un tampon extrait du mauvais offset : la vraie `0.02` est à
+`0x202F2390` dans l'archive, avec des enregistrements de 224 octets. Voir la
+correction dans [99](99-impasses.md) et [03](03-tables.md).
 
 ## Le code
 

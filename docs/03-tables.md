@@ -50,12 +50,31 @@ Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) vient
 `data/res/character/chara_param_0.01.cfg.bin` · 105 488 octets (non compressé)
 `data/res/character/chara_param_0.02.cfg.bin` · 107 968 octets
 
-**La révision `0.02` ne se lit pas comme un CfgBin.** Ses quatre premiers mots
-sont `1, 0, 0, 0` et elle ne contient aucun des tags d'arbre
-(`0x4BC0A14A`, `0x9DC1AD51`, `0x73B6998C` : zéro occurrence sur 107 968
-octets). Toutes les mesures de cette page viennent donc de `0.01`.
-L'affirmation « le jeu lit la `0.02` » n'est plus étayée et reste
-**[à confirmer]**.
+**Le jeu lit la `0.02`** — et elle est bien dans l'archive, à l'offset
+`0x202F2390` : **704** nœuds, table de chaînes à `0x1A380`, **398 entrées de
+224 octets**. Nos deux extractions (`chara_param_0.01.cfg.bin` : 3 octets,
+`chara_param_0.02.cfg.bin` : 0 octet) sont cassées, et c'est ce qui a fait
+croire un moment que la `0.02` n'était pas un CfgBin : le tampon de
+107 968 octets examiné alors ne venait pas de cet offset.
+
+Les deux révisions partagent le **même début d'enregistrement** (`+0x14` =
+`ParamHash`, `+0x34` = index d'amitié) et diffèrent par la taille :
+
+| | `0.01` | `0.02` |
+|---|---|---|
+| Nœuds | 700 | 704 |
+| Entrées | 394 | 398 |
+| Taille d'entrée | 220 | 224 |
+| Champs | 50 | 51 (un `u32` de plus à `+0xDC`) |
+
+Le champ supplémentaire est **ajouté à la fin**, pas inséré : en alignant
+l'entrée de Woko des deux révisions, les 49 premiers champs coïncident et seul
+le 51ᵉ n'existe qu'en `0.02`. Les stats, elles, ont été rééquilibrées
+(`MinHP` 30 → 29, `MinStrength` 25 → 27, `MinDefense` 18 → 17).
+
+Les différences de données ne se limitent pas aux stats : les entrées **238 à
+241** ont `+0x34 = 7` en `0.01` et **`1` en `0.02`**. C'est là toute
+l'explication de l'écart « 7 → 1 » observé en mémoire — le jeu charge la `0.02`.
 
 - nombre annoncé à `+0x00` : **700** → nœuds de **tous** les arbres du fichier ;
 - premier arbre `CHARA_PARAM_INFO`, hash **`0x4BC0A14A`**, compte à `0x18` :
