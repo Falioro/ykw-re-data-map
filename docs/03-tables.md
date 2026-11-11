@@ -253,6 +253,77 @@ boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
 sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
 assemblée en mémoire à partir des deux. **[ouvert]**
 
+## Profil mesuré des 50 champs
+
+Chaque colonne est profilée sur les 394 entrées : nombre de valeurs distinctes,
+plage, forme, et combien des 97 boss y portent `0`. Ce n'est pas une lecture de
+noms — c'est ce que le fichier affirme seul, et c'est vérifiable en trois lignes.
+
+| # | offset | nom (Albatross) | distinctes | plage | forme | boss à 0 |
+|---|---|---|---|---|---|---|
+| 0 | `+0x14` | ParamHash | 394 | 32 bits | hash | 0/97 |
+| 1 | `+0x18` | BaseHash | 281 | 32 bits | hash | 0/97 |
+| 2 | `+0x1C` | Tribe | 9 | `0..8` | énumération | 97/97 |
+| 3 | `+0x20` | MinHP | 78 | `10..9999` | valeur | 0/97 |
+| 4 | `+0x24` | MinStrength | 69 | `1..999` | valeur | 0/97 |
+| 5 | `+0x28` | MinSpirit | 69 | `1..999` | valeur | 0/97 |
+| 6 | `+0x2C` | MinDefense | 55 | `0..999` | valeur | 1/97 |
+| 7 | `+0x30` | MinSpeed | 56 | `1..999` | valeur | 0/97 |
+| 8 | `+0x34` | ?(+34) | 9 | `0..8` | énumération | 97/97 |
+| 9 | `+0x38` | AttackHash | 44 | 32 bits | valeur | 97/97 |
+| 10 | `+0x3C` | AttackPct | 15 | `0..75` | énumération | 97/97 |
+| 11 | `+0x40` | TechniqueHash | 27 | 32 bits | valeur | 97/97 |
+| 12 | `+0x44` | TechniquePct | 16 | `0..75` | énumération | 97/97 |
+| 13 | `+0x48` | InspiritHash | 224 | 32 bits | valeur | 97/97 |
+| 14 | `+0x4C` | InspiritPct | 12 | `0..70` | énumération | 97/97 |
+| 15 | `+0x50` | GuardHash | 2 | 32 bits | énumération | 97/97 |
+| 16 | `+0x54` | GuardPct | 7 | `0..30` | énumération | 97/97 |
+| 17 | `+0x58` | Unk7 | 8 | `0..40` | énumération | 97/97 |
+| 18 | `+0x5C` | dmg Feu | 17 | 32 bits | valeur | 1/97 |
+| 19 | `+0x60` | dmg Glace | 16 | 32 bits | énumération | 1/97 |
+| 20 | `+0x64` | dmg Terre | 15 | 32 bits | énumération | 1/97 |
+| 21 | `+0x68` | dmg Foudre | 14 | 32 bits | énumération | 1/97 |
+| 22 | `+0x6C` | dmg Eau | 17 | 32 bits | valeur | 1/97 |
+| 23 | `+0x70` | dmg Vent | 15 | 32 bits | énumération | 1/97 |
+| 24 | `+0x74` | SoultimateHash | 230 | 32 bits | valeur | 97/97 |
+| 25 | `+0x78` | Unk8 | 2 | `0..1` | énumération | 95/97 |
+| 26 | `+0x7C` | Unk9 | 224 | 32 bits | valeur | 97/97 |
+| 27 | `+0x80` | Unk10 | 31 | 32 bits | valeur | 97/97 |
+| 28 | `+0x84` | AbilityHash | 90 | 32 bits | valeur | 97/97 |
+| 29 | `+0x88` | Money | 71 | `0..90000` | valeur | 77/97 |
+| 30 | `+0x8C` | Experience | 77 | `0..15000` | valeur | 77/97 |
+| 31 | `+0x90` | Drop1Hash | 86 | 32 bits | valeur | 77/97 |
+| 32 | `+0x94` | Drop1Rate | 8 | `0..50` | énumération | 97/97 |
+| 33 | `+0x98` | Drop2Hash | 91 | 32 bits | valeur | 77/97 |
+| 34 | `+0x9C` | Drop2Rate | 12 | `0..100` | énumération | 77/97 |
+| 35 | `+0xA0` | Unk11 | 6 | `0..5` | énumération | 97/97 |
+| 36 | `+0xA4` | Unk12 | 20 | `0..100` | valeur | 61/97 |
+| 37 | `+0xA8` | Unk13 | 5 | `0..5` | énumération | 1/97 |
+| 38 | `+0xAC` | Unk14 | 6 | `0..5` | énumération | 1/97 |
+| 39 | `+0xB0` | Unk15 | 5 | `0..5` | énumération | 1/97 |
+| 40 | `+0xB4` | Unk16 | 5 | `0..5` | énumération | 1/97 |
+| 41 | `+0xB8` | Unk17 | 6 | `0..5` | énumération | 1/97 |
+| 42 | `+0xBC` | ExperienceCurve | 6 | `0..6` | énumération | 97/97 |
+| 43 | `+0xC0` | Quote1 | 228 | 32 bits | valeur | 97/97 |
+| 44 | `+0xC4` | Quote2 | 228 | 32 bits | valeur | 97/97 |
+| 45 | `+0xC8` | Quote3 | 228 | 32 bits | valeur | 97/97 |
+| 46 | `+0xCC` | BefriendQuote | 223 | 32 bits | valeur | 97/97 |
+| 47 | `+0xD0` | Unk18 | 2 | `0..1` | énumération | 97/97 |
+| 48 | `+0xD4` | EvolveOffset | 16 | `-1` | hash | 0/97 |
+| 49 | `+0xD8` | MedaliumOffset | 246 | `0..245` | valeur | 78/97 |
+
+Trois conclusions se déduisent de la forme, sans aucun dictionnaire :
+
+- une colonne à **394 valeurs distinctes** sur 32 bits ne peut pas être une
+  statistique : c'est une clé, et `#0` en est une ;
+- une colonne à **2 ou 6 valeurs** est une énumération, jamais un hash ;
+- une colonne **nulle sur les 97 boss** décrit une propriété de Yo-kai jouable
+  (tribu, palier, attaque, citations), pas un identifiant de boss.
+
+Le reste — les noms eux-mêmes — vient toujours d'Albatross et de MyTags, et
+n'est pas mesuré ici. La table dit ce que chaque colonne **est**, pas comment
+elle s'appelle.
+
 ### `+0x84` est bien `AbilityHash`, mais par deux étages
 
 `chara_ability_0.02j.cfg.bin` — 7 008 octets, deux arbres de 117 et 95 nœuds —
