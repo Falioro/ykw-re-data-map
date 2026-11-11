@@ -75,6 +75,42 @@ recherche d'une table de flottants `0.125`, `0.0625`… dans le code n'a rien
 donné : le jeu ne stocke jamais une probabilité, seulement `n`, puis compare
 des entiers.
 
+## Le code : `func_6` est à `0x00486468`
+
+Le pool littéral de `IsDesireFriend` (`0x00488804`) donne le point d'entrée :
+la fonction qui lit la table est appelée juste après, en `bl 0x00486468`. Son
+désassemblage tient en dix instructions et dit tout :
+
+```asm
+0x00486468  cmp   r2, #5          ; r2 = nombre d'exemplaires possédés
+0x0048646c  bhi   0x004864ac      ; > 5  ->  NULL
+0x00486470  cmp   r1, #0          ; r1 = param
+0x00486474  beq   0x004864ac      ; nul  ->  NULL
+0x00486478  rsb   r2, r2, #0
+0x0048647c  ldr   r1, [r1, #0x1c] ; le descripteur
+0x00486480  mov   r3, #0x1c
+0x00486484  add   r2, r3, r2, lsl #2   ; 28 - 4*owned
+0x00486488  lsr   r1, r1, r2
+0x00486490  and   r1, r1, #0xf    ; (desc >> (28-4*owned)) & 0xF
+0x004864a0  addhi r0, r1, r1, lsl #3
+0x004864a4  addhi r0, r2, r0, lsl #1   ; base + 18*classe
+```
+
+Trois choses en sortent.
+
+**La formule des nibbles est réelle.** `(descripteur >> (28 - 4 x exemplaires))
+& 0xF` est exactement ce que décrivait la documentation publique, et exactement
+ce que ce dépôt avait cru réfuter. Le binaire l'applique, mot pour mot.
+
+**Six niveaux, pas plus.** `cmp r2, #5` : au-delà de cinq exemplaires, la
+fonction renvoie `NULL`, donc pas de recrutement. C'est la règle « 0 à 5 copies »
+observée sur les wikis, et elle est ici en une instruction.
+
+**Les enregistrements runtime font 18 octets.** Le retour vaut
+`base + 18 x classe`, alors que les lignes du fichier font 44 octets : le
+chargeur convertit neuf `int32` en une structure plus compacte où le
+dénominateur est un `int16` (`ldrh r7, [r5]` dans l'appelant).
+
 ## Ce que la table n'explique pas
 
 **L'effet du nombre d'exemplaires possédés.** La documentation publique décrit

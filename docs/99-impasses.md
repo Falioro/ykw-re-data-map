@@ -118,6 +118,15 @@ visée possède exactement neuf lignes — dont une de dénominateur nul.
 L'effet du nombre d'exemplaires existe, mais il est calculé par `func_6`, pas
 lu dans ce champ.
 
+**Correction, quelques heures plus tard** : les deux affirmations sont vraies à
+des niveaux différents, et la nôtre était la moins utile. `func_6`
+(`0x00486468`) applique bel et bien
+`(descripteur >> (28 - 4 x exemplaires)) & 0xF`, avec un refus au-delà de cinq
+exemplaires. Le fichier, lui, stocke un simple index de classe à `+0x34`. C'est
+donc le **runtime** qui travaille en nibbles, pas la table — et conclure « pas
+de nibbles » parce que le fichier n'en contient pas était une erreur de
+niveau.
+
 **« L'écart 7 → 1 en mémoire vient de la révision `0.02`. »**
 ✅ **Vrai — et nous l'avons réfuté à tort pendant une heure.** Le raisonnement
 était juste, la prémisse fausse : nous avions examiné un tampon de 107 968
