@@ -141,12 +141,18 @@ référence interne : c'est elle que cite la roue d'équipe.
 
 ## Argent et roue d'équipe
 
-L'argent est le dernier mot de la section `0x09` : `u32` à **`0x73CC`**. Son
-unité est celle des prix de `item_config_0.05d.cfg.bin`, qui contient des
-valeurs comme `1000` (`0x3E8`) et `5000` (`0x1388`) : les deux se comparent
-directement. L'hypothèse « centimes » — `19006` lu comme `190,06 €` — n'était
-qu'une interprétation, et rien ne la soutient. **[à confirmer par l'affichage
-en jeu]**
+L'argent est le dernier mot de la section `0x09` : `u32` à **`0x73CC`**, en
+**centimes d'euro**.
+
+Vérifié en jeu, pas déduit : la sauvegarde dont `0x73CC` vaut `19006` affiche
+**`190,06 €`** dans le menu. Les prix de `item_config_0.05d.cfg.bin` (`1000`,
+`5000`) sont donc eux aussi en centimes — 10 € et 50 € — et se comparent
+directement à l'argent.
+
+C'est l'un des rares points du dépôt validé par l'affichage réel. Une capture
+d'écran suffit à le contrôler, et elle vaut mieux que n'importe quel
+raisonnement sur les ordres de grandeur : `19006` et `13680` semblaient tous
+deux plausibles en euros, et c'est le séparateur décimal du menu qui tranche.
 
 La roue d'équipe occupe la section `0x0A` à partir de `0x73DC` : **six couples
 `(u16 num1, u16 num2)`**, dans l'ordre des Yo-kai emportés. Chacun doit
@@ -164,6 +170,7 @@ de la page.
 | roue d'équipe → emplacements | ✅ 6/6 |
 | nom du joueur | « Matéo » à `0x28`, et `0x261C` dans `head` |
 | identifiant de carte | `t101i02` à `0x48` |
+| argent | `19006` à `0x73CC` → **`190,06 €`** à l'écran |
 
 Le CRC porte sur le chiffré : c'est lui qui valide la graine, et il rend le
 déchiffrement auto-vérifiant. Un clair qui ne « ressemble à rien » signifie une
@@ -184,8 +191,8 @@ modification de l'un sans l'autre peut être détectée.
 ## Ce qui reste
 
 - **écrire** une valeur, recalculer le CRC, et voir le jeu l'accepter : c'est le
-  seul critère qui valide vraiment la carte des champs, et il demande
-  l'émulateur plus une sauvegarde jetable ;
+  seul critère qui valide vraiment la carte des champs, et il ne reste que
+  ça ;
 - le contenu des sections `0x0B` (flags de carte), `0x0E` (file de hashes) et
   `0x0F` (événements) : on sait où, pas quoi ;
 - le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
