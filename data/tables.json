@@ -59,7 +59,8 @@
               "expect": "0xFFFFFF00"
             }
           ],
-          "count_at": "0x492C"
+          "count_at": "0x492C",
+          "note": "premiere des 17 listes de lots ; les suivantes sont separees par CAPSULE_RATE_DATA_BEGIN/_END, 284 lots au total"
         }
       ]
     },

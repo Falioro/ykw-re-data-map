@@ -43,11 +43,30 @@ vaut `0x3CA9E440`. La table des chaînes du fichier donne le vrai nom,
 **Invariant** : `A + B + C + D + E == 100`, vérifié sur **359/359**.
 C'est le test le plus rapide pour savoir si un parseur est aligné.
 
-Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) viennent deux arbres
-plus petits. Le second est **`CAPSULE_RATE_DATA`** (`0x6DE7D080`) : à partir de
-`0x4930`, **25 nœuds de 16 octets** — tag, descripteur `0xFFFF0502`, `RewardID`,
-poids. Les poids sont `5, 5, 5, 5, 5, 5, 4 ×14, 3 ×4, 2` et somment à **100**.
-C'est la pondération des récompenses de capsules, pas une table de 5 lignes.
+Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) viennent **17 listes de
+lots**, chacune encadrée par `CAPSULE_RATE_DATA_BEGIN` (`0x9B0BF14A`) et un
+marqueur de fin (`0x99DC9304`), et composée de nœuds `CAPSULE_RATE_DATA`
+(`0x6DE7D080`, 16 octets : `RewardID` puis poids).
+
+| Listes | Lots par liste | Somme des poids |
+|---|---|---|
+| 8 | 25 | 100 |
+| 1 | 24 | 100 |
+| 1 | 21 | 100 |
+| 2 | 17 | 100 |
+| 5 | 1 | 1 |
+
+**284 lots** au total. Les cinq listes à un seul lot ont un poids de `1` : ce
+sont des récompenses forcées, pas des tirages. Les douze autres somment à 100,
+ce qui donne directement la probabilité de chaque lot.
+
+Chaque liste s'ouvre sur un nœud à trois champs : un identifiant (`0x9A89BF7C`
+pour la première), `0`, et le nombre de lots. Les identifiants diffèrent d'une
+liste à l'autre : ce sont les pièces. **[à confirmer]**
+
+Ces listes ne sont pas une découverte isolée : le nombre de lots par liste
+(25, 21, 17) recoupe exactement les pages « Crank-a-kai » de Mt. Wildwood pour
+les pièces standard, celle à 21 lots et celle à 17 lots.
 
 ---
 
