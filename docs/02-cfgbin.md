@@ -1,7 +1,9 @@
 # 02 — CfgBin : le format des `.cfg.bin`
 
-**Statut : 🟡 partiel** — les règles structurelles ci-dessous sont vérifiées sur
-trois fichiers ; la sémantique de certains champs reste inconnue.
+**Statut : ✅ structure** — l'en-tête, la taille des nœuds, le descripteur de
+types, la section de sommes de contrôle et le pied sont mesurés et recoupés
+avec l'implémentation de référence. La sémantique des champs, elle, appartient
+à [03](03-tables.md).
 
 CfgBin est le format de configuration de Level-5. Les fichiers portent
 l'extension `.cfg.bin` et décrivent des **arbres** : un nom d'arbre (hashé), un

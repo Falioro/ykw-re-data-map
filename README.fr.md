@@ -30,7 +30,7 @@ c'est à ça que sert `tools/validate.py`.
 |---|---|---|---|
 | 00 | [Conteneur](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, archive `yw1_a.fa`, L5CC | ✅ |
-| 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | 🟡 |
+| 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | ✅ |
 | 03 | [Tables](docs/03-tables.md) | capsule, paramètres, rencontres | 🟡 |
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | ✅ |
@@ -51,6 +51,8 @@ tools/    les scripts
   validate.py     re-vérifie tables.json sur des fichiers extraits
   friend_rate.py  lit la table d'amitié dans chara_param
   yw_sections.py  parcourt l'arbre des sections d'une sauvegarde
+  capsule.py      liste les lots du Bingo-kai
+  arc0_extract.py extrait un fichier nomme de l'archive
 ```
 
 ## Démarrage rapide
@@ -105,7 +107,8 @@ construit ses propres fichiers en mémoire — aucun fichier du jeu n'est requis
 python -m unittest discover -s tests -v
 ```
 
-Les mêmes tests vérifient les vrais fichiers quand on leur indique le dossier :
+Il y en a 128 ; ceux qui exigent les fichiers du jeu s'ignorent quand aucun
+dossier n'est indique.
 
 ```bash
 YKW_DATA=/chemin/vers/fichiers_extraits python -m unittest discover -s tests -v

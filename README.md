@@ -30,7 +30,7 @@ what `tools/validate.py` is for.
 |---|---|---|---|
 | 00 | [Container](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, `yw1_a.fa` archive, L5CC | ✅ |
-| 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | 🟡 |
+| 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | ✅ |
 | 03 | [Tables](docs/03-tables.md) | capsule, params, encounters | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
 | 05 | [Save](docs/05-save.md) | `game1.yw` | ✅ |
@@ -51,6 +51,8 @@ tools/    the scripts
   validate.py     re-checks tables.json against extracted files
   friend_rate.py  reads the befriend table out of chara_param
   yw_sections.py  walks the save section tree
+  capsule.py      lists the Crank-a-kai prize lists
+  arc0_extract.py pulls a named file out of the archive
 ```
 
 ## Quick start
@@ -106,7 +108,8 @@ files in memory — no game file is required:
 python -m unittest discover -s tests -v
 ```
 
-The same tests check the real files when pointed at an extraction folder:
+There are 128 of them; the ones that need the game files skip themselves when
+no extraction folder is given.
 
 ```bash
 YKW_DATA=/path/to/extracted python -m unittest discover -s tests -v
