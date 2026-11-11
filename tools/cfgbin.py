@@ -199,3 +199,70 @@ def iter_entries(buf: bytes, count: int, stride: int,
 def entries(buf: bytes, count: int, stride: int, base: int = FIRST_ENTRY) -> list[int]:
     """Comme `iter_entries`, en matérialisant la liste."""
     return list(iter_entries(buf, count, stride, base))
+
+
+DESCRIPTOR_AT = 4
+"""Le descripteur de type commence ici : un octet de compte, puis 2 bits par champ."""
+
+
+def node_size(fields: int) -> int:
+    """Taille d'un nœud CfgBin, en octets, pour `fields` champs.
+
+    Mesurée sur les sept tailles rencontrées dans le jeu — 8, 12, 16, 20, 52,
+    220 et 224 octets pour 0, 1, 2, 3, 11, 50 et 51 champs — puis vérifiée en
+    parcourant les 681 nœuds de `capsule_config`, qui s'arrête exactement sur
+    l'offset de table de chaînes annoncé en `+0x04`.
+
+    Le descripteur fait un octet de compte plus deux bits par champ, complétés
+    à un mot de quatre octets.
+
+        >>> [node_size(n) for n in (0, 1, 2, 3, 11, 50, 51)]
+        [8, 12, 16, 20, 52, 220, 224]
+    """
+    if fields < 0:
+        raise CfgBinError(f"nombre de champs négatif : {fields}")
+    type_bytes = (1 + (fields + 3) // 4 + 3) // 4 * 4
+    return DESCRIPTOR_AT + type_bytes + 4 * fields
+
+
+def walk_nodes(buf: bytes, start: int = 0x10) -> Iterator[tuple[int, int, int]]:
+    """Énumère `(offset, tag, champs)` des nœuds annoncés par l'en-tête.
+
+    Part du premier nœud (0x10 : l'en-tête fait seize octets) et s'arrête après
+    `u32 @0x00` nœuds — le compte du fichier, qui couvre tous ses arbres. C'est
+    ce parcours qui a montré que `CAPSULE_RATE_DATA` est répété dix-sept fois
+    plutôt que d'être une seule table, et il vaut pour tout `.cfg.bin`.
+
+    S'arrêter au compte plutôt qu'à la table de chaînes évite de lire le
+    bourrage final comme une suite de nœuds vides.
+
+    Lève `CfgBinError` si un nœud déborderait de la zone de données : le
+    fichier n'est alors pas un CfgBin, ou l'en-tête est faux.
+    """
+    if len(buf) < HEADER_SIZE:
+        raise CfgBinError(f"en-tête tronqué : 0x{len(buf):X} octets")
+    total = u32(buf, 0x00)
+    limit = u32(buf, 0x04)
+    if limit > len(buf):
+        raise CfgBinError(
+            f"table de chaînes annoncée à 0x{limit:X}, au-delà du fichier "
+            f"(0x{len(buf):X})"
+        )
+
+    offset = start
+    for _ in range(total):
+        if offset + DESCRIPTOR_AT >= limit:
+            raise CfgBinError(
+                f"nœud {_ + 1}/{total} à 0x{offset:X} : au-delà de la zone de "
+                f"données (0x{limit:X})"
+            )
+        tag = u32(buf, offset)
+        fields = buf[offset + 4]
+        size = node_size(fields)
+        if offset + size > limit:
+            raise CfgBinError(
+                f"nœud à 0x{offset:X} ({fields} champs, {size} octets) déborde "
+                f"de la zone de données (0x{limit:X})"
+            )
+        yield offset, tag, fields
+        offset += size
