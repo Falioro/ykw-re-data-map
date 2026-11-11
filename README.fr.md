@@ -107,7 +107,7 @@ construit ses propres fichiers en mémoire — aucun fichier du jeu n'est requis
 python -m unittest discover -s tests -v
 ```
 
-Il y en a 128 ; ceux qui exigent les fichiers du jeu s'ignorent quand aucun
+Il y en a 137 ; ceux qui exigent les fichiers du jeu s'ignorent quand aucun
 dossier n'est indique.
 
 ```bash

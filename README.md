@@ -108,7 +108,7 @@ files in memory — no game file is required:
 python -m unittest discover -s tests -v
 ```
 
-There are 128 of them; the ones that need the game files skip themselves when
+There are 137 of them; the ones that need the game files skip themselves when
 no extraction folder is given.
 
 ```bash
