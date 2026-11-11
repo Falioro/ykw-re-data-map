@@ -104,7 +104,7 @@ l'explication de l'écart « 7 → 1 » observé en mémoire — le jeu charge l
 - nombre annoncé à `+0x00` : **700** → nœuds de **tous** les arbres du fichier ;
 - premier arbre `CHARA_PARAM_INFO`, hash **`0x4BC0A14A`**, compte à `0x18` :
   **394 entrées** de **220 octets**, à partir de `0x1C` (fin `0x152B4`) ;
-- arbre suivant : `BOSS_CHARA_INFO` (nom lu dans la table des noms, à `0x19A00`).
+- les cinq arbres suivants sont listés ci-dessous, avec leurs offsets mesures.
 
 Les six arbres du fichier, localisés par le CRC32 de leur nom — la table des
 noms à `0x199D0` les liste tous :

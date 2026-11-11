@@ -73,12 +73,15 @@ compare aux valeurs de `data/tables.json`. Sortie attendue :
 
 ```
 capsule_config.cfg.bin
-  [ok]   taille 24032
-  [ok]   data_size = 23744 @0x04
-  [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o
-  [ok]   hash d'arbre 0x8e7c5f77 sur 359/359
-  [ok]   somme A..E == 100 sur 359/359
-  [ok]   séparateur d'arbre 0xffffff00 @0x490c
+  [ok]   taille = 24032
+  [ok]   data_size @0x04 = 23744
+  [ok]   nœuds @0x00 = 681
+  [ok]   fin des données 0x5CF0, table des noms sur 240 o
+  [ok]   CAPSULE_CONFIG_INFO : compte à 0x18 = 359
+  [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o depuis 0x1C
+  [ok]   CAPSULE_CONFIG_INFO : hash d'arbre 0x8E7C5F77 sur 359/359
+  [ok]   CAPSULE_CONFIG_INFO : somme A..E == 100 sur 359/359
+  [ok]   CAPSULE_CONFIG_INFO : séparateur 0xFFFFFF00 @0x490C
   ...
 ```
 
