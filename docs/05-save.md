@@ -1,7 +1,7 @@
 # 05 — Sauvegarde (`game1.yw`)
 
-**Statut : ✅ format et déchiffrement ; 🟡 carte des champs ; ❌ écriture validée
-en jeu.**
+**Statut : ✅ format, déchiffrement et arborescence ; ✅ carte des champs ;
+❌ écriture validée en jeu.**
 
 ## Les fichiers
 
@@ -34,13 +34,132 @@ Le chiffrement est un **XOR** par un flux dérivé de la graine :
 C'est pourquoi le code du jeu ne contient **aucune S-box** : ce n'est pas de
 l'AES, et chercher une table de substitution ne pouvait rien donner.
 
+## Arborescence de sections
+
+Le clair n'est pas une suite d'offsets : c'est un **arbre de sections**,
+chacune encadrée par deux marqueurs.
+
+```
+ouverture (8 octets) : u16 0xFFFE, u16 flags, u8 id, u24 taille
+données              : `taille` octets à partir de +8
+fermeture (4 octets) : u16 0xFEFF, juste après les données
+```
+
+La fermeture tombe **exactement** à `offset + 8 + taille`. C'est le contrôle qui
+attrape un décalage d'un octet, et il vaut mieux que n'importe quel offset
+recopié : il se vérifie tout seul. Quatre sections en contiennent d'autres :
+`0xF1`, `0xF3`, `0x03` et `0x08`.
+
+Sur `game1` déchiffré, cela donne **19 sections**, toutes refermées à l'octet :
+
+| Offset | Id | Taille | Fin | Contenu |
+|---|---|---|---|---|
+| `0x000000` | `0xF1` | 38 604 | `0x0096D4` | racine |
+| `0x000008` | `0xF2` | 152 | `0x0000A8` | en-tête joueur |
+| `0x0000AC` | `0xF3` | 38 428 | `0x0096D0` | corps de la sauvegarde |
+| `0x0000B4` | `0x01` | 1 280 | `0x0005BC` | général, Médallium |
+| `0x0005C0` | `0x02` | 20 | `0x0005DC` | équipe / caméra |
+| `0x0005E0` | `0x03` | 5 908 | `0x001CFC` | conteneur inventaire |
+| `0x0005E8` | `0x04` | 3 072 | `0x0011F0` | objets et nourriture |
+| `0x0011F4` | `0x05` | 1 600 | `0x00183C` | équipements |
+| `0x001840` | `0x06` | 1 200 | `0x001CF8` | objets clés |
+| `0x001D00` | `0x07` | 22 172 | `0x0073A4` | Yo-kai possédés |
+| `0x0073A8` | `0x08` | 1 012 | `0x0077A4` | conteneur équipe / argent |
+| `0x0073B0` | `0x09` | 24 | `0x0073D0` | argent |
+| `0x0073D4` | `0x0A` | 964 | `0x0077A0` | roue d'équipe |
+| `0x0077A8` | `0x0B` | 2 924 | `0x00831C` | flags de carte, coffres |
+| `0x008320` | `0x0C` | 236 | `0x008414` | progression secondaire |
+| `0x008418` | `0x0D` | 68 | `0x008464` | compteurs de partie |
+| `0x008468` | `0x0E` | 512 | `0x008670` | file de hashes récents |
+| `0x008674` | `0x0F` | 4 004 | `0x009620` | événements, quêtes |
+| `0x009624` | `0x10` | 160 | `0x0096CC` | réglages, StreetPass |
+
+Les tailles sont fixes : ces offsets sont les mêmes dans toute sauvegarde de la
+version européenne.
+
+## En-tête joueur (section `0xF2`)
+
+| Offset | Type | Contenu |
+|---|---|---|
+| `0x10` | `u32` | chapitre |
+| `0x14` | `4 × f32` | coordonnées `X, Y, Z, angle` |
+| `0x24` | `u32` | temps de jeu, en secondes |
+| `0x28` | `char[36]` | nom du joueur, UTF-8 terminé par `00` |
+| `0x48` | `char[16]` | identifiant de carte (`t101i02`, `t102g00`…) |
+
+Deux sauvegardes de la même partie donnent des coordonnées qui bougent de
+quelques dixièmes et un temps de jeu qui avance : c'est le test le plus simple
+pour vérifier qu'on lit la bonne zone.
+
+## Médallium (section `0x01`)
+
+Bitfield à `0x04BC..0x0518` : un bit par Yo-kai, vu et recruté. Sur notre
+sauvegarde à douze Yo-kai, les vingt premiers octets valent
+`c2 00 08 00 20 00 00 02 40 00 90 24 00 00 04 00 00 21 41 02`. Le reste de la
+section porte la montre, la météo et l'heure.
+
+L'ordre des bits n'est **pas** l'ordre des emplacements de `0x07` : le
+Médallium est indexé par Yo-kai, les emplacements par ordre d'arrivée.
+**[à confirmer]**
+
+## Inventaire
+
+| Offset | Entrées | Taille | Structure |
+|---|---|---|---|
+| `0x05F0` | 256 | 12 o | `u16 num1, u16 num2, u32 item_id, u32 quantité` |
+| `0x11FC` | 100 | 16 o | `u16 num1, u16 num2, u32 item_id, u32 compte, u32 flags` |
+| `0x1848` | 150 | 8 o | `u16 num1, u16 num2, u32 item_id` |
+
+`0x11FC` est la table des **équipements**, pas une seconde table d'objets.
+`0x1848` est celle des **objets clés**. Dans les trois, `num1`/`num2` forment une
+référence interne : c'est elle que cite la roue d'équipe.
+
+## Yo-kai possédés (section `0x07`)
+
+**241 emplacements de 92 octets** à partir de `0x1D08`. Un emplacement vide a
+`param_id == 0`.
+
+| Offset | Type | Contenu |
+|---|---|---|
+| `+0x00` | `u16` | `num1`, index 0-based |
+| `+0x02` | `u16` | `num2`, numéro de série 1-based |
+| `+0x04` | `u32` | `param_id` de l'espèce |
+| `+0x08` | `char[36]` | surnom, `00` = nom par défaut |
+| `+0x2C` | `u16, u8, u8` | attaque : usages, niveau, `0x08` |
+| `+0x30` | `u16, u8, u8` | technique |
+| `+0x34` | `u16, u8, u8` | âmultime |
+| `+0x38` | `u32` | expérience totale |
+| `+0x3C` | `u16` | PV actuels |
+| `+0x3E` | `u16` | jauge d'âme |
+| `+0x40` | `u8[5]` | IV de base : PV, FOR, ESP, DÉF, VIT |
+| `+0x45` | `u8[5]` | IV innés — **somme = 10** |
+| `+0x4A` | `u8[5]` | bonus de niveau et d'attitude |
+| `+0x4F` | `u8` | entraînement |
+| `+0x54` | `u8` | niveau, 1 à 99 |
+| `+0x55` | `u8` | attitude |
+| `+0x58` | `2 × u16` | compteurs de combats |
+
+## Argent et roue d'équipe
+
+L'argent est le dernier mot de la section `0x09` : `u32` à **`0x73CC`**, dans
+l'unité affichée en centimes (`19006` = 190,06 €) — l'unité exacte reste
+**[à confirmer]**.
+
+La roue d'équipe occupe la section `0x0A` à partir de `0x73DC` : **six couples
+`(u16 num1, u16 num2)`**, dans l'ordre des Yo-kai emportés. Chacun doit
+correspondre à un emplacement de `0x1D08` — c'est le second invariant gratuit
+de la page.
+
 ## Preuves
 
 | Contrôle | Résultat |
 |---|---|
 | `crc32(fichier[:-8]) == u32(fichier[-8:-4])` | ✅ sur les deux fichiers |
 | entropie du clair | 0,54 (`game1`) et 0,12 (`head`) — 95,8 % et 99,2 % de zéros |
-| nom du joueur | « Matéo » en clair à `0x28` dans `game1`, `0x261C` dans `head` |
+| 19 sections refermées à `offset + 8 + taille` | ✅ 19/19 |
+| somme des IV `+0x45..+0x4A` | ✅ 10 sur 12 Yo-kai |
+| roue d'équipe → emplacements | ✅ 6/6 |
+| nom du joueur | « Matéo » à `0x28`, et `0x261C` dans `head` |
 | identifiant de carte | `t101i02` à `0x48` |
 
 Le CRC porte sur le chiffré : c'est lui qui valide la graine, et il rend le
@@ -51,6 +170,7 @@ graine ou un algorithme faux, pas un format exotique.
 
 ```bash
 python tools/yw_save.py decrypt game1.yw game1.dec
+python tools/yw_sections.py game1.dec        # arbre des sections
 python tools/yw_save.py encrypt game1.dec game1.yw --seed 0x12db84e3
 ```
 
@@ -58,29 +178,12 @@ Le chiffrement refait le CRC tout seul. **Sauvegarder le dossier avant toute
 écriture**, et ne pas oublier que `head.yw` porte aussi le nom et la carte : une
 modification de l'un sans l'autre peut être détectée.
 
-## Carte des champs
-
-Vérifiés ici :
-
-| Offset | Contenu |
-|---|---|
-| `0x28` | nom du joueur, UTF-8 terminé par `00` |
-| `0x48` | identifiant de carte |
-
-D'après la référence [ykw-editors](https://github.com/nobodyF34R/ykw-editors)
-(licence MIT), la suite se lirait ainsi — **[à confirmer]** sur notre version :
-
-| Offset | Contenu |
-|---|---|
-| `0x05F0` | objets : `item_id` + quantité, 12 octets par entrée |
-| `0x11FC` | seconde table d'objets, 16 octets par entrée |
-| `0x1848` | identifiants d'objets, 8 octets |
-| `0x1D08` | Yo-kai : 92 octets par entrée (paramètres, caractère, niveau) |
-| `0x73CC` | non identifié |
-
 ## Ce qui reste
 
-- **écrire** une valeur et la voir en jeu : c'est le seul critère qui valide
-  vraiment la carte des champs ;
-- l'argent et l'inventaire ne sont pas encore localisés sur notre version ;
-- la signification de `0x73CC`.
+- **écrire** une valeur, recalculer le CRC, et voir le jeu l'accepter : c'est le
+  seul critère qui valide vraiment la carte des champs, et il demande
+  l'émulateur plus une sauvegarde jetable ;
+- le contenu des sections `0x0B` (flags de carte), `0x0E` (file de hashes) et
+  `0x0F` (événements) : on sait où, pas quoi ;
+- le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
+  un bit, mais l'ordre des emplacements n'est pas l'ordre du Médallium.
