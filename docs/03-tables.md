@@ -62,22 +62,54 @@ en cas de doute.
 +0x00  0x14 octets   descripteur de champs (masque de types, 0x5555…)
 +0x14  u32          $keyParamID        (clé publiée par yo-docs)
 +0x18  u32          hash secondaire
-+0x1C  u32          flag / classe
++0x1C  u32          tribu (1 = Vaillant … 8 = Insaisissable)
 +0x20  u32          PV      (base)
 +0x24  u32          Force
 +0x28  u32          Esprit
 +0x2C  u32          Défense
 +0x30  u32          Vitesse
-+0x34 … 0xDC        suites (courbes, compétence, taux d'amitié) [à confirmer]
++0x34  u32          palier de taux d'amitié (0 = non recrutable, 1–8)
++0x38 … 0xDC        suites (courbes, compétence) [à confirmer]
 ```
 
 Exemples vérifiés :
 
-| Yo-kai | n° | classe | stats |
-|---|---|---|---|
-| Pandle | 0 | 1 | 30, 25, 19, 18, 26 |
-| Jibanyan | 90 | 4 | 30, 19, 21, 23, 35 |
-| Komasan | 103 | 4 | 25, 22, 30, 23, 27 |
+| Yo-kai | n° | tribu | palier | stats |
+|---|---|---|---|---|
+| Woko | 0 | 1 — Vaillant | 1 | 30, 25, 19, 18, 26 |
+| Jibanyan | 90 | 4 — Mignon | 1 | 30, 19, 21, 23, 35 |
+| Komasan | 103 | 4 — Mignon | 2 | 25, 22, 30, 23, 27 |
+| Corniot | 121 | 7 — Sinistre | 5 | 24, 25, 23, 20, 25 |
+
+### `+0x1C` est la tribu, pas une classe de rareté
+
+Huit tribus, numérotées `1` à `8` : Vaillant, Mystérieux, Costaud, Mignon,
+Bienveillant, Sombre, Sinistre, Insaisissable. Vérifié contre la liste du
+Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
+
+### `+0x34` est le palier de taux d'amitié
+
+`0` = **non recrutable**, `1`–`8` = les huit classes du jeu (`1/8` à `1/1024`).
+Distribution sur les 394 entrées :
+
+| Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
+
+Les 97 entrées à `0` sont **toutes** des boss (Médallium 224–245 : Hydreux,
+Crocho, Porcinator, Carpitaine, Styx VI…), et le seul `8` est Papilmitation.
+C'est cette sentinelle qui valide le champ : une classe de rareté ne se viderait
+pas exactement sur la liste des boss.
+
+### Nom français d'un `ParamID`
+
+`index = ParamID + 2407` dans `data/res/text/chara_text_fr.cfg.bin`. Vérifié :
+`0 → Woko`, `1 → Pagno`, `90 → Jibanyan`, `121 → Corniot`, tous conformes au
+Médallium.
+
+> **Piège** : le numéro de Médallium **n'est pas** le `ParamID`, et l'écart n'est
+> pas constant — Jibanyan 93 → 90, Komasan 99 → 103, Corniot 169 → 121. Ne
+> jamais utiliser un numéro de Médallium comme index dans `chara_param`.
 
 > **Piège** : le tableau ci-dessus commence à la clé (`+0x14`), pas au début de
 > l'entrée. L'entrée *n* est à `0x1C + n*220` ; sa clé est à `+0x14`.
