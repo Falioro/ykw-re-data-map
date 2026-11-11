@@ -101,8 +101,14 @@ Chaque table est précédée d'un en-tête 32 bits :
 
 | Table | Méthode | Compressé | Décompressé |
 |---|---|---|---|
+| Répertoires | Huffman 8 bits | 22 328 | 29 420 |
 | Entrées | Huffman 8 bits | 358 928 | 445 248 = 27 828 × 16 |
 | Noms | LZ10 | 123 616 | 702 479 |
+
+> Cross-check : `runtime/src/level5.cpp` de
+> [Clockwork](https://github.com/watchmakerers/clockwork) implémente les mêmes
+> méthodes `0` à `4`, et décompresse les trois tables une par une au chargement
+> de l'archive. La méthode `5` (zlib) n'apparaît pas dans ce fichier.
 
 ### Entrées de fichiers
 

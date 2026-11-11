@@ -66,12 +66,20 @@ Non : il fait lire les stats d'une entrée voisine. Toujours valider par
 ## Sur le code exécutable et l'aléa (session du 11/11)
 
 **« Le `.code` de l'ExeFS est compressé en BLZ. »**
-Faux, en tout cas pas sous cette forme. Deux conventions d'en-tête BLZ testées
-sur les 32 768 premiers offsets du fichier : **zéro flux valide**. La vraie
-compression est un **LZSS inverse** à pied de 8 octets, qui se décode à rebours
-depuis la fin du fichier — le décodeur est dans `tools/lzss.py` et sort les
-5 242 880 octets attendus. Le piège : les 4 premiers octets ressemblent à du
-code ARM parce que le tampon de sortie commence comme une copie du flux.
+Vrai — mais l'appellation nous a égarés. C'est le **LZ77 à rebours** que la
+communauté appelle BLZ : pied de 8 octets à la fin, décodage depuis la fin,
+écriture à rebours dans le tampon de sortie. Nos 32 768 offsets testés avec deux
+conventions n'ont rien donné parce que le balayage cherchait un en-tête **en
+début** de fichier ; le pied est **à la fin**.
+
+Deux implémentations indépendantes concordent avec `tools/lzss.py` : Azahar
+(`ncch_container.cpp`) et le `lz.rs` de
+[Clockwork](https://github.com/watchmakerers/clockwork), qui l'écrit noir sur
+blanc : *« Decompressor for the backwards LZ77 ("BLZ") used on ExeFS `.code` »*.
+
+La leçon n'est pas « l'hypothèse était fausse » mais « le test était mal
+orienté » : un format à pied se valide par la **taille décompressée** et un
+motif connu, jamais par une recherche d'en-tête.
 
 **« Le LCG du jeu décide du recrutement. »**
 Non étayé. Un combat complet, avec surveillance en lecture de la classe

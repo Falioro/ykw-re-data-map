@@ -49,9 +49,11 @@ Le flag `CompressExefsCode` de l'exheader (`NCCH+0x20D`, bit 0) vaut **1**, et
 le segment texte déclaré fait `0x3C07E8` octets pour un `.code` de `0x313CF4` :
 le loader décompresse avant de mapper.
 
-Le format n'est pas un LZSS qui avance : c'est un **LZSS inverse**, celui
-qu'implémente Azahar dans `src/core/file_sys/ncch_container.cpp`
-(`LZSS_Decompress`).
+Le format n'est pas un LZSS qui avance : c'est un **LZSS inverse**, celui que la
+communauté appelle *backwards LZ77* ou **BLZ**. Trois implémentations
+concordent : Azahar (`src/core/file_sys/ncch_container.cpp`, `LZSS_Decompress`),
+le `lz.rs` de [Clockwork](https://github.com/watchmakerers/clockwork) (outil
+`ctrx`), et `tools/lzss.py`.
 
 | Élément | Valeur |
 |---|---|
