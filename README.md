@@ -1,71 +1,72 @@
 # ykw-re-data-map
 
-[French](README.md) | [English](README.en.md)
+[French](README.fr.md) | [English](README.md)
 
-Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
-tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
-re-vérifier chaque ligne soi-même.
+Data map of **Yo-kai Watch 1** (Nintendo 3DS): containers, `.cfg.bin` tables,
+RAM addresses, save file — and the tools that let you re-check every line
+yourself.
 
-Chaque affirmation porte son **offset** (dans un fichier) ou son **adresse**
-(en mémoire). Ce qui n'est pas prouvé est marqué `[à confirmer]`.
+Every claim carries its **offset** (inside a file) or its **address** (in
+memory). Anything unproven is marked `[to confirm]`.
 
-## Cible
+## Target
 
 | | |
 |---|---|
-| Jeu | Yo-kai Watch (Level-5, 2013) — version **européenne** |
-| Support | `.3ds` (CCI/NCSD), 1,24 Go, **non chiffrée** |
+| Game | Yo-kai Watch (Level-5, 2013) — **European** release |
+| Medium | `.3ds` (CCI/NCSD), 1.24 GB, **unencrypted** |
 | Product code | `CTR-P-AYWP` |
 | Title ID | `0004000000167800` |
-| Émulateur | Azahar 2126.2, stub GDB intégré (`-g 4003`) |
-| Débogueur | `arm-none-eabi-gdb` 14.2 |
+| Emulator | Azahar 2126.2, built-in GDB stub (`-g 4003`) |
+| Debugger | `arm-none-eabi-gdb` 14.2 |
 
-Tout ce qui est publié ici a été mesuré sur **cette** version. Sur US/JP la
-structure logique reste valable, mais les tailles et les compteurs changent :
-c'est à ça que sert `tools/validate.py`.
+Everything published here was measured on **this** release. On US/JP the
+logical structure still holds, but sizes and counters change — that is exactly
+what `tools/validate.py` is for.
 
-## La carte
+## The map
 
-| # | Page | Système | Statut |
+| # | Page | System | Status |
 |---|---|---|---|
-| 00 | [Conteneur](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
-| 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, archive `yw1_a.fa`, L5CC | ✅ |
-| 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | 🟡 |
-| 03 | [Tables](docs/03-tables.md) | capsule, paramètres, rencontres | 🟡 |
-| 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
-| 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | ❌ |
-| 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
+| 00 | [Container](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
+| 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, `yw1_a.fa` archive, L5CC | ✅ |
+| 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | 🟡 |
+| 03 | [Tables](docs/03-tables.md) | capsule, params, encounters | 🟡 |
+| 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
+| 05 | [Save](docs/05-save.md) | `game1.yw` | ❌ |
+| 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
-✅ prouvé · 🟡 partiel · ❌ inconnu
+✅ proven · 🟡 partial · ❌ unknown
 
-## Ce qu'il y a dans le dépôt
+## What is in this repository
 
 ```
-docs/     la carte : une page par système, au même format
-data/     les données de la carte, lisibles par machine
-  addresses.yml   carnet d'adresses RAM (éditable à la main)
-  tables.json     description des tables + invariants vérifiables
-tools/    les scripts
-  validate.py     re-vérifie tables.json sur des fichiers extraits
+docs/     the map: one page per system, same template
+data/     the map's data, machine-readable
+  addresses.yml   RAM address book (hand-editable)
+  tables.json     table description + verifiable invariants
+tools/    the scripts
+  validate.py     re-checks tables.json against extracted files
 ```
 
-## Démarrage rapide
+## Quick start
 
-Il faut un dump du jeu que **vous** possédez, et les fichiers extraits dans un
-dossier (voir [docs/01](docs/01-romfs-arc0.md) pour l'extraction) :
+You need a dump of the game that **you** own, and the files extracted into a
+folder (see [docs/01](docs/01-romfs-arc0.md) for the extraction):
 
 ```bash
-# 1. vérifier que les tables extraites correspondent à ce qui est documenté
-python tools/validate.py --dir /chemin/vers/fichiers_extraits
+# 1. check the extracted tables against what is documented
+python tools/validate.py --dir /path/to/extracted_files
 
-# 2. lire le carnet d'adresses (fichier texte, aucune dépendance)
+# 2. read the address book (plain text, no dependency)
 cat data/addresses.yml
 ```
 
-`validate.py` n'a besoin d'aucune bibliothèque externe.
+`validate.py` needs no third-party library.
 
-`validate.py` ne modifie rien : il ouvre les fichiers en lecture seule et
-compare aux valeurs de `data/tables.json`. Sortie attendue :
+`validate.py` changes nothing: it opens the files read-only and compares them
+with the values in `data/tables.json`. Expected output (the validator prints in
+French):
 
 ```
 capsule_config.cfg.bin
@@ -80,30 +81,30 @@ capsule_config.cfg.bin
 
 ## Conventions
 
-- **Offsets de fichier** : hexadécimal, relatifs au début du fichier.
-- **Adresses** : hexadécimal, absolues en FCRAM (`0x08xxxxxx`). Elles changent
-  à chaque redémarrage de l'émulateur — les re-localiser avant de s'en servir.
-- **Statut** d'une affirmation : `prouvé` (mesuré, avec la preuve),
-  `[à confirmer]` (hypothèse en cours), ou listé dans
-  [99-impasses](docs/99-impasses.md) (réfuté, avec le test qui l'a réfuté).
-- Un compteur se valide toujours par `nombre × taille == taille de section`.
-  Une table dont le produit ne tombe pas juste est mal parsée.
+- **File offsets**: hexadecimal, relative to the start of the file.
+- **Addresses**: hexadecimal, absolute in FCRAM (`0x08xxxxxx`). They change on
+  every emulator restart — relocate them before use.
+- **Status** of a claim: `proven` (measured, with the evidence),
+  `[to confirm]` (work in progress), or listed in
+  [99-impasses](docs/99-impasses.md) (refuted, with the test that refuted it).
+- A count is always validated by `count × stride == section size`. A table whose
+  product does not land exactly is parsed wrong.
 
-## Contribuer
+## Contributing
 
-Les corrections sont bienvenues, surtout celles qui **contredisent** une page :
-ouvrez une issue avec l'offset, la valeur lue et la commande qui l'a produite.
-Une affirmation réfutée vaut autant qu'une confirmation — elle va dans
+Corrections are welcome, especially those that **contradict** a page: open an
+issue with the offset, the value you read, and the command that produced it. A
+refuted claim is worth as much as a confirmation — it belongs in
 [99-impasses](docs/99-impasses.md).
 
 ## Licence
 
-- `docs/` et `data/` : [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/` : [MIT](LICENSE-tools.md)
+- `docs/` and `data/`: [CC BY-NC-SA 4.0](LICENSE-docs.md)
+- `tools/`: [MIT](LICENSE-tools.md)
 
-## Avertissement
+## Disclaimer
 
-Projet de recherche indépendant, sans affiliation avec Nintendo, Level-5 ou
-leurs filiales. Aucun fichier du jeu n'est hébergé ni distribué ici : uniquement
-des notes, des structures et des scripts. Vous devez fournir votre propre dump.
-Voir [LEGAL.md](LEGAL.md).
+Independent research project, not affiliated with, associated with, authorised
+or endorsed by Nintendo, Level-5 or any of their subsidiaries. No game file is
+hosted or distributed here: only notes, structures and scripts. You must supply
+your own dump. See [LEGAL.md](LEGAL.md).
