@@ -2,24 +2,60 @@
 
 **Statut : ✅ prouvé** pour la localisation des données ; 🟡 pour l'en-tête IVFC.
 
-## RomFS : en-tête IVFC non standard
+## RomFS : en-tête IVFC
 
-L'en-tête `IVFC` du RomFS annonce la **version `0x10000`** — une variante que ni
-les parseurs usuels ni `pyctr` n'acceptent en l'état.
+L'en-tête s'ouvre sur `IVFC` suivi des octets `00 00 01 00`. Lus comme un `u32`
+little-endian à `+0x04`, ils donnent **`0x10000`** — et ce n'est **pas** une
+variante exotique : c'est la version standard du RomFS 3DS, documentée par
+GBATEK, section *3DS Files — NCCH RomFS*
+([gbatek.htm](http://problemkaputt.de/gbatek.htm), [page isolée](https://www3.retrolib.info/_misc/problemkaputt.de/gbatek-3ds-files-ncch-romfs.htm)).
+Le refus de `pyctr` venait donc d'autre chose que du format.
 
-Contournement utilisé ici :
+Disposition de l'en-tête (`0x5C` octets), d'après GBATEK :
 
-- les **noms de fichiers sont en UTF-16** et lisibles tels quels dans l'en-tête ;
-- la base des données de fichiers a été calibrée empiriquement à **`0x3CFC0`**
-  (relatif au début du RomFS).
+| Offset | Taille | Champ |
+|---|---|---|
+| `0x00` | 8 | magie `IVFC` + version `00 00 01 00` |
+| `0x08` | 4 | taille du hash maître (souvent `0x20`) |
+| `0x0C` | 8 | offset logique niveau 1 |
+| `0x14` | 8 | taille des SHA256 du niveau 1 |
+| `0x1C` | 4 | taille de bloc niveau 1 (`1 SHL N`, souvent `0x0C`) |
+| `0x24` | 8 | offset logique niveau 2 |
+| `0x2C` | 8 | taille des SHA256 du niveau 2 |
+| `0x34` | 4 | taille de bloc niveau 2 |
+| `0x3C` | 8 | offset logique niveau 3 |
+| `0x44` | 8 | **taille de la zone répertoires/fichiers** |
+| `0x4C` | 4 | taille de bloc niveau 3 |
+| `0x54` | 4 | taille de l'en-tête (souvent `0x5C`) |
 
-Vérification : **8 fichiers `.bcstm` sur 8** commencent bien par `CSTM` à cet
-offset. C'est une preuve solide, mais la valeur reste *calibrée*, pas *dérivée*
-de la structure IVFC — d'où le statut 🟡.
+GBATEK annonce un ordre **physique** niveau 3 → 1 → 2, les niveaux logiques
+1 → 2 → 3 n'étant qu'une vue. **[à confirmer]** sur la ROM : c'est ce point qui
+décide si `0x3CFC0` désigne le début du niveau 3 ou la base des données de
+fichiers à l'intérieur du niveau 3.
 
-> **À faire** : écrire un parseur IVFC `0x10000` propre. Une fois la base
-> dérivée des niveaux IVFC au lieu d'être devinée, le hack `0x3CFC0` disparaît
-> et le parseur devient réutilisable (Kuriimu2, pyctr).
+### Mesure actuelle (contournement)
+
+- les **noms de fichiers sont en UTF-16** et lisibles tels quels ;
+- la base des données de fichiers a été calibrée à **`0x3CFC0`** (relatif au
+  début du RomFS) ;
+- vérification : **8 fichiers `.bcstm` sur 8** commencent par `CSTM` à cet
+  offset.
+
+C'est une preuve solide, mais la valeur reste *calibrée*, pas *dérivée*.
+
+### Remplacer `0x3CFC0` par une valeur dérivée
+
+Le niveau 3 commence lui-même par un en-tête de `0x28` octets dont le champ
+`File Data Offset` (`+0x24`) donne l'offset des données de fichiers, relatif au
+début du niveau 3 :
+
+```
+base_fichiers = debut_niveau3 + u32(romfs + debut_niveau3 + 0x24)
+```
+
+Le contrôle ne change pas : les **8 `.bcstm` sur 8** doivent toujours commencer
+par `CSTM`. Si la formule retrouve `0x3CFC0`, la constante disparaît du code et
+le parseur devient réutilisable.
 
 Contenu du RomFS : 2 613 fichiers audio, 43 vidéos `.moflex`, et les gros
 conteneurs de données.
