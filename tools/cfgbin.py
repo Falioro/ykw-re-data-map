@@ -266,3 +266,19 @@ def walk_nodes(buf: bytes, start: int = 0x10) -> Iterator[tuple[int, int, int]]:
             )
         yield offset, tag, fields
         offset += size
+
+
+FOOTER_MAGIC = 0x62327401
+"""Magie du pied T2b : les octets `01 74 32 62`, lus à `len(buf) - 0x10`.
+
+C'est ce que vérifie CfgBinEditor (`T2bReader.cs`) avant tout le reste, et le
+pied porte aussi l'encodage du texte. Un fichier qui ne l'a pas n'est pas un
+T2b valide, même s'il commence comme un CfgBin.
+"""
+
+
+def has_footer(buf: bytes) -> bool:
+    """Vrai si le tampon se termine par un pied T2b."""
+    if len(buf) < 0x20:
+        return False
+    return u32(buf, len(buf) - 0x10) == FOOTER_MAGIC

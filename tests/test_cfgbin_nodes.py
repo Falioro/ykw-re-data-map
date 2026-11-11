@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.cfgbin import (  # noqa: E402
+    FOOTER_MAGIC,
     CfgBinError,
+    has_footer,
     node_size,
     u32,
     walk_nodes,
@@ -122,6 +124,21 @@ class TestWalk(unittest.TestCase):
             list(walk_nodes(b"\x00" * 8))
 
 
+class TestFooter(unittest.TestCase):
+    """Le pied T2b : magie `01 74 32 62` à `len - 0x10`."""
+
+    def test_present(self):
+        buf = build([(0xAAAA0001, [1])])
+        buf = buf[:-0x10] + struct.pack("<I", FOOTER_MAGIC) + b"\xff" * 12
+        self.assertTrue(has_footer(buf))
+
+    def test_absent(self):
+        self.assertFalse(has_footer(build([(0xAAAA0001, [1])])))
+
+    def test_trop_court(self):
+        self.assertFalse(has_footer(b"\x00" * 0x10))
+
+
 @unittest.skipUnless(
     os.environ.get("YKW_DATA"),
     "YKW_DATA non défini : test sur les fichiers du jeu ignoré",
@@ -138,6 +155,12 @@ class TestFichiersReels(unittest.TestCase):
         path = Path(os.environ["YKW_DATA"]) / "chara_param_0.01.cfg.bin"
         nodes = list(walk_nodes(path.read_bytes()))
         self.assertEqual(len(nodes), 700)
+
+    def test_les_trois_fichiers_ont_le_pied(self):
+        for name in ("capsule_config.cfg.bin", "chara_param_0.01.cfg.bin",
+                     "enc_chr_act_prm.cfg.bin"):
+            buf = (Path(os.environ["YKW_DATA"]) / name).read_bytes()
+            self.assertTrue(has_footer(buf), name)
 
 
 if __name__ == "__main__":

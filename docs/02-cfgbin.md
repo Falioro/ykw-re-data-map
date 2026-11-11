@@ -50,12 +50,15 @@ schéma avec la valeur `0xFFFFFF00`.
    | `enc_chr_act_prm` | `0x128C` | `0xFFFFFF00` |
 
 4. **La table des chaînes commence à l'offset donné par `+0x04`.** Elle
-   s'ouvre sur 16 octets d'en-tête (taille, nombre de chaînes, …), puis
-   `nombre de chaînes` couples `(crc32, offset)` — 17 couples dans
-   `chara_param`, dont `(0xEEEFA832, 0)`, `(0x4BC0A14A, 23)`,
-   `(0xDDD7A899, 40)` — et enfin les noms, terminés par `00`, aux offsets
-   annoncés. C'est ce qui permet de nommer un arbre à partir de son tag :
-   `zlib.crc32(nom) == tag`.
+   s'ouvre sur quatre mots — taille, nombre, offset du texte, taille du texte —
+   puis `nombre` couples `(crc32, offset)` — 17 couples dans `chara_param`,
+   dont `(0xEEEFA832, 0)`, `(0x4BC0A14A, 23)`, `(0xDDD7A899, 40)` — et enfin
+   les noms, terminés par `00`, aux offsets annoncés. C'est ce qui permet de
+   nommer un arbre à partir de son tag : `zlib.crc32(nom) == tag`.
+
+5. **Le fichier se termine par un pied de 16 octets** dont la magie est
+   `0x62327401`. C'est le contrôle le plus rapide pour savoir si on tient un
+   T2b — voir la section suivante.
 
 > **Conséquence** : un parseur qui avance à taille fixe sans lire le compte
 > finit par avaler le nœud de fin et produit une entrée fantôme. C'est
@@ -100,3 +103,47 @@ qui « ont l'air » de fonctionner — c'est exactement comme ça qu'on publie u
   affiche les **noms de champs** (`BaseProbability`, `HPCurve`, `ItemID`…) au
   lieu d'entiers anonymes. C'est le raccourci le plus rentable du dossier.
 - `tools/validate.py` : vérifie les invariants ci-dessus en lecture seule.
+
+
+---
+
+## Le pied de fichier, et ce que CfgBinEditor ajoute
+
+Le dépôt décrivait ce format par ses octets mesurés. Il existe une
+implémentation de référence, [CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)
+(`src/Logic.Domain.Level5Management/T2bReader.cs`), qui l'appelle **T2b** et
+confirme la structure — en ajoutant le pied, que nous n'avions pas vu.
+
+**Pied de 16 octets, à la fin.** Les trois fichiers lisibles se terminent par
+`01 74 32 62`, soit `0x62327401` en little-endian, à l'offset `taille - 0x10`.
+C'est la magie que le lecteur de référence vérifie avant tout le reste, et le
+pied porte aussi l'encodage du texte.
+
+```python
+assert u32(buf, len(buf) - 0x10) == 0x62327401
+```
+
+Les trois fichiers qui résistent à la lecture — `chara_base`, `chara_ability`,
+`yokaispot_common` — n'ont **pas** ce pied. Ce ne sont donc pas des T2b valides,
+ce qui recoupe le diagnostic d'extraction de `docs/01`.
+
+**Les quatre mots de l'en-tête** ont un nom dans le lecteur de référence :
+`entryCount`, `stringDataOffset`, `stringDataLength`, `stringDataCount`. Les
+deux derniers valent `0` dans `chara_param` (pas de bloc de texte) mais sont
+renseignés ailleurs — `0x107` et `7` dans `shop_shpT001.cfg.bin`.
+
+**La table qui suit les données est une section de sommes de contrôle** :
+`size`, `count`, `stringOffset`, `stringSize`, puis `count` entrées de huit
+octets (`crc32`, offset dans le bloc de texte). C'est exactement ce qu'on lit à
+`0x199D0` dans `chara_param` : `560`, `17`, `160`, `398`.
+
+**Les valeurs peuvent faire 4 ou 8 octets.** Le lecteur de référence essaie
+`Int` puis `Long`, et garde celui qui fait tomber la fin des entrées sur l'offset
+de la section suivante. Nos fichiers sont tous en `Int`, mais un parseur qui
+suppose 4 octets partout se trompera sur un fichier en `Long` : une raison de
+plus de vérifier `count x stride` avant de publier une table.
+
+Ce que la référence **ne** donne pas : la règle de taille des nœuds. Elle la
+contourne en essayant les deux largeurs. La formule de `tools/cfgbin.py` —
+un octet de compte, deux bits par champ, complétés à un mot — la remplace, et
+elle est vérifiée sur 681 nœuds.
