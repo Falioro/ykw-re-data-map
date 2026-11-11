@@ -7,20 +7,45 @@ datamining et documentation). Il n'est en aucun cas affilié, associé, autoris�
 approuvé par Nintendo, Level-5 ou l'une de leurs filiales. Toutes les marques,
 logos et noms de jeux cités appartiennent à leurs propriétaires respectifs.
 
-## Contenu du dépôt
+## Ce que ce dépôt contient
 
 Ce dépôt contient uniquement des créations originales : des notes d'analyse, de
 la documentation technique (adresses, structures de données, cartographie des
-mécanismes) et des scripts écrits par l'auteur. Aucun fichier original extrait
-du jeu — ROM, fichiers de sauvegarde, modèles 3D, textures, sons, ni code source
-décompilé — n'est hébergé, distribué ou partagé ici. Les quelques valeurs
-numériques citées (compteurs, tailles, hashes) sont des mesures, pas des assets.
+mécanismes) et des scripts écrits par l'auteur. Les quelques valeurs numériques
+citées — offsets, tailles, compteurs, hashes — sont des **mesures**, pas des
+assets.
+
+## Ce que ce dépôt ne contient pas
+
+De façon explicite, et vérifiable par quiconque inspecte l'arborescence comme
+l'historique :
+
+- **aucun fichier du jeu** : ni ROM, ni `.cfg.bin` extrait, ni archive
+  `yw1_a.fa`, ni modèle, texture, son ou vidéo ;
+- **aucune sauvegarde** : ni `game1.yw`, ni dump de la mémoire de l'émulateur ;
+- **aucune clé** : ni `boot9.bin`, ni `movable.sed`, ni clé de chiffrement, ni
+  aucun secret de console ;
+- **aucun outil de contournement** : rien qui permette de déchiffrer une
+  sauvegarde, de casser une signature ou de neutraliser une mesure technique ;
+- **aucune table complète** : les pages citent des exemples (trois Yo-kai, une
+  entrée de capsule), jamais l'extraction intégrale d'une table du jeu ;
+- **aucun code décompilé recopié** : les scripts sont écrits à partir des
+  formats observés, pas extraits du binaire.
+
+Le fichier `.gitignore` bloque ces extensions, et l'historique du dépôt n'a
+jamais contenu de fichier de ce type.
 
 ## Aucune distribution de matériel protégé
 
 Ce dépôt ne fournit ni n'héberge aucun moyen d'obtenir une copie du jeu. Pour
 utiliser ces notes, vous devez disposer de votre propre dump, réalisé à partir
 d'un exemplaire que vous possédez légalement.
+
+## Portée
+
+Ces notes documentent des **formats et des mécanismes**, pas des œuvres. Elles
+supposent un dump réalisé par l'utilisateur sur son propre exemplaire et ne
+fournissent aucun moyen d'en obtenir un.
 
 ## Usage éducatif et préservation
 

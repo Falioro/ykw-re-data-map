@@ -29,33 +29,50 @@ Disposition de l'en-tête (`0x5C` octets), d'après GBATEK :
 | `0x54` | 4 | taille de l'en-tête (souvent `0x5C`) |
 
 GBATEK annonce un ordre **physique** niveau 3 → 1 → 2, les niveaux logiques
-1 → 2 → 3 n'étant qu'une vue. **[à confirmer]** sur la ROM : c'est ce point qui
-décide si `0x3CFC0` désigne le début du niveau 3 ou la base des données de
-fichiers à l'intérieur du niveau 3.
+1 → 2 → 3 n'étant qu'une vue. **Vérifié sur la ROM** — voir ci-dessous.
 
-### Mesure actuelle (contournement)
+### Mesures sur la version européenne
 
-- les **noms de fichiers sont en UTF-16** et lisibles tels quels ;
-- la base des données de fichiers a été calibrée à **`0x3CFC0`** (relatif au
-  début du RomFS) ;
-- vérification : **8 fichiers `.bcstm` sur 8** commencent par `CSTM` à cet
-  offset.
+RomFS à `0x370000` du fichier `.3ds` (NCCH à `0x4000`, champ `+0x1B0` = `0x1B60`
+unités de `0x200`). En-tête lu à cet offset : `IVFC 00 00 01 00`.
 
-C'est une preuve solide, mais la valeur reste *calibrée*, pas *dérivée*.
+| Champ | Valeur |
+|---|---|
+| master hash size (`+0x08`) | `0x280` |
+| niveau 1 — taille (`+0x14`) | `0x13A80` |
+| niveau 2 — taille (`+0x2C`) | `0x9D3A00` |
+| niveau 3 — taille (`+0x44`) | `0x4E9CF170` |
+| tailles de bloc | `0x1000` partout |
 
-### Remplacer `0x3CFC0` par une valeur dérivée
+L'arithmétique se referme : `0x1000 + L3 + L1 + L2` retombe sur le champ taille
+du NCCH (`0x4F3B9000`). L'ordre physique est donc bien **en-tête, hash maître,
+niveau 3, niveau 1, niveau 2**.
 
-Le niveau 3 commence lui-même par un en-tête de `0x28` octets dont le champ
-`File Data Offset` (`+0x24`) donne l'offset des données de fichiers, relatif au
-début du niveau 3 :
+### La base des fichiers est dérivée, plus calibrée
+
+Le niveau 3 commence à `0x1000` et s'ouvre sur un en-tête de `0x28` octets :
+
+| Offset L3 | Champ | Valeur |
+|---|---|---|
+| `+0x00` | longueur d'en-tête | `0x28` |
+| `+0x04` | table de hachage des répertoires | `0x28` |
+| `+0x0C` | table des répertoires | `0x3C` |
+| `+0x1C` | table des fichiers | `0x2A7C` (`0x39540` octets) |
+| **`+0x24`** | **File Data Offset** | **`0x3BFC0`** |
 
 ```
-base_fichiers = debut_niveau3 + u32(romfs + debut_niveau3 + 0x24)
+base_fichiers = 0x1000 + 0x3BFC0 = 0x3CFC0   (relatif au RomFS)
 ```
 
-Le contrôle ne change pas : les **8 `.bcstm` sur 8** doivent toujours commencer
-par `CSTM`. Si la formule retrouve `0x3CFC0`, la constante disparaît du code et
-le parseur devient réutilisable.
+**Preuve** : à `0x3CFC0`, les quatre octets sont `ARC0` — le début de
+`yw1_a.fa`, le premier fichier du RomFS. La constante `0x3CFC0` du code devient
+donc `debut_niveau3 + FileDataOffset`, calculée à chaque lecture.
+
+> **Correction** : la version précédente de cette page justifiait `0x3CFC0` par
+> « 8 `.bcstm` sur 8 commencent par `CSTM` à cet offset ». C'est incompatible
+> avec ce qui précède — à `0x3CFC0` commence `ARC0`, pas un flux audio. La
+> vérification portait donc sur d'autres offsets (les `.bcstm` sont plus loin
+> dans la zone de données), et la vraie validation est l'arithmétique ci-dessus.
 
 Contenu du RomFS : 2 613 fichiers audio, 43 vidéos `.moflex`, et les gros
 conteneurs de données.

@@ -114,7 +114,7 @@ Une affirmation réfutée vaut autant qu'une confirmation — elle va dans
 ## Licence
 
 - `docs/` et `data/` : [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/` : [MIT](LICENSE-tools.md)
+- `tools/` : [MIT](LICENSE)
 
 ## Avertissement
 
