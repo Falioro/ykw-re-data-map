@@ -214,3 +214,22 @@ donc il mesure autre chose.
 Test qui tranche : `u32 @ +0x80`, décalé de 28 bits, doit égaler la classe — et
 les sept échelles non nulles (`123456`, `223456`, `334567`, `444567`, `555678`,
 `666678`, `777788`) doivent apparaître, ce qui n'est pas le cas de `+0x34`.
+
+
+**« `+0x34` mesure quelque chose qu'on sait nommer. »**
+Non — et c'est maintenant mesuré, pas supposé. Trois croisements le montrent
+indépendant de tout ce qu'on sait lire :
+
+| Croisement | Résultat |
+|---|---|
+| avec la classe (`descriptor >> 28`) | aucune diagonale : un `+0x34 = 1` couvre les classes 0 à 7 |
+| avec le rang (`chara_base`, champ 10) | réparti uniformément de 0 à 5 |
+| avec l'octet bas du descripteur | sept valeurs, réparties sur toutes les classes |
+
+Deux choses tiennent seulement : `+0x34 = 0` exactement sur les 97 boss, et
+`+0x34 = 8` sur une seule entrée (Ogralos). C'est donc un classement propre,
+corrélé aux boss mais pas au taux d'amitié.
+
+Piste non testée : il pourrait s'agir du palier d'une **autre mécanique** —
+apparition sur la carte, rareté de Médallium, ou tirage de capsule — et le seul
+moyen de le dire serait de le faire varier en mémoire et d'observer.
