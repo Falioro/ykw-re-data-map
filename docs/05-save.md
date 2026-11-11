@@ -141,9 +141,12 @@ référence interne : c'est elle que cite la roue d'équipe.
 
 ## Argent et roue d'équipe
 
-L'argent est le dernier mot de la section `0x09` : `u32` à **`0x73CC`**, dans
-l'unité affichée en centimes (`19006` = 190,06 €) — l'unité exacte reste
-**[à confirmer]**.
+L'argent est le dernier mot de la section `0x09` : `u32` à **`0x73CC`**. Son
+unité est celle des prix de `item_config_0.05d.cfg.bin`, qui contient des
+valeurs comme `1000` (`0x3E8`) et `5000` (`0x1388`) : les deux se comparent
+directement. L'hypothèse « centimes » — `19006` lu comme `190,06 €` — n'était
+qu'une interprétation, et rien ne la soutient. **[à confirmer par l'affichage
+en jeu]**
 
 La roue d'équipe occupe la section `0x0A` à partir de `0x73DC` : **six couples
 `(u16 num1, u16 num2)`**, dans l'ordre des Yo-kai emportés. Chacun doit

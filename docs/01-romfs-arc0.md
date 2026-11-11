@@ -154,3 +154,32 @@ jeu.3ds → NCSD → NCCH → RomFS (IVFC) → yw1_a.fa (ARC0/L5CC) → data/res
 Chaque étage a son piège (signature avant la magie, offsets relatifs, données
 compressées par table) : d'où la règle de valider chaque étage par un compte
 connu avant de passer au suivant.
+
+## Extraire correctement un fichier de l'ARC0
+
+L'index de l'archive donne déjà la taille et l'offset de chaque fichier, mais
+l'offset est **relatif au début de la zone de données**, pas au fichier :
+
+```
+absolu = offset_index + 0x7CB78
+```
+
+Contrôle, sur deux fichiers déjà localisés autrement :
+
+| Fichier | offset d'index | + `0x7CB78` | attendu |
+|---|---|---|---|
+| `chara_param_0.01.cfg.bin` | `539 343 876` | `0x202D877C` | ✅ |
+| `chara_param_0.02.cfg.bin` | `539 449 368` | `0x202F2390` | ✅ |
+
+C'est la cause des extractions cassées qui ont coûté une session entière :
+`chara_param_0.01.cfg.bin` faisait 3 octets, `chara_param_0.02.cfg.bin` en
+faisait 0, et `yokaispot_common` contenait en réalité un fragment de la `0.02`.
+Les noms, eux, venaient bien de la table ; ce sont les offsets qui étaient faux.
+
+```python
+ARC, DATA = "yw1_a.fa", 0x7CB78
+with open(ARC, "rb") as f:
+    for size, rel, name in index:          # lu depuis la table des fichiers
+        f.seek(rel + DATA)
+        blob = f.read(size)
+```
