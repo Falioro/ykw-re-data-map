@@ -1,7 +1,6 @@
 # 05 — Sauvegarde (`game1.yw`)
 
-**Statut : ✅ format, déchiffrement et arborescence ; ✅ carte des champs ;
-❌ écriture validée en jeu.**
+**Statut : ✅ tout ce qui se lit ; ✅ écriture validée en jeu.**
 
 ## Les fichiers
 
@@ -171,6 +170,7 @@ de la page.
 | nom du joueur | « Matéo » à `0x28`, et `0x261C` dans `head` |
 | identifiant de carte | `t101i02` à `0x48` |
 | argent | `19006` à `0x73CC` → **`190,06 €`** à l'écran |
+| écriture | `19006` → `19007` rechiffré, le jeu affiche **`190,07 €`** |
 
 Le CRC porte sur le chiffré : c'est lui qui valide la graine, et il rend le
 déchiffrement auto-vérifiant. Un clair qui ne « ressemble à rien » signifie une
@@ -188,11 +188,25 @@ Le chiffrement refait le CRC tout seul. **Sauvegarder le dossier avant toute
 écriture**, et ne pas oublier que `head.yw` porte aussi le nom et la carte : une
 modification de l'un sans l'autre peut être détectée.
 
+## Écriture validée en jeu
+
+Le test qui manquait, fait le 11/11 sur une copie de la sauvegarde :
+
+1. `game1.yw` déchiffré, `u32` à `0x73CC` passé de `19006` à `19007` ;
+2. rechiffré avec la **même graine** (`0x12db84e3`), ce qui refait le CRC ;
+3. fichier remis en place, émulérateur réinitialisé, partie rechargée.
+
+L'écran affiche **`190,07 €`**. Le jeu accepte donc un fichier qu'il n'a pas
+écrit : le format est réversible, le CRC suffit, et **aucun contrôle
+supplémentaire ne valide la sauvegarde**. `head.yw` n'a pas eu besoin d'être
+touché.
+
+C'est le seul point du dépôt où l'on écrit dans le jeu au lieu de le lire, et
+c'est ce qui transforme la carte des champs en outil : un offset publié devient
+une valeur qu'on peut changer.
+
 ## Ce qui reste
 
-- **écrire** une valeur, recalculer le CRC, et voir le jeu l'accepter : c'est le
-  seul critère qui valide vraiment la carte des champs, et il ne reste que
-  ça ;
 - le contenu des sections `0x0B` (flags de carte), `0x0E` (file de hashes) et
   `0x0F` (événements) : on sait où, pas quoi ;
 - le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
