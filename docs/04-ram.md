@@ -56,7 +56,10 @@ combat.
 
 ## Watchpoints
 
-Le stub GDB d'Azahar accepte `watch` (écriture) et **refuse `rwatch`** (lecture).
+Le stub d'Azahar accepte `watch` (écriture), **`rwatch`** (lecture) et `awatch`
+(les deux) : `AddBreakpoint()` mappe les types 2, 3 et 4 de GDB. La précision
+dépend du backend — sans JIT désactivé, le stub avertit
+(`HasSingleInstructionBreakAccuracy`).
 
 ```bash
 -ex "watch *(unsigned int*)0x0868D8B0" \
@@ -64,8 +67,8 @@ Le stub GDB d'Azahar accepte `watch` (écriture) et **refuse `rwatch`** (lecture
 -ex "info registers pc lr"
 ```
 
-Après le hit, rester minimal : `pc`, `lr`, puis `detach` immédiatement. Lire une
-large zone de pile (`x/32xw $sp`) semble précipiter la déconnexion.
+Après le hit, rester minimal : `pc`, `lr`, puis `continue&` et `quit`. Lire une
+large zone de pile (`x/32xw $sp`) précipite la déconnexion.
 
 ## Pièges de session
 
@@ -73,3 +76,31 @@ large zone de pile (`x/32xw $sp`) semble précipiter la déconnexion.
   qu'un watchpoint attend casse la session et renvoie des lectures vides.
 - La connexion peut lâcher au moment du hit (`Remote communication error`) ;
   prévoir un script court qui n'exige qu'une seule lecture.
+
+## Session live
+
+Lancer l'émulateur avec le stub actif :
+
+```
+azahar.exe -g 24689 "jeu.3ds"
+```
+
+- `-g` ne fait que **choisir le port** (défaut `24689`). Le stub doit être
+  activé — case *Debugging → Enable GDB stub*, ou `use_gdbstub=true` dans
+  `qt-config.ini`. Sans ça aucun port n'écoute et le débogueur expire.
+- **Ne pas sonder le port** avec un client TCP jetable avant de connecter : le
+  stub n'accepte qu'un client, et un aller-retour sans protocole le laisse dans
+  un état où la connexion suivante expire.
+
+Lecture d'adresses, avec la garantie de rendre la main :
+
+```bash
+python tools/live_session.py --rom jeu.3ds --read 0x00100050 --read 0x004c1000
+```
+
+L'outil lit l'exheader pour connaître les segments mappés et **refuse une
+adresse hors segment** — par exemple `0x08000000` avant que le tas linéaire
+n'existe. Les lectures partent ensuite en `-ex` et non en fichier `-x` : une
+lecture qui échoue n'interrompt pas la séquence, donc `continue&` et `quit`
+passent toujours. C'est exactement l'erreur qui a laissé une cible arrêtée et
+fait tomber l'émulateur lors de la session du 11/11.
