@@ -1,203 +1,404 @@
-# 07 — La table d'amitié (`CHARA_FRIEND_RATE_INFO`)
+# 03 — Les tables de données
 
-**Statut : prouvé pour la table, ouvert pour l'effet du nombre d'exemplaires.**
+**Statut : 🟡** — comptes, tailles et invariants sont prouvés ; la signification
+de certains champs ne l'est pas.
 
-Pendant longtemps, le taux de recrutement d'un Yo-kai n'était qu'une valeur
-statistique : on savait que `+0x34` valait 0 à 8 et que 0 signifiait « jamais »,
-sans savoir d'où venaient les valeurs. La table est maintenant localisée,
-lue et vérifiée octet par octet. Elle ne contient pas de probabilité : elle
-contient des **dénominateurs**.
+Les trois fichiers ci-dessous suivent le [format CfgBin](02-cfgbin.md). Les
+chiffres sont ceux de la version **européenne** et sont revérifiés par
+`tools/validate.py`.
 
-## Où elle est
+---
 
-Dans `chara_param_0.01.cfg.bin` (105 488 octets, version européenne), en fin de
-fichier, comme sixième et dernier arbre du CfgBin :
+## `capsule_config.cfg.bin` — machine à capsules
 
-| Nœud | Offset | Taille | Contenu |
-|---|---|---|---|
-| `CHARA_FRIEND_RATE_INFO_BEGIN` | `0x1982C` | 12 | tag, descripteur, valeur `9` |
-| `CHARA_FRIEND_RATE_INFO[0]` | `0x19838` | 44 | classe 0 |
-| `CHARA_FRIEND_RATE_INFO[1..8]` | `+0x2C` chaque | 44 | classes 1 à 8 |
-| `CHARA_FRIEND_RATE_INFO_END` | `0x199C4` | 8 | tag et `0xFFFFFF00` |
+`data/res/capsule/capsule_config.cfg.bin` · 24 032 octets
 
-`0x19838 + 9 × 44 = 0x199C4` : la table fait exactement neuf lignes, et la
-fermeture tombe à l'octet. Un décalage d'un seul octet casse cette égalité,
-ce qui en fait un contrôle gratuit.
+- nombre annoncé à `+0x00` : **681** → nœuds au total, **pas** des capsules ;
+- premier arbre **`CAPSULE_CONFIG_INFO`**, hash **`0x8E7C5F77`**, compte à `0x18` :
+  **359 entrées** de **52 octets**, à partir de `0x1C`.
 
-Les tags sont des CRC32, et ils se recalculent :
-
-```python
-zlib.crc32(b"CHARA_FRIEND_RATE_INFO")        # 0x9DC1AD51
-zlib.crc32(b"CHARA_FRIEND_RATE_INFO_BEGIN")  # 0x73B6998C
-zlib.crc32(b"CHARA_FRIEND_RATE_INFO_END")    # 0x257EC7C3
+```
++0x00  u32  hash d'arbre        0x8E7C5F77
++0x04  u32  descripteur de type 0x1555550B  (11 champs Int)
++0x08  u32  RewardID
++0x0C  u32  IsItem              0 = Yo-kai, 1 = objet
++0x10  u32  ParamID \ ItemID
++0x14  u32  CapsuleBefriendID
++0x18  u32  1                   (constante)
++0x1C  u32  0                   (constante)
++0x20  u32  ColorPercentageA
++0x24  u32  ColorPercentageB
++0x28  u32  ColorPercentageC
++0x2C  u32  ColorPercentageD
++0x30  u32  ColorPercentageE
 ```
 
-## Comment se lit une ligne
+Première entrée : `RewardID 0x85BCF84D`, `IsItem 0`, `ParamID 0xAD283FB7`,
+`CapsuleBefriendID 0x61925B18`, A..E = `0, 100, 0, 0, 0`.
 
-Un nœud CfgBin fait `8 + 4 × n` octets : tag CRC32, descripteur de type, puis
-les champs. Ici le descripteur vaut `0x01555509`, soit `param_count = 9` et neuf
-paramètres `Int` — neuf champs de quatre octets, donc 44 octets par ligne.
+Le nom de l'arbre n'était pas `CAPSULE_ITEM_INFO` : `crc32("CAPSULE_ITEM_INFO")`
+vaut `0x3CA9E440`. La table des chaînes du fichier donne le vrai nom,
+`CAPSULE_CONFIG_INFO`.
 
-## Les neuf lignes
+**Invariant** : `A + B + C + D + E == 100`, vérifié sur **359/359**.
+C'est le test le plus rapide pour savoir si un parseur est aligné.
 
-Mesurées sur le fichier, pas recopiées :
+Après le marqueur `0xFFFFFF00` de fin d'arbre (`0x4908`) viennent **17 listes de
+lots**, chacune encadrée par `CAPSULE_RATE_DATA_BEGIN` (`0x9B0BF14A`) et un
+marqueur de fin (`0x99DC9304`), et composée de nœuds `CAPSULE_RATE_DATA`
+(`0x6DE7D080`, 16 octets : `RewardID` puis poids).
 
-| Classe | Dénominateur | Taux | Nourriture 1→4 | Sympathie | Antipathie |
+| Listes | Lots par liste | Somme des poids |
+|---|---|---|
+| 8 | 25 | 100 |
+| 1 | 24 | 100 |
+| 1 | 21 | 100 |
+| 2 | 17 | 100 |
+| 5 | 1 | 1 |
+
+**284 lots** au total. Les cinq listes à un seul lot ont un poids de `1` : ce
+sont des récompenses forcées, pas des tirages. Les douze autres somment à 100,
+ce qui donne directement la probabilité de chaque lot.
+
+Chaque liste s'ouvre sur un nœud à trois champs : un identifiant (`0x9A89BF7C`
+pour la première), `0`, et le nombre de lots. Les identifiants diffèrent d'une
+liste à l'autre : ce sont les pièces. **[à confirmer]**
+
+Ces listes ne sont pas une découverte isolée : le nombre de lots par liste
+(25, 21, 17) recoupe exactement les pages « Crank-a-kai » de Mt. Wildwood pour
+les pièces standard, celle à 21 lots et celle à 17 lots.
+
+---
+
+## `chara_param_*.cfg.bin` — paramètres des Yo-kai
+
+`data/res/character/chara_param_0.01.cfg.bin` · 105 488 octets (non compressé)
+`data/res/character/chara_param_0.02.cfg.bin` · 107 968 octets
+
+**Le jeu lit la `0.02`** — et elle est bien dans l'archive, à l'offset
+`0x202F2390` : **704** nœuds, table de chaînes à `0x1A380`, **398 entrées de
+224 octets**. Nos deux extractions (`chara_param_0.01.cfg.bin` : 3 octets,
+`chara_param_0.02.cfg.bin` : 0 octet) sont cassées, et c'est ce qui a fait
+croire un moment que la `0.02` n'était pas un CfgBin : le tampon de
+107 968 octets examiné alors ne venait pas de cet offset.
+
+Les deux révisions partagent le **même début d'enregistrement** (`+0x14` =
+`ParamHash`, `+0x34` = index d'amitié) et diffèrent par la taille :
+
+| | `0.01` | `0.02` |
+|---|---|---|
+| Nœuds | 700 | 704 |
+| Entrées | 394 | 398 |
+| Taille d'entrée | 220 | 224 |
+| Champs | 50 | 51 (un `u32` de plus à `+0xDC`) |
+
+Le champ supplémentaire est **ajouté à la fin**, pas inséré : en alignant
+l'entrée de Woko des deux révisions, les 49 premiers champs coïncident et seul
+le 51ᵉ n'existe qu'en `0.02`. Les stats, elles, ont été rééquilibrées
+(`MinHP` 30 → 29, `MinStrength` 25 → 27, `MinDefense` 18 → 17).
+
+Les différences de données ne se limitent pas aux stats : les entrées **238 à
+241** ont `+0x34 = 7` en `0.01` et **`1` en `0.02`**. C'est là toute
+l'explication de l'écart « 7 → 1 » observé en mémoire — le jeu charge la `0.02`.
+
+- nombre annoncé à `+0x00` : **700** → nœuds de **tous** les arbres du fichier ;
+- premier arbre `CHARA_PARAM_INFO`, hash **`0x4BC0A14A`**, compte à `0x18` :
+  **394 entrées** de **220 octets**, à partir de `0x1C` (fin `0x152B4`) ;
+- les cinq arbres suivants sont listés ci-dessous, avec leurs offsets mesures.
+
+Les six arbres du fichier, localisés par le CRC32 de leur nom — la table des
+noms à `0x199D0` les liste tous :
+
+| Arbre | `_BEGIN` | `_END` |
+|---|---|---|
+| `CHARA_PARAM_INFO` | `0x10` | `0x152B4` |
+| `BOSS_CHARA_INFO` | `0x152BC` | `0x1956C` |
+| `BOSS_PARTS_INFO` | `0x152CC` | `0x15364` |
+| `CHARA_GROW_PARAM_BREED_INFO` | `0x19574` | `0x19720` |
+| `CHARA_EVOLVE_INFO` | `0x19728` | `0x19824` |
+| `CHARA_FRIEND_RATE_INFO` | `0x1982C` | `0x199C4` |
+
+`0x1C + 394 × 220 = 0x152B4` : les 394 entrées tombent exactement sur la
+frontière de l'arbre, ce qui valide d'un coup le nombre d'entrées et la taille
+de 220 octets. Le nœud de fermeture y commence (`0xDDD7A899` =
+`crc32("CHARA_PARAM_INFO_END")`, puis `0xFFFFFF00`).
+
+```
++0x00  0x14 octets   descripteur de champs (masque de types, 0x5555…)
++0x14  50 × u32      champs, dans l'ordre ci-dessous (0x14 + 50×4 = 220)
+```
+
+| # | Offset | Champ | # | Offset | Champ |
 |---|---|---|---|---|---|
-| 0 | 0 | — | 0, 0, 0, 0 | 0 | 0 |
-| 1 | 8 | 1/8 | 1000, 1500, 2000, 2500 | +1000 | −1000 |
-| 2 | 16 | 1/16 | 500, 800, 1100, 1400 | +500 | −500 |
-| 3 | 32 | 1/32 | 400, 600, 800, 1000 | +400 | −300 |
-| 4 | 64 | 1/64 | 400, 500, 600, 700 | +400 | −100 |
-| 5 | 128 | 1/128 | 300, 400, 500, 600 | +300 | −70 |
-| 6 | 256 | 1/256 | 200, 300, 400, 500 | +200 | −30 |
-| 7 | 512 | 1/512 | 150, 200, 300, 400 | +100 | −18 |
-| 8 | 1024 | 1/1024 | 100, 100, 200, 300 | +100 | −8 |
+| 0 | `+0x14` | `ParamHash` | 25 | `+0x78` | `Unk8` |
+| 1 | `+0x18` | `BaseHash` | 26 | `+0x7C` | `Unk9` |
+| 2 | `+0x1C` | **`Tribe`** | 27 | `+0x80` | `Unk10` |
+| 3 | `+0x20` | `MinHP` | 28 | `+0x84` | `AbilityHash` |
+| 4 | `+0x24` | `MinStrength` | 29 | `+0x88` | `Money` |
+| 5 | `+0x28` | `MinSpirit` | 30 | `+0x8C` | `Experience` |
+| 6 | `+0x2C` | `MinDefense` | 31 | `+0x90` | `Drop1Hash` |
+| 7 | `+0x30` | `MinSpeed` | 32 | `+0x94` | `Drop1Rate` |
+| 8 | `+0x34` | **`Unk1` = `FriendRateDescriptor`** | 33 | `+0x98` | `Drop2Hash` |
+| 9 | `+0x38` | `AttackHash` | 34 | `+0x9C` | `Drop2Rate` |
+| 10 | `+0x3C` | `AttackPercentage` (Int, 0–100) | 35 | `+0xA0` | `Unk11` |
+| 11 | `+0x40` | `TechniqueHash` | 36 | `+0xA4` | `Unk12` |
+| 12 | `+0x44` | `TechniquePercentage` (Int) | 37 | `+0xA8` | `Unk13` |
+| 13 | `+0x48` | `InspiritHash` | 38 | `+0xAC` | `Unk14` |
+| 14 | `+0x4C` | `InspiritPercentage` (Int) | 39 | `+0xB0` | `Unk15` |
+| 15 | `+0x50` | `GuardHash` | 40 | `+0xB4` | `Unk16` |
+| 16 | `+0x54` | `GuardPercentage` (Int) | 41 | `+0xB8` | `Unk17` |
+| 17 | `+0x58` | `Unk7` | 42 | `+0xBC` | `ExperienceCurve` |
+| 18 | `+0x5C` | dégâts Feu (Int ou Float) | 43 | `+0xC0` | `Quote1` |
+| 19 | `+0x60` | dégâts Glace (Int ou Float) | 44 | `+0xC4` | `Quote2` |
+| 20 | `+0x64` | dégâts Terre (Int ou Float) | 45 | `+0xC8` | `Quote3` |
+| 21 | `+0x68` | dégâts Foudre (Int ou Float) | 46 | `+0xCC` | `BefriendQuote` |
+| 22 | `+0x6C` | dégâts Eau (Int ou Float) | 47 | `+0xD0` | `Unk18` |
+| 23 | `+0x70` | dégâts Vent (Int ou Float) | 48 | `+0xD4` | `EvolveOffset` |
+| 24 | `+0x74` | `SoultimateHash` | 49 | `+0xD8` | **`MedaliumOffset`** |
 
-Ces valeurs sont celles de la **`0.01`**. La **`0.02`**, que le jeu charge,
-diffère sur un seul point : la classe 7 commence sa nourriture à `100` au lieu
-de `150`. Les huit dénominateurs sont identiques dans les deux révisions.
+> **Les types sont dans le descripteur, et ils ne sont pas fixes.** Les 16
+> octets à `+0x04` commencent par le nombre de champs (`0x32` = 50) puis
+> donnent 2 bits par champ (`01` = `Int`, `10` = `Float`, `00` = `String`).
+> Décodé sur les 394 entrées, cela donne **47 descripteurs différents** : le
+> type est choisi **par entrée**, pas par colonne. Sur l'entrée de Woko, un
+> seul champ est un `Float` — `#18` (`+0x5C`) — et il vaut `0.7`. Les champs
+> `#10`, `#12`, `#14`, `#16` sont des `Int` (60, 25, 10, 5) : les lire en
+> `f32` donne des dénormaux, pas des pourcentages.
+>
+> L'ordre des champs vient du modèle `Charaparam` d'
+> [Albatross](https://github.com/Tiniifan/Albatross) (`Games/YW1/Logic`), et les
+> noms de `MyTags`. Les deux concordent : après les cinq statistiques vient
+> `Unk1`, que MyTags nomme `FriendRateDescriptor`.
 
-Les bonus sont en dix-millièmes : `1000` vaut `+10 %`. Les deux derniers champs
-du nœud valent `1000` et `10000` sur les huit classes recrutables ; `MyTags`
-les nomme `BlueWisp` et `GoldenWisp`, ce qui n'est pas vérifié ici.
+Exemples vérifiés :
 
-## Ce que la table explique
+| Yo-kai | n° | tribu | `Unk1` | Médallium | stats |
+|---|---|---|---|---|---|
+| Woko | 0 | 1 — Vaillant | 1 | `+0xD8` = 1 | 30, 25, 19, 18, 26 |
+| Jibanyan | 90 | 4 — Mignon | 1 | `+0xD8` = 93 | 30, 19, 21, 23, 35 |
+| Komasan | 103 | 4 — Mignon | 2 | `+0xD8` = 99 | 25, 22, 30, 23, 27 |
+| Corniot | 121 | 7 — Sinistre | 5 | `+0xD8` = 169 | 24, 25, 23, 20, 25 |
 
-**Les 97 Yo-kai non recrutables.** Ils ont `+0x34 = 0`, et la ligne 0 a un
-dénominateur nul. Il n'y a donc pas de liste d'exceptions dans le code : le
-recrutement refuse un taux dont le dénominateur est zéro. Ces 97 entrées
-occupent les index 256 à 383 et portent les numéros de Médallium 224 à 242.
+### `+0x1C` est la tribu, pas une classe de rareté
 
-**La forme du tirage.** Le dénominateur est une puissance de deux, et il est
-multiplié par 10 000 dans le calcul final. C'est ce qui explique pourquoi la
-recherche d'une table de flottants `0.125`, `0.0625`… dans le code n'a rien
-donné : le jeu ne stocke jamais une probabilité, seulement `n`, puis compare
-des entiers.
+Huit tribus, numérotées `1` à `8` : Vaillant, Mystérieux, Costaud, Mignon,
+Bienveillant, Sombre, Sinistre, Insaisissable. Vérifié contre la liste du
+Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
-## Le code : `func_6` est à `0x00486468`
+### `+0x34` est un index dans la table d'amitié
 
-Le pool littéral de `IsDesireFriend` (`0x00488804`) donne le point d'entrée :
-la fonction qui lit la table est appelée juste après, en `bl 0x00486468`. Son
-désassemblage tient en dix instructions et dit tout :
+> **Correction** : ce n'est pas la classe de recrutement. Le descripteur à six
+> nibbles est au champ **#27 (`+0x80`)**, et `+0x34` ne concorde avec son
+> premier nibble que sur 136 entrées. Les chiffres ci-dessous restent exacts —
+> ils décrivent `+0x34` — mais attribuer ce champ au taux d'amitié était faux.
+> Voir [07](07-friend-rate.md).
 
-```asm
-0x00486468  cmp   r2, #5          ; r2 = nombre d'exemplaires possédés
-0x0048646c  bhi   0x004864ac      ; > 5  ->  NULL
-0x00486470  cmp   r1, #0          ; r1 = param
-0x00486474  beq   0x004864ac      ; nul  ->  NULL
-0x00486478  rsb   r2, r2, #0
-0x0048647c  ldr   r1, [r1, #0x1c] ; le descripteur
-0x00486480  mov   r3, #0x1c
-0x00486484  add   r2, r3, r2, lsl #2   ; 28 - 4*owned
-0x00486488  lsr   r1, r1, r2
-0x00486490  and   r1, r1, #0xf    ; (desc >> (28-4*owned)) & 0xF
-0x004864a0  addhi r0, r1, r1, lsl #3
-0x004864a4  addhi r0, r2, r0, lsl #1   ; base + 18*classe
+MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. Ce n'est
+ni un taux, ni un descripteur compressé : le mot vaut `1`, `4`, `7`… c'est un
+**entier de 0 à 8**, index direct dans les neuf lignes de
+`CHARA_FRIEND_RATE_INFO` (voir [07 — la table d'amitié](07-friend-rate.md)).
+`0` désigne la ligne au dénominateur nul, donc **non recrutable** : l'exclusion
+des boss est une donnée, pas une règle du code.
+
+Distribution sur les 394 entrées :
+
+| Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
+
+Les 97 entrées à `0` occupent les index 256 à 383 et portent les Médalliums
+**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…). C'est cette
+sentinelle qui valide le champ : une classe de rareté ne se viderait pas
+exactement sur la liste des boss.
+
+**Le seul `8` n'est pas un Yo-kai rare.** C'est l'entrée 254 : Médallium 244,
+tribu `0`, et des statistiques de boss (PV **8500**, FOR 360, ESP 420, DEF 190,
+VIT 300) là où une espèce normale tient dans 20-40. La littérature `[externe,
+non vérifiée ici]` l'identifie comme **Ogralos**, pas comme Papilmitation.
+
+Il porte donc le palier le plus dur (`1/1024`) tout en restant non recrutable.
+Ce n'est pas contradictoire : `IsDesireFriend` refuse un boss sur ses `flags`
+dans `chara_base` **avant** de lire le taux d'amitié. Le palier d'une entrée de
+boss ne sert jamais — il n'existe que parce que la table est uniforme.
+
+L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas**
+dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
+code, dans `func_6(table, param, owned)`. **[à confirmer]**
+
+### `chara_base_0.02d` — la jointure `BaseHash`, et ce qu'elle donne
+
+Le fichier fait **32 016 octets** et porte deux arbres : `CHARA_BASE_INFO`
+(`0xAFD7B691`, 157 nœuds de 10 champs) et un second (`0x247BF9EA`, 263 nœuds de
+20 champs). C'est le second que référence `chara_param` : les `BaseHash` de
+`+0x18` tombent sur son premier champ pour **366 entrées sur 394**.
+
+Sur ces 366 — 93 boss et 273 jouables — trois champs séparent les deux groupes
+sans ambiguïté :
+
+| Champ | Boss | Jouables | Lecture probable |
+|---|---|---|---|
+| 10 | `0` | `0..5` | rang |
+| 11 | `0` | `0..11` | nourriture préférée |
+| 12 | `0` | `0..11` | seconde catégorie de nourriture |
+| 13 | `0xD4` et suivants | `1..6` | taille ou catégorie |
+| 18, 19 | `0` | constant `0x6C8C68A6`, `0x9A89BF7C` | hashes partagés |
+
+Seule la **partition boss / jouable** est mesurée ; les noms restent
+**[à confirmer]**. Elle recoupe en revanche l'hypothèse d'un rang et d'un goût
+alimentaire portés par la base et non par `chara_param`.
+
+**Ce qui n'est pas trouvé : les `flags`.** Le code décompilé d'`IsDesireFriend`
+teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
+boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
+sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
+assemblée en mémoire à partir des deux. **[ouvert]**
+
+## Profil mesuré des 50 champs
+
+Chaque colonne est profilée sur les 394 entrées : nombre de valeurs distinctes,
+plage, forme, et combien des 97 boss y portent `0`. Ce n'est pas une lecture de
+noms — c'est ce que le fichier affirme seul, et c'est vérifiable en trois lignes.
+
+| # | offset | nom (Albatross) | distinctes | plage | forme | boss à 0 |
+|---|---|---|---|---|---|---|
+| 0 | `+0x14` | ParamHash | 394 | 32 bits | hash | 0/97 |
+| 1 | `+0x18` | BaseHash | 281 | 32 bits | hash | 0/97 |
+| 2 | `+0x1C` | Tribe | 9 | `0..8` | énumération | 97/97 |
+| 3 | `+0x20` | MinHP | 78 | `10..9999` | valeur | 0/97 |
+| 4 | `+0x24` | MinStrength | 69 | `1..999` | valeur | 0/97 |
+| 5 | `+0x28` | MinSpirit | 69 | `1..999` | valeur | 0/97 |
+| 6 | `+0x2C` | MinDefense | 55 | `0..999` | valeur | 1/97 |
+| 7 | `+0x30` | MinSpeed | 56 | `1..999` | valeur | 0/97 |
+| 8 | `+0x34` | ?(+34) | 9 | `0..8` | énumération | 97/97 |
+| 9 | `+0x38` | AttackHash | 44 | 32 bits | valeur | 97/97 |
+| 10 | `+0x3C` | AttackPct | 15 | `0..75` | énumération | 97/97 |
+| 11 | `+0x40` | TechniqueHash | 27 | 32 bits | valeur | 97/97 |
+| 12 | `+0x44` | TechniquePct | 16 | `0..75` | énumération | 97/97 |
+| 13 | `+0x48` | InspiritHash | 224 | 32 bits | valeur | 97/97 |
+| 14 | `+0x4C` | InspiritPct | 12 | `0..70` | énumération | 97/97 |
+| 15 | `+0x50` | GuardHash | 2 | 32 bits | énumération | 97/97 |
+| 16 | `+0x54` | GuardPct | 7 | `0..30` | énumération | 97/97 |
+| 17 | `+0x58` | Unk7 | 8 | `0..40` | énumération | 97/97 |
+| 18 | `+0x5C` | dmg Feu | 17 | 32 bits | valeur | 1/97 |
+| 19 | `+0x60` | dmg Glace | 16 | 32 bits | énumération | 1/97 |
+| 20 | `+0x64` | dmg Terre | 15 | 32 bits | énumération | 1/97 |
+| 21 | `+0x68` | dmg Foudre | 14 | 32 bits | énumération | 1/97 |
+| 22 | `+0x6C` | dmg Eau | 17 | 32 bits | valeur | 1/97 |
+| 23 | `+0x70` | dmg Vent | 15 | 32 bits | énumération | 1/97 |
+| 24 | `+0x74` | SoultimateHash | 230 | 32 bits | valeur | 97/97 |
+| 25 | `+0x78` | Unk8 | 2 | `0..1` | énumération | 95/97 |
+| 26 | `+0x7C` | Unk9 | 224 | 32 bits | valeur | 97/97 |
+| 27 | `+0x80` | Unk10 | 31 | 32 bits | valeur | 97/97 |
+| 28 | `+0x84` | AbilityHash | 90 | 32 bits | valeur | 97/97 |
+| 29 | `+0x88` | Money | 71 | `0..90000` | valeur | 77/97 |
+| 30 | `+0x8C` | Experience | 77 | `0..15000` | valeur | 77/97 |
+| 31 | `+0x90` | Drop1Hash | 86 | 32 bits | valeur | 77/97 |
+| 32 | `+0x94` | Drop1Rate | 8 | `0..50` | énumération | 97/97 |
+| 33 | `+0x98` | Drop2Hash | 91 | 32 bits | valeur | 77/97 |
+| 34 | `+0x9C` | Drop2Rate | 12 | `0..100` | énumération | 77/97 |
+| 35 | `+0xA0` | Unk11 | 6 | `0..5` | énumération | 97/97 |
+| 36 | `+0xA4` | Unk12 | 20 | `0..100` | valeur | 61/97 |
+| 37 | `+0xA8` | Unk13 | 5 | `0..5` | énumération | 1/97 |
+| 38 | `+0xAC` | Unk14 | 6 | `0..5` | énumération | 1/97 |
+| 39 | `+0xB0` | Unk15 | 5 | `0..5` | énumération | 1/97 |
+| 40 | `+0xB4` | Unk16 | 5 | `0..5` | énumération | 1/97 |
+| 41 | `+0xB8` | Unk17 | 6 | `0..5` | énumération | 1/97 |
+| 42 | `+0xBC` | ExperienceCurve | 6 | `0..6` | énumération | 97/97 |
+| 43 | `+0xC0` | Quote1 | 228 | 32 bits | valeur | 97/97 |
+| 44 | `+0xC4` | Quote2 | 228 | 32 bits | valeur | 97/97 |
+| 45 | `+0xC8` | Quote3 | 228 | 32 bits | valeur | 97/97 |
+| 46 | `+0xCC` | BefriendQuote | 223 | 32 bits | valeur | 97/97 |
+| 47 | `+0xD0` | Unk18 | 2 | `0..1` | énumération | 97/97 |
+| 48 | `+0xD4` | EvolveOffset | 16 | `-1` | hash | 0/97 |
+| 49 | `+0xD8` | MedaliumOffset | 246 | `0..245` | valeur | 78/97 |
+
+Trois conclusions se déduisent de la forme, sans aucun dictionnaire :
+
+- une colonne à **394 valeurs distinctes** sur 32 bits ne peut pas être une
+  statistique : c'est une clé, et `#0` en est une ;
+- une colonne à **2 ou 6 valeurs** est une énumération, jamais un hash ;
+- une colonne **nulle sur les 97 boss** décrit une propriété de Yo-kai jouable
+  (tribu, palier, attaque, citations), pas un identifiant de boss.
+
+Le reste — les noms eux-mêmes — vient toujours d'Albatross et de MyTags, et
+n'est pas mesuré ici. La table dit ce que chaque colonne **est**, pas comment
+elle s'appelle.
+
+### `+0x84` est bien `AbilityHash`, mais par deux étages
+
+`chara_ability_0.02j.cfg.bin` — 7 008 octets, deux arbres de 117 et 95 nœuds —
+porte les talents. Les **262** valeurs non nulles de `+0x84` sont **toutes** la
+première valeur d'un nœud de ce fichier ; les **132** autres valent `0`.
+
+Le hash d'effet n'est donc pas dans `chara_param`. `0xD73492CD` (Sympathie) est
+le **quatrième champ** du nœud `0x2CB901EE` situé à `0x0BB4`. C'est pourquoi le
+test direct « `+0x84 == 0xD73492CD` » donnait `0/394` : il supposait un seul
+étage là où il y en a deux.
+
+### Numéro de Médallium : un champ, pas une formule
+
+`+0xD8` donne directement le numéro de Médallium (`1` pour Woko, `93` pour
+Jibanyan, `169` pour Corniot, conformes au wiki). L'écart avec le `ParamID`
+n'est donc pas une constante à deviner — c'est une donnée du fichier.
+
+`+0xD4` (`EvolveOffset`) vaut `0xFFFFFFFF` pour un Yo-kai sans évolution.
+L'ancien champ `ShowInMedalium` d'Albatross tomberait à `+0xDC`, hors de
+l'enregistrement de 220 octets : il doit être un bit dans un champ voisin.
+**[à confirmer]**
+
+### Nom français d'un `ParamID`
+
+`index = ParamID + 2407` dans `data/res/text/chara_text_fr.cfg.bin`. Vérifié :
+`0 → Woko`, `1 → Pagno`, `90 → Jibanyan`, `121 → Corniot`.
+
+> **Piège** : le tableau ci-dessus commence à la clé (`+0x14`), pas au début de
+> l'entrée. L'entrée *n* est à `0x1C + n*220` ; sa clé est à `+0x14`.
+> L'ancienne formule `0x30 + n*220` tombe juste par coïncidence
+> (`0x30 = 0x1C + 0x14`) mais décale tout le reste de 20 octets.
+
+> **Piège 2** : les stats **affichées** dans le jeu ne sont pas ces valeurs :
+> elles sont recalculées à partir du niveau et de la personnalité. À Niv. 2,
+> Cigalopin affiche FOR 6 / ESP 3 / DÉF 3 / VIT 7 pour la table ci-dessus.
+
+Les clés sont listées sur
+[YW1 Param IDs](https://ykw-modding.github.io/yo-docs/modding-resources/param-ids/yw1-param-ids.html).
+
+---
+
+## `enc_chr_act_prm.cfg.bin` — paramètres d'action des rencontres
+
+`data/res/battle/enc_chr_act_prm.cfg.bin` · 4 896 octets
+
+- nombre annoncé à `+0x00` : **238** nœuds ;
+- arbre **`ENC_CHR_PRM_INFO`** (nom lu dans sa table de chaînes), hash
+  **`0x83FB3FA8`**, compte à `0x18` : **236 entrées** de **20 octets**.
+
+```
++0x00  u32    hash d'entrée     0x83FB3FA8
++0x04  u32    flags             0xFFFF2903
++0x08  u32    clé               (236 clés distinctes)
++0x0C  f32    champ A
++0x10  f32    champ B
 ```
 
-Trois choses en sortent.
+**Relation mesurée** : `B = 3·A + 0,3` sur **233 / 236** entrées.
 
-**La formule des nibbles est réelle.** `(descripteur >> (28 - 4 x exemplaires))
-& 0xF` est exactement ce que décrivait la documentation publique, et exactement
-ce que ce dépôt avait cru réfuter. Le binaire l'applique, mot pour mot.
+| A | B |
+|---|---|
+| 0,3 | 1,2 |
+| 0,4 | 1,5 |
+| 0,5 | 1,8 |
+| 0,6 | 2,1 |
+| 0,7 | 2,4 |
 
-**Six niveaux, pas plus.** `cmp r2, #5` : au-delà de cinq exemplaires, la
-fonction renvoie `NULL`, donc pas de recrutement. C'est la règle « 0 à 5 copies »
-observée sur les wikis, et elle est ici en une instruction.
+Trois exceptions à `(A, B) = (0,5 ; 4,0)` — donc **deux champs corrélés, pas un
+seul** : la relation est une régularité de données, pas une contrainte de format.
 
-**Les enregistrements runtime font 18 octets.** Le retour vaut
-`base + 18 x classe`, alors que les lignes du fichier font 44 octets : le
-chargeur convertit neuf `int32` en une structure plus compacte où le
-dénominateur est un `int16` (`ldrh r7, [r5]` dans l'appelant).
+Distribution de A : 0,3 ×48 · 0,4 ×50 · 0,5 ×64 · 0,6 ×50 · 0,7 ×24.
 
-## Le descripteur est au champ 27 (`+0x80`)
-
-`func_6` lit le descripteur à `param + 0x1C`. Ce n'est pas là que le fichier le
-range : c'est le champ **#27**, à `+0x80`, qui porte six nibbles — exactement la
-forme que la fonction consomme.
-
-| Valeur | Entrées | Nibbles, de 0 à 5 exemplaires |
-|---|---|---|
-| `0x555678..` | 51 | 5, 5, 5, 6, 7, 8 |
-| `0x666678..` | 42 | 6, 6, 6, 6, 7, 8 |
-| `0x444567..` | 39 | 4, 4, 4, 5, 6, 7 |
-| `0x223456..` | 32 | 2, 2, 3, 4, 5, 6 |
-| `0x334567..` | 27 | 3, 3, 4, 5, 6, 7 |
-| `0x123456..` | 26 | 1, 2, 3, 4, 5, 6 |
-| `0x777788..` | 6 | 7, 7, 7, 8, 8, 8 |
-| `0` | 164 | — |
-
-**Huit échelles** : sept non nulles et le zéro. C'est la classe de recrutement,
-et les **97 boss** ont tous `0` — donc `NULL`, donc jamais recrutables, la même
-exclusion que celle observée sur `+0x34`.
-
-L'octet bas du champ prend sept valeurs (`0, 5, 10, 20, 30, 40, 50`) : il ne
-fait pas partie de l'échelle.
-
-**Conséquence, et elle est gênante** : `+0x34`, que ce dépôt appelait « index
-d'amitié », n'est pas la classe de recrutement. Il ne concorde avec le premier
-nibble que sur 136 entrées sur 394. Son rôle reste **[ouvert]** — et la
-distribution publiée dans `docs/03` décrit autre chose que le taux.
-
-## Ce que la table n'explique pas
-
-**L'effet du nombre d'exemplaires possédés.** La documentation publique décrit
-une progression du taux à mesure qu'on possède des copies (`1/8`, puis `1/32`,
-`1/32`, `1/64`…). Cette progression n'est pas dans la table : elle n'a qu'une
-ligne par classe. Elle est donc calculée par le code, dans l'appel
-`func_6(table, param, owned)` — reste à localiser.
-
-**L'écart 7 → 1 en mémoire.** Résolu — et ce n'était pas un écart. Les entrées
-238 à 241 valent `7` dans la `0.01` et `1` dans la **`0.02`**, le fichier que
-le jeu charge réellement. L'hypothèse « deux révisions » avait été écartée à
-tort, sur un tampon extrait du mauvais offset : la vraie `0.02` est à
-`0x202F2390` dans l'archive, avec des enregistrements de 224 octets. Voir la
-correction dans [99](99-impasses.md) et [03](03-tables.md).
-
-## Le code
-
-La formule publiée par 101Leafy (Mt. Wildwood), non rejouée ici :
-
-```c
-int n = rate->denominator;
-/* nourriture, sympathie, antipathie, cloche… -> bonus, en dix-millièmes */
-return func_13(1, n * 10000 - 1) < bonus * n + base_chance * 10000;
-```
-
-Six des huit constantes de cette fonction sont présentes dans le code
-décompressé. Le pool littéral à `0x388804` les aligne :
-
-| Offset | Valeur | Rôle publié |
-|---|---|---|
-| `0x388804` | `0xABCB4EE6` | recrutement garanti |
-| `0x38880C` | `0xD854C36D` | nourriture préférée, ×1.5 |
-| `0x388810` | `0x0EEE0DA5` | nourriture détestée, ×0.4 |
-| `0x388814` | `0xFB93BD3A` | **inconnu** |
-| `0x388818` | `0x8C948DAC` | **inconnu** |
-| `0x38881C` | `0x1DD878BF` | premier exemplaire |
-| `0x388820` | `0xFFE7D897` | constante `4` |
-
-Deux hashes de la littérature sont absents du binaire : `0xB69495A4`
-(antipathie) et `0x8B049510` (cloche). Les deux inconnus du pool sont les
-candidats les plus sérieux pour les remplacer dans la version européenne —
-c'est la piste ouverte la plus courte.
-
-## Vérifier soi-même
-
-```bash
-python tools/friend_rate.py chara_param_0.01.cfg.bin
-YKW_DATA=/chemin/vers/fichiers_extraits python -m unittest discover -s tests -v
-```
-
-Le lecteur refuse un fichier dont les dénominateurs ne sont pas
-`0, 8, 16, 32, 64, 128, 256, 512, 1024` : un fichier d'une autre révision est
-signalé au lieu d'être lu de travers.
-
-## Écarts avec les sources publiées
-
-Trois lignes diffèrent de la table de Mt. Wildwood : la classe 4
-(`400, 500` et non `300, 450`), la classe 5 (`300, 400, 500` et non
-`250, 350, 450`) et la classe 8 (`100` et non `150` au deuxième rang de
-nourriture). Dans les trois cas, c'est le fichier qui fait foi — et c'est
-précisément l'intérêt d'avoir la table locale plutôt qu'une capture de wiki.
+**Signification : inconnue.** L'hypothèse « taux de recrutement » est à écarter :
+un taux de recrutement varie finement par espèce, ces valeurs sont trop
+grossières (six paliers) et la relation B ≈ 3A + 0,3 n'a pas de sens pour un
+taux. Restent des multiplicateurs (PV, vitesse, portée d'aggro, échelle).
+**[à confirmer]** — piste : corréler les 236 clés avec les `$keyParamID` de
+`chara_param` pour nommer les entrées, puis modifier A en RAM et observer.
