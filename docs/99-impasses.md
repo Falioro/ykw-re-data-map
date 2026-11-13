@@ -233,3 +233,15 @@ corrélé aux boss mais pas au taux d'amitié.
 Piste non testée : il pourrait s'agir du palier d'une **autre mécanique** —
 apparition sur la carte, rareté de Médallium, ou tirage de capsule — et le seul
 moyen de le dire serait de le faire varier en mémoire et d'observer.
+
+
+**« La graine du générateur est réamorcée depuis l'horloge à chaque tirage. »**
+Faux, et c'est une observation de jeu qui le dit : trois rechargements de la
+même sauvegarde donnent exactement les mêmes trois lots au Bingo-kai — riz à la
+crevette, Sumochi, poupée d'or — puis la machine disparaît. Une graine d'horloge
+ne reproduit pas une suite trois fois.
+
+L'état du générateur avance pourtant en jeu, et il n'est pas dans le fichier de
+sauvegarde sous sa forme brute. Les deux faits ensemble imposent une troisième
+voie : une position stockée sous forme dérivée, ou un réamorçage au chargement
+depuis une valeur de la sauvegarde.
