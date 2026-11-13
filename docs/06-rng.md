@@ -75,3 +75,23 @@ valeur de la sauvegarde.
 
 C'est la piste ouverte la plus courte du dépôt : trouver ce dont l'état dérive,
 et les tirages deviennent prévisibles.
+
+
+### Le compteur du Bingo-kai est à `0x0020C`
+
+Diff de deux sauvegardes encadrant trois tirages : un octet de la section
+générale passe de `0` à `3`, et les trois pièces rouges sont consommées dans la
+même opération (`0x0688` : `96` -> `93`).
+
+Remettre cet octet à `0` dans le fichier **fait revenir la machine** : c'est le
+verrou journalier, et il est dans la sauvegarde.
+
+**Mais la séquence change.** Avant l'édition : riz à la crevette, Sumochi,
+poupée d'or. Après : technique Tip-Top, riz aux œufs, Sumochi. Le compteur
+n'explique donc pas la suite — il ne fait qu'autoriser les tirages. La graine
+vient d'ailleurs, et ce n'est pas le fichier seul.
+
+C'est un test de plus à faire, et il est court : remettre le compteur à `0` une
+seconde fois et tirer à nouveau. Si la séquence se reproduit, elle est fixée par
+un état stable ; si elle change encore, c'est le moment du chargement qui la
+détermine.
