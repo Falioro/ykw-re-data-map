@@ -95,3 +95,34 @@ C'est un test de plus à faire, et il est court : remettre le compteur à `0` un
 seconde fois et tirer à nouveau. Si la séquence se reproduit, elle est fixée par
 un état stable ; si elle change encore, c'est le moment du chargement qui la
 détermine.
+
+
+## Le Bingo-kai : une suite par sauvegarde
+
+Mesuré par différence de trois sauvegardes successives, puis par deux
+modifications ciblées.
+
+**Le verrou journalier est à `0x0020C`.** Il passe de `0` à `3` après trois
+tirages, et le remettre à `0` dans le fichier rend la machine. Ce n'est pas lui
+qui choisit les lots.
+
+**La suite dépend de la sauvegarde.** Trois tirages sur une sauvegarde donnent
+riz à la crevette, Sumochi, poupée d'or. Après une nouvelle sauvegarde, trois
+autres tirages donnent technique Tip-Top, riz aux œufs, Sumochi. Puis, en
+poussant le compteur de sauvegardes (`0x73CA`, `u16`) de `16` à `17` sans rien
+changer d'autre : petit EXP, La vie en tête, Samoumourrai.
+
+À l'inverse, **rien d'autre ne la change** : modifier l'argent d'un centime,
+réécrire le fichier avec une autre graine de chiffrement, ou avancer la date
+système d'un jour laisse la suite identique.
+
+Conclusion : chaque sauvegarde ouvre une suite ; recharger une sauvegarde
+rejoue la même. L'impression de prédétermination est réelle, mais elle date du
+**chargement**, pas du tirage.
+
+La section `0x0E` (16 octets) journalise les trois derniers lots sous forme de
+trois `u32` et glisse de douze octets à chaque sauvegarde — c'est une trace, pas
+un curseur.
+
+Reste ouvert : **comment la suite dérive de ce compteur**. Si c'est un
+générateur amorcé par lui, les tirages sont prévisibles depuis le fichier seul.
