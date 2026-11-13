@@ -55,3 +55,23 @@ lue** — la séquence observée n'est pas celle d'une partie non instrumentée.
 
 Pour l'aléa : préférer le statique, ou un `rwatch` unique sur la donnée qui
 nous intéresse, jamais une trace sur une fonction chaude.
+
+
+## La séquence se répète après rechargement
+
+Observé en jeu, **trois fois de suite** : après rechargement de la même
+sauvegarde, les lots du Bingo-kai sont identiques — **riz à la crevette**,
+**Sumochi** (Yo-kai), **poupée d'or** — puis la machine disparaît.
+
+C'est incompatible avec un réamorçage depuis `GetSystemTick` à chaque tirage :
+une horloge ne redonne pas la même suite trois fois. La position dans la
+séquence est donc **portée par la sauvegarde**.
+
+Or l'état brut du générateur (`0x005DD4A8`) n'y est pas : cherché `0x4FE6D240`
+puis `0x2641BA11` dans le clair déchiffré, **zéro occurrence** dans les deux
+cas. Et cet état avance pendant le jeu. La position est donc stockée **sous une
+autre forme** — réduite, dérivée, ou reconstruite au chargement à partir d'une
+valeur de la sauvegarde.
+
+C'est la piste ouverte la plus courte du dépôt : trouver ce dont l'état dérive,
+et les tirages deviennent prévisibles.
