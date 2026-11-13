@@ -168,6 +168,50 @@ exacte (de `123456` à `133456`) et le fait que `func_6` lise `param + 0x1C`,
 qui n'est pas l'endroit du descripteur dans ce record — donc `param` est un
 objet différent de l'enregistrement, ou un décalage reste à établir.
 
+### Ce que les points d'arrêt en lecture ont donné
+
+Trois sessions de surveillance sur le record de Woko, avec `Z3` (arrêt en
+lecture) posé par le stub :
+
+| Adresse | Durée | Résultat |
+|---|---|---|
+| `+0x1C` (première statistique) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) |
+| `+0x30` (descripteur) | 300 s, deux fois | jamais lu |
+| `+0x34` (début des six coups) | 11,1 s | **lu au recrutement** |
+
+Donc le record est bien vivant et consommé — les statistiques sont lues en jeu
+normal — mais le descripteur n'est pas lu pendant l'exploration ni pendant les
+combats ordinaires. Soit le tirage d'amitié ne s'est pas déclenché dans la
+fenêtre, soit `param` dans `func_6` est un **autre objet**, une copie compacte
+construite à la volée, et c'est elle qu'il faut surveiller.
+
+C'est un négatif mesuré, pas une impasse : il élimine « le jeu relit le
+descripteur du record à chaque combat ».
+
+## Les tirages sont-ils décidés au chargement ?
+
+Le négatif le plus parlant n'est pas une découverte mais une absence : le
+descripteur de classe est en mémoire, à `+0x30` du record, et **rien ne le lit**
+pendant le jeu. Ni en exploration, ni pendant deux combats avec recrutement.
+
+Or les tirages de ce jeu ont une réputation : d'après l'expérience de jeu qui a
+motivé ces mesures, les lots du Bingo-kai comme les recrutements seraient
+**décidés au chargement de la partie**, pas au moment du KO. L'observation colle
+exactement à ce que le matériel montre — un mot jamais lu en combat ne peut pas
+être le tirage.
+
+Si l'hypothèse tient, la conséquence est nette : la graine et les résultats sont
+fixés au boot, et c'est **le chargement** qu'il faut surveiller, pas la bataille.
+
+**Test** : armer le même `Z3` sur `0x0853E874` avant la première image — donc au
+lancement de la partie — et laisser tourner pendant le chargement. Une lecture à
+ce moment-là vaudrait confirmation, et donnerait l'instruction qui prépare la
+séquence.
+
+Ce paragraphe est une hypothèse de terrain, pas une mesure. Elle est enregistrée
+parce qu'elle est cohérente avec trois négatifs indépendants, ce qui est déjà
+plus qu'une intuition.
+
 ## Ce que la table n'explique pas
 
 **L'effet du nombre d'exemplaires possédés.** La documentation publique décrit
