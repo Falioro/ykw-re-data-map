@@ -126,3 +126,37 @@ un curseur.
 
 Reste ouvert : **comment la suite dérive de ce compteur**. Si c'est un
 générateur amorcé par lui, les tirages sont prévisibles depuis le fichier seul.
+
+
+## La sauvegarde est en clair dans la mémoire
+
+Elle est chargée **telle quelle** à `0x08685D4C` : les offsets du fichier sont
+ceux de la mémoire. Vérifié sur trois champs qui doivent y être :
+
+| Champ | Adresse | Valeur lue |
+|---|---|---|
+| verrou du Bingo (`+0x20C`) | `0x08685F58` | `0` |
+| compteur de sauvegardes (`+0x73CA`) | `0x0868D116` | `17` |
+| argent (`+0x73CC`) | `0x0868D118` | `19710` |
+
+Conséquence pratique : un champ se lit et s'écrit **directement en mémoire**,
+sans rechiffrement ni sauvegarde. Et l'argent a servi de traceur — il n'a été
+trouvé qu'en comptant les lectures réussies du balayage, 1 071 échouant en
+silence sur 4 096 dans la fenêtre balayée.
+
+## Le générateur continu n'est pas la source des lots
+
+L'état `0x005DD4A8` a été échantillonné au démarrage : il change **toutes les
+200 ms**. Un tirage qui en dépendrait varierait donc d'une image à l'autre — or
+les lots du Bingo-kai se répètent exactement d'un rechargement à l'autre. Et le
+point d'arrêt en lecture posé sur le compteur en mémoire (`0x0868D116`) n'a pas
+tiré pendant un tirage.
+
+Deux mécanismes distincts, donc :
+
+- un **LCG continu** (`0x00303E68`), consommé à chaque image, pour tout ce qui
+  doit varier sans cesse ;
+- une **suite de lots** déterminée par le numéro de sauvegarde (`0x73CA`), donc
+  reproductible, et construite hors du tirage.
+
+C'est ce second mécanisme qui donne l'impression de prédétermination.
