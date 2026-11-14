@@ -33,12 +33,11 @@ what `tools/validate.py` is for.
 | 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | ✅ |
 | 03 | [Tables](docs/03-tables.md) | capsule, params, encounters, the `+0x34` flag | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
-| 05 | [Save](docs/05-save.md) | `game1.yw` | ✅ |
+| 05 | [Save](docs/05-save.md) | `game1.yw` + `head.yw`: money, inventory, team | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table and the pool's hashes | ✅ |
 | 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 09 | [Legend seal](docs/09-legende.md) | the five legendary seals and their lists | 🟡 |
-| 10 | [Save](docs/10-sauvegarde.md) | `game1.yw` and `head.yw`: money, playtime, team | 🟡 |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown

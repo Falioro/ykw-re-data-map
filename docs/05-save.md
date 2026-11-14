@@ -328,3 +328,34 @@ Le numero d'emplacement doit egaler l'index : sans ce garde-fou, le parcours
 derape sur la structure suivante et compte 133 objets au lieu de 34.
 
 `tools/items.py` applique la regle et liste les objets avec leur quantite.
+
+## Preuve par consommation
+
+La quantite se confirme par difference : entre deux sauvegardes encadrant un
+« Riz à la prune » consommé (DISPO. 8 → 7), **un seul compte bouge** — le hash
+`0x6B85C07A` passe de 8 à 7. C'est la confirmation directe que le 2ᵉ `u32` de la
+table est bien la quantité.
+
+Le même diff prouve que la table est **compactée** : une entrée qui tombe à zéro
+disparaît et les suivantes glissent (trois y ont laissé la place d'un coup,
+quantités 3, 1 et 1). D'où le garde-fou `index == numéro d'emplacement`, et
+l'interdiction de lire un offset fixe.
+
+Ce hash n'est ni celui de `item_text_fr`, ni un CRC32 du nom affiché : la table
+qui nomme les objets reste hors de l'archive.
+
+## `head.yw` : le résumé du menu de chargement
+
+`head.yw` ne porte pas que le nom et la carte ; il contient la copie que lit le
+menu de chargement pour ses vignettes.
+
+| Offset | Contenu |
+|---|---|
+| `0x264C` | six `ParamHash` (`chara_param` `+0x18`), dans l'ordre des slots |
+| `0x2664` | temps de jeu, u32 en secondes — même valeur que `game1.yw` `0x24` |
+
+Les six hashs redonnent l'équipe de la roue `0x73DC` : Jibanyan, Cigalopin,
+Loubarbare, Samoumouraï, Corniot, Flamente. Deux représentations du même état,
+donc un contrôle croisé gratuit — avec un piège : `chara_param` contient des
+lignes en double à `+0xD8 = 0` (Jibanyan lignes 90 et 268) qui écrasent une
+jointure naïve par hash.
