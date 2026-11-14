@@ -40,35 +40,52 @@ what `tools/validate.py` is for.
 
 ✅ proven · 🟡 partial · ❌ unknown
 
-## What is in this repository
+## What the tools answer
 
+| Script | Question |
+|---|---|
+| `tools/cfgbin.py` | How is a `.cfg.bin` laid out? Header, node walking, `count × stride`, T2b footer — used by the other scripts as a library, no CLI |
+| `tools/lzss.py` | Decompress the ExeFS `.code` (the backwards LZSS the loader applies) |
+| `tools/arc0_extract.py` | Pull one named file out of the `yw1_a.fa` archive |
+| `tools/capsule.py` | What are the Crank-a-kai prize lists and their weights? |
+| `tools/friend_rate.py` | What are the nine recruitment classes of `chara_param`? |
+| `tools/yw_save.py` | Decrypt or re-encrypt `game1.yw` |
+| `tools/yw_sections.py` | Walk the section tree of a decrypted save |
+| `tools/items.py` | Which items are in this save? |
+| `tools/medallium.py` | Enable Medallium entries in this save |
+| `tools/live_session.py` | Read FCRAM through Azahar's GDB stub, refusing addresses the exheader does not map |
+| `tools/validate.py` | Re-check `data/tables.json` against files you extracted |
+
+Data lives in `data/`: `addresses.yml` (the RAM address book, hand-editable) and
+`tables.json` (table descriptions plus the invariants the validator checks).
+
+## Install
+
+Python 3.10 or newer, standard library only — nothing to install:
+
+```bash
+git clone https://github.com/Falioro/ykw-re-data-map
+cd ykw-re-data-map
 ```
-docs/     the map: one page per system, same template
-data/     the map's data, machine-readable
-  addresses.yml   RAM address book (hand-editable)
-  tables.json     table description + verifiable invariants
-tools/    the scripts
-  validate.py     re-checks tables.json against extracted files
-  friend_rate.py  reads the befriend table out of chara_param
-  yw_sections.py  walks the save section tree
-  capsule.py      lists the Crank-a-kai prize lists
-  arc0_extract.py pulls a named file out of the archive
-```
+
+You need a dump of the game that **you** own, and its files extracted into a
+folder (see [docs/01](docs/01-romfs-arc0.md) for the extraction).
 
 ## Quick start
 
-You need a dump of the game that **you** own, and the files extracted into a
-folder (see [docs/01](docs/01-romfs-arc0.md) for the extraction):
+The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
-# 1. check the extracted tables against what is documented
-python tools/validate.py --dir /path/to/extracted_files
-
-# 2. read the address book (plain text, no dependency)
-cat data/addresses.yml
+python -m unittest discover -s tests
+# Ran 137 tests in 0.06s
+# OK (skipped=20)
 ```
 
-`validate.py` needs no third-party library.
+Then check the extracted tables against what is documented:
+
+```bash
+python tools/validate.py --dir /path/to/extracted_files
+```
 
 `validate.py` changes nothing: it opens the files read-only and compares them
 with the values in `data/tables.json`. Expected output (the validator prints in
@@ -79,14 +96,55 @@ capsule_config.cfg.bin
   [ok]   taille = 24032
   [ok]   data_size @0x04 = 23744
   [ok]   nœuds @0x00 = 681
-  [ok]   fin des données 0x5CF0, table des noms sur 240 o
   [ok]   CAPSULE_CONFIG_INFO : compte à 0x18 = 359
   [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o depuis 0x1C
-  [ok]   CAPSULE_CONFIG_INFO : hash d'arbre 0x8E7C5F77 sur 359/359
   [ok]   CAPSULE_CONFIG_INFO : somme A..E == 100 sur 359/359
-  [ok]   CAPSULE_CONFIG_INFO : séparateur 0xFFFFFF00 @0x490C
   ...
 ```
+
+## Usage
+
+**A save, from encrypted file to readable sections.** `items.py` and
+`medallium.py` take the encrypted file and decrypt in memory; the other two
+work on a decrypted copy:
+
+```bash
+python tools/yw_save.py decrypt game1.yw game1.clear.yw
+python tools/yw_sections.py game1.clear.yw
+python tools/items.py game1.yw
+```
+
+**One file out of the archive.** `--index` is the ARC0 index built by the method
+in [docs/01](docs/01-romfs-arc0.md); `--list` and `--grep` search it:
+
+```bash
+python tools/arc0_extract.py --archive yw1_a.fa --index arc0_index.txt \
+    --name chara_param_0.01.cfg.bin
+```
+
+**Memory while the game runs.** Start Azahar with `-g 4003` *and* enable
+*Debugging → Enable GDB stub* (`-g` only sets the port):
+
+```bash
+python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
+```
+
+## Configuration
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `YKW_DATA` | `tests/` | Folder holding the extracted `.cfg.bin` files; tests that need them skip when it is unset |
+| `YKW_CODE` | `tests/` | Path to the decompressed ExeFS `.code`; the three RNG tests skip when it is unset |
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `FileNotFoundError: chara_param_0.01.cfg.bin` | The folder was not given: set `YKW_DATA`, or run only the self-contained tests |
+| `gdb: connection timed out` | The stub is disabled in the emulator, `-g` alone does not enable it: *Debugging → Enable GDB stub* |
+| `CRC` mismatch in `yw_save.py` | The file is not a `game1.yw` of this release, or it is already decrypted |
+| `validate.py` reports a wrong size | The extracted file comes from another region — the structure holds, the counters do not |
+| An address no longer holds the value | FCRAM moves on every emulator restart: re-locate it, see [docs/04](docs/04-ram.md) |
 
 ## Conventions
 
@@ -101,19 +159,15 @@ capsule_config.cfg.bin
 
 ## Tests
 
-The CfgBin rules are covered by a dependency-free suite that builds its own
-files in memory — no game file is required:
-
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v          # 137 tests, 20 skip
+YKW_DATA=/path/to/extracted YKW_CODE=/path/to/code.bin \
+    python -m unittest discover -s tests -v      # everything runs
 ```
 
-There are 137 of them; the ones that need the game files skip themselves when
-no extraction folder is given.
-
-```bash
-YKW_DATA=/path/to/extracted python -m unittest discover -s tests -v
-```
+The 20 skipped ones are measurements, not code: they check the invariants the
+pages claim (`chara_param`, `chara_base`, `chara_ability`, the LCG) against the
+real files and need `YKW_DATA` / `YKW_CODE` to run.
 
 ## Contributing
 
@@ -125,7 +179,7 @@ refuted claim is worth as much as a confirmation — it belongs in
 ## Licence
 
 - `docs/` and `data/`: [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/`: [MIT](LICENSE)
+- `tools/`: [MIT](LICENSE-tools.md)
 
 ## Disclaimer
 

@@ -1,6 +1,6 @@
 # ykw-re-data-map
 
-[French](README.fr.md) | [English](README.md)
+[Français](README.fr.md) | [English](README.md)
 
 Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
 tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
@@ -40,35 +40,54 @@ c'est à ça que sert `tools/validate.py`.
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
 
-## Ce qu'il y a dans le dépôt
+## Ce que répondent les outils
 
+| Script | Question |
+|---|---|
+| `tools/cfgbin.py` | Comment est fait un `.cfg.bin` ? En-tête, parcours des nœuds, `nombre × pas`, pied T2b — bibliothèque utilisée par les autres scripts, sans ligne de commande |
+| `tools/lzss.py` | Décompresser le `.code` d'ExeFS (le LZSS à rebours que le loader applique) |
+| `tools/arc0_extract.py` | Extraire un fichier nommé de l'archive `yw1_a.fa` |
+| `tools/capsule.py` | Quelles sont les listes de lots du Bingo-kai et leurs poids ? |
+| `tools/friend_rate.py` | Quelles sont les neuf classes de recrutement de `chara_param` ? |
+| `tools/yw_save.py` | Déchiffrer ou re-chiffrer `game1.yw` |
+| `tools/yw_sections.py` | Parcourir l'arbre des sections d'une sauvegarde déchiffrée |
+| `tools/items.py` | Quels objets contient cette sauvegarde ? |
+| `tools/medallium.py` | Activer des entrées du Médallium dans cette sauvegarde |
+| `tools/live_session.py` | Lire la FCRAM par le stub GDB d'Azahar, en refusant les adresses que l'exheader ne mappe pas |
+| `tools/validate.py` | Re-vérifier `data/tables.json` sur des fichiers que vous avez extraits |
+
+Les données sont dans `data/` : `addresses.yml` (le carnet d'adresses RAM,
+éditable à la main) et `tables.json` (description des tables et invariants que
+vérifie le validateur).
+
+## Installation
+
+Python 3.10 ou plus récent, bibliothèque standard uniquement — rien à installer :
+
+```bash
+git clone https://github.com/Falioro/ykw-re-data-map
+cd ykw-re-data-map
 ```
-docs/     la carte : une page par système, au même format
-data/     les données de la carte, lisibles par machine
-  addresses.yml   carnet d'adresses RAM (éditable à la main)
-  tables.json     description des tables + invariants vérifiables
-tools/    les scripts
-  validate.py     re-vérifie tables.json sur des fichiers extraits
-  friend_rate.py  lit la table d'amitié dans chara_param
-  yw_sections.py  parcourt l'arbre des sections d'une sauvegarde
-  capsule.py      liste les lots du Bingo-kai
-  arc0_extract.py extrait un fichier nomme de l'archive
-```
+
+Il faut un dump du jeu que **vous** possédez, et ses fichiers extraits dans un
+dossier (voir [docs/01](docs/01-romfs-arc0.md) pour l'extraction).
 
 ## Démarrage rapide
 
-Il faut un dump du jeu que **vous** possédez, et les fichiers extraits dans un
-dossier (voir [docs/01](docs/01-romfs-arc0.md) pour l'extraction) :
+La suite de tests n'a besoin d'aucun fichier du jeu — elle construit ses propres
+images CfgBin en mémoire :
 
 ```bash
-# 1. vérifier que les tables extraites correspondent à ce qui est documenté
-python tools/validate.py --dir /chemin/vers/fichiers_extraits
-
-# 2. lire le carnet d'adresses (fichier texte, aucune dépendance)
-cat data/addresses.yml
+python -m unittest discover -s tests
+# Ran 137 tests in 0.06s
+# OK (skipped=20)
 ```
 
-`validate.py` n'a besoin d'aucune bibliothèque externe.
+Ensuite, vérifier que les tables extraites correspondent à ce qui est documenté :
+
+```bash
+python tools/validate.py --dir /chemin/vers/fichiers_extraits
+```
 
 `validate.py` ne modifie rien : il ouvre les fichiers en lecture seule et
 compare aux valeurs de `data/tables.json`. Sortie attendue :
@@ -78,14 +97,55 @@ capsule_config.cfg.bin
   [ok]   taille = 24032
   [ok]   data_size @0x04 = 23744
   [ok]   nœuds @0x00 = 681
-  [ok]   fin des données 0x5CF0, table des noms sur 240 o
   [ok]   CAPSULE_CONFIG_INFO : compte à 0x18 = 359
   [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o depuis 0x1C
-  [ok]   CAPSULE_CONFIG_INFO : hash d'arbre 0x8E7C5F77 sur 359/359
   [ok]   CAPSULE_CONFIG_INFO : somme A..E == 100 sur 359/359
-  [ok]   CAPSULE_CONFIG_INFO : séparateur 0xFFFFFF00 @0x490C
   ...
 ```
+
+## Usage
+
+**Une sauvegarde, du fichier chiffré aux sections lisibles.** `items.py` et
+`medallium.py` prennent le fichier chiffré et déchiffrent en mémoire ; les deux
+autres travaillent sur une copie déchiffrée :
+
+```bash
+python tools/yw_save.py decrypt game1.yw game1.clear.yw
+python tools/yw_sections.py game1.clear.yw
+python tools/items.py game1.yw
+```
+
+**Un fichier de l'archive.** `--index` est l'index ARC0 construit par la méthode
+de [docs/01](docs/01-romfs-arc0.md) ; `--list` et `--grep` le fouillent :
+
+```bash
+python tools/arc0_extract.py --archive yw1_a.fa --index arc0_index.txt \
+    --name chara_param_0.01.cfg.bin
+```
+
+**La mémoire pendant que le jeu tourne.** Lancer Azahar avec `-g 4003` **et**
+cocher *Debugging → Enable GDB stub* (`-g` ne fait que fixer le port) :
+
+```bash
+python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
+```
+
+## Configuration
+
+| Variable | Utilisée par | Sens |
+|---|---|---|
+| `YKW_DATA` | `tests/` | Dossier des `.cfg.bin` extraits ; les tests qui en ont besoin s'ignorent tant qu'elle n'est pas définie |
+| `YKW_CODE` | `tests/` | Chemin du `.code` d'ExeFS décompressé ; les trois tests d'aléa s'ignorent tant qu'il n'est pas défini |
+
+## Dépannage
+
+| Symptôme | Cause et correctif |
+|---|---|
+| `FileNotFoundError: chara_param_0.01.cfg.bin` | Le dossier n'a pas été indiqué : définir `YKW_DATA`, ou ne lancer que les tests autonomes |
+| `gdb: connection timed out` | Le stub est désactivé dans l'émulateur, `-g` ne l'active pas : *Debugging → Enable GDB stub* |
+| CRC incorrect dans `yw_save.py` | Ce n'est pas un `game1.yw` de cette version, ou le fichier est déjà déchiffré |
+| `validate.py` signale une taille fausse | Le fichier extrait vient d'une autre région — la structure tient, les compteurs non |
+| Une adresse ne contient plus la valeur | La FCRAM bouge à chaque redémarrage de l'émulateur : la re-localiser, voir [docs/04](docs/04-ram.md) |
 
 ## Conventions
 
@@ -100,19 +160,15 @@ capsule_config.cfg.bin
 
 ## Tests
 
-Les règles du format CfgBin sont couvertes par une suite sans dépendance, qui
-construit ses propres fichiers en mémoire — aucun fichier du jeu n'est requis :
-
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v          # 137 tests, 20 ignorés
+YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
+    python -m unittest discover -s tests -v      # tout s'exécute
 ```
 
-Il y en a 137 ; ceux qui exigent les fichiers du jeu s'ignorent quand aucun
-dossier n'est indique.
-
-```bash
-YKW_DATA=/chemin/vers/fichiers_extraits python -m unittest discover -s tests -v
-```
+Les 20 ignorés sont des mesures, pas du code : ils vérifient sur les vrais
+fichiers les invariants qu'affirment les pages (`chara_param`, `chara_base`,
+`chara_ability`, le LCG) et ont besoin de `YKW_DATA` / `YKW_CODE`.
 
 ## Contribuer
 
@@ -124,7 +180,7 @@ Une affirmation réfutée vaut autant qu'une confirmation — elle va dans
 ## Licence
 
 - `docs/` et `data/` : [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/` : [MIT](LICENSE)
+- `tools/` : [MIT](LICENSE-tools.md)
 
 ## Avertissement
 

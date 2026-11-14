@@ -22,8 +22,11 @@ sys.path.insert(0, str(ROOT))
 from tools.cfgbin import node_size, u32, walk_nodes  # noqa: E402
 
 BASE = 0x00100000
-DATA = Path(os.environ.get("YKW_DATA", ""))
-CODE = Path(os.environ.get("YKW_CODE", ""))
+DATA = Path(os.environ["YKW_DATA"]) if os.environ.get("YKW_DATA") else None
+CODE = Path(os.environ["YKW_CODE"]) if os.environ.get("YKW_CODE") else None
+"""`None` plutôt que `Path("")` : `Path("")` vaut `.`, qui est toujours un
+dossier, donc les gardes passaient et la suite échouait au lieu de s'ignorer
+quand le dossier n'était simplement pas indiqué."""
 
 
 def game_file(name: str) -> Path:
@@ -50,7 +53,7 @@ def tree(buf: bytes, tag: int) -> list[tuple[int, int]]:
     return found
 
 
-@unittest.skipUnless(DATA.is_dir(), "YKW_DATA non défini")
+@unittest.skipUnless(DATA and DATA.is_dir(), "YKW_DATA non défini")
 class TestCharaParam(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -81,7 +84,7 @@ class TestCharaParam(unittest.TestCase):
         self.assertTrue(all(row[28] == 0 for row in boss))
 
 
-@unittest.skipUnless(DATA.is_dir(), "YKW_DATA non défini")
+@unittest.skipUnless(DATA and DATA.is_dir(), "YKW_DATA non défini")
 class TestJoins(unittest.TestCase):
     def test_base(self):
         base = game_file("chara_base_0.02d.cfg.bin").read_bytes()
@@ -104,7 +107,7 @@ class TestJoins(unittest.TestCase):
         self.assertTrue(all(v in keys for v in non_zero))
 
 
-@unittest.skipUnless(CODE.is_file(), "YKW_CODE non défini")
+@unittest.skipUnless(CODE and CODE.is_file(), "YKW_CODE non défini")
 class TestGenerateur(unittest.TestCase):
     def test_constantes(self):
         code = CODE.read_bytes()
