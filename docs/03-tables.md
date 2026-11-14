@@ -253,6 +253,46 @@ boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
 sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
 assemblée en mémoire à partir des deux. **[ouvert]**
 
+
+
+---
+
+## Ce que YKWrandomizer confirme, et ce qu'il nomme
+
+La classe `Charaparam` du randomizer de Tiniifan (`Games/YW1/Logic/Charaparam.cs`)
+liste les champs **dans l'ordre** : chaque entrée vaut quatre octets, à partir de
+`+0x14`. Confrontée à nos mesures, elle confirme la carte et en nomme cinq qui
+restaient `Unk`.
+
+| Offset | Notre nom | Nom du randomizer | Vérification |
+|---|---|---|---|
+| `+0x34` | « index d'amitié » | **`Unk1`** | inconnu même pour l'outil de référence |
+| `+0x80` | `Unk10` | **`ScoutableHash`** | c'est notre échelle à huit valeurs |
+| `+0x84` | `AbilityHash` | `AbilityHash` | jointure 262/262 sur `chara_ability` |
+| `+0xA8` | `Unk13` | **`GrownHP`** | énumération 0-5, cohérent avec un taux de croissance |
+| `+0xAC` | `Unk14` | **`GrownStrength`** | idem |
+| `+0xB0` | `Unk15` | **`GrownSpirit`** | idem |
+| `+0xB4` | `Unk16` | **`GrownDefense`** | idem |
+| `+0xB8` | `Unk17` | **`GrownSpeed`** | idem |
+| `+0xBC` | `ExperienceCurve` | `ExperienceCurve` | 0..6, huit courbes dans l'arbre |
+| `+0xD4` | `EvolveOffset` | `EvolveOffset` | `-1` = pas d'évolution, sinon index |
+| `+0xD8` | `MedaliumOffset` | `MedaliumOffset` | numéro de Médallium |
+| `+0xDC` | *(hors 0.01)* | **`ShowInMedalium`** | 51ᵉ champ, donc la `0.02` en a 51 |
+
+Deux conséquences immédiates.
+
+**`+0x34` reste inconnu.** Le randomizer l'appelle `Unk1`, comme nous : ce n'est
+pas faute d'avoir cherché, la référence n'a pas le nom non plus.
+
+**`+0x80` s'appelle `ScoutableHash`,** et c'est bien lui qui porte les huit
+échelles de recrutement. Le nom surprend — ce n'est pas un hachage mais une
+suite de nibbles — mais l'usage qu'en fait le randomizer le confirme : la
+condition de recrutabilité s'écrit `ScoutableHash != 0 && ShowInMedalium`.
+
+**La liste compte 51 champs**, soit 224 octets : c'est la révision `0.02`. La
+`0.01` que nous avions mesurée en compte 50 et s'arrête à `MedaliumOffset`,
+sans `ShowInMedalium`.
+
 ## Profil mesuré des 50 champs
 
 Chaque colonne est profilée sur les 394 entrées : nombre de valeurs distinctes,
