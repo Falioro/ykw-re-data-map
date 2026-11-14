@@ -230,3 +230,22 @@ progression normale. Le champ couvre les 245 numeros utilises par `chara_param`
 
 `tools/medallium.py` applique la regle : il dechiffre, active les bits demandes
 et reecrit la sauvegarde avec son CRC.
+
+
+## Retractation : la sauvegarde n'est pas en clair a `0x08685D4C`
+
+Cette page a affirme que la sauvegarde etait chargee en clair a `0x08685D4C`,
+aux offsets du fichier — sur la foi de trois champs concordants : le verrou du
+Bingo, l'index de tirage et l'argent.
+
+Un quatrieme les contredit. `0x0688`, qui vaut `84` dans le fichier (et que le
+menu affiche « DISPO. 84 »), vaut `0` a cette adresse. Et l'index lu en memoire
+est revenu de `20` a `19` sans aucune sauvegarde.
+
+Cette adresse est donc une **copie figee**, pas l'etat vivant. Toutes les
+lectures qui s'y appuient — y compris celles citees plus haut — sont a
+considerer comme non fiables jusqu'a nouvel examen.
+
+La piste propre pour retrouver le vrai etat : suivre le pointeur rendu par
+`0x31A3BC`, la fonction qui renvoie l'objet ou l'index de tirage est range a
+`+0x56`.
