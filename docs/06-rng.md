@@ -160,3 +160,20 @@ Deux mécanismes distincts, donc :
   reproductible, et construite hors du tirage.
 
 C'est ce second mécanisme qui donne l'impression de prédétermination.
+
+
+## Correction : la suite avance au tirage, pas a la sauvegarde
+
+Les sections precedentes disent « une suite par sauvegarde ». C'est faux.
+
+L'index `0x73CA` gagne **un cran par tirage** : releve en memoire a `19` avant
+un tirage, `20` apres. La sauvegarde ne fait que l'ecrire dans le fichier, ce
+qui explique les apparences contraires — deux sauvegardes dans la meme session
+ecrivent le meme nombre.
+
+Ce qui reste vrai, et qui explique l'impression de predetermination : recharger
+la meme sauvegarde rejoue la meme suite, puisque l'index revient a sa valeur
+sauvegardee.
+
+Confirmation independante sur le compteur de pieces : `0x0688` vaut `84` dans
+le fichier, et le menu du jeu affiche « DISPO. 84 ».
