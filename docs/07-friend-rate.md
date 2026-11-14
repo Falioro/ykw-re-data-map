@@ -273,3 +273,27 @@ Trois lignes diffèrent de la table de Mt. Wildwood : la classe 4
 `250, 350, 450`) et la classe 8 (`100` et non `150` au deuxième rang de
 nourriture). Dans les trois cas, c'est le fichier qui fait foi — et c'est
 précisément l'intérêt d'avoir la table locale plutôt qu'une capture de wiki.
+
+
+## Validation externe des taux
+
+Le wiki Mt. Wildwood publie, pour chaque Yo-kai, quatre taux de recrutement.
+Pour Woko :
+
+| Situation | Taux publie | Notre lecture |
+|---|---|---|
+| base | **12,5 %** | 1/8, denominateur 8 de la classe 1 |
+| nourriture 4 etoiles | **50 %** | 12,5 x 4 |
+| popularite seule | **22,5 %** | 12,5 x 1,8 |
+| nourriture + popularite | **60 %** | 12,5 + 50 - 2,5 |
+
+Pagno est donne a **1,6 %**, soit 1/64 : un cran plus bas dans la meme echelle
+des denominateurs, ce qui correspond a sa classe.
+
+La base confirme donc exactement le denominateur mesure dans `func_6`, et les
+trois autres colonnes donnent les multiplicateurs que la table ne contenait pas :
+nourriture 4 etoiles x4, popularite x1,8, et leur combinaison additive avec
+recouvrement.
+
+Ces taux sont une source externe, verifiee en jeu par l'auteur du site ; ils ne
+remplacent pas nos mesures, ils les recoupent.
