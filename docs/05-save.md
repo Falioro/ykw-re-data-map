@@ -309,3 +309,22 @@ il s'allume quand le Yo-kai est vu, pas quand il rejoint l'equipe.
 
 La correspondance numero -> nom vient de l'exterieur et n'est pas dans le jeu ;
 elle n'est reportee ici que pour verifier la numerotation.
+
+
+## La liste des objets
+
+Section `0x04`, en-tete a `0x05E8` : marqueur `FE FF`, puis la taille d'un
+element (`12`). Les emplacements commencent a `0x05F0`, douze octets chacun :
+
+    u16 index      numero de l'emplacement
+    u16 suivant    index + 1
+    u32 hash       identifiant de l'objet
+    u32 quantite
+
+Un emplacement libre a un hash et une quantite nuls. La sauvegarde de reference
+en compte **34**, indexes de `0` a `33`.
+
+Le numero d'emplacement doit egaler l'index : sans ce garde-fou, le parcours
+derape sur la structure suivante et compte 133 objets au lieu de 34.
+
+`tools/items.py` applique la regle et liste les objets avec leur quantite.
