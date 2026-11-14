@@ -249,3 +249,32 @@ considerer comme non fiables jusqu'a nouvel examen.
 La piste propre pour retrouver le vrai etat : suivre le pointeur rendu par
 `0x31A3BC`, la fonction qui renvoie l'objet ou l'index de tirage est range a
 `+0x56`.
+
+
+## Le champ suit la numerotation du Medallium
+
+Verification sur trois entrees eloignees, confrontees a la numerotation
+officielle :
+
+| Entree | Numero | Bit allume |
+|---|---|---|
+| Woko | `001` | `1` |
+| Benkei | `019` | `19` |
+| Toutouie | `037` | `37` |
+
+Le bit `n` est donc l'entree `n` du Medallium — pas un index interne, pas un
+`MedaliumOffset` quelconque. Sumochi, dont le `MedaliumOffset` vaut `7`, tombait
+deja juste.
+
+### « Vu » n'est pas « obtenu »
+
+La sauvegarde de reference a **15 bits allumes** alors que le Medallium du joueur
+n'affiche que **six entrees**. Le champ enregistre donc les Yo-kai **croises**,
+pas seulement les recrues.
+
+Les bits sans entree correspondante dans la liste : `1`, `6`, `19`, `37`, `57`,
+`70`, `84`, `87`, `93`, `141`, `144`, `166`, `179`, `224` — dont les trois
+verifies ci-dessus, qui sont bien des Yo-kai du joueur.
+
+Allumer un bit fera donc apparaitre l'entree comme **deja rencontree** ; cela
+n'ajoute pas le Yo-kai a l'equipe.
