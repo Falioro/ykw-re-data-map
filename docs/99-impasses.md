@@ -304,3 +304,67 @@ d'enregistrements `{pointeur, hash}`, pas une liste de constantes.
 
 Ce que le code fait de ces clés reste **ouvert** : c'est la prochaine mesure,
 statique cette fois, maintenant que la table est identifiée.
+
+## Sur `+0x34` dans `chara_param` (14/11)
+
+Le champ 8 de `CHARA_PARAM_INFO` — les valeurs commencent à `+0x14`, un `u32`
+par champ, donc `+0x14 + 4 x 8 = +0x34` — est un **octet**, pas un entier : les
+routines de copie de structure le lisent et l'écrivent comme tel,
+`ldrb r0,[r1,#0x34]` puis `strb r0,[r3,#0x34]` (`0x0034BA70` et `0x0034BCEC`).
+C'est donc un attribut statique de la ligne, recopié tel quel dans l'unité
+runtime, pas une valeur calculée.
+
+Distribution sur la `0.02`, 398 lignes :
+
+| Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Lignes | 97 | 115 | 83 | 18 | 23 | 43 | 15 | 3 | 1 |
+
+Ce que la mesure sépare nettement, c'est la **puissance** :
+
+| `+0x34` | Lignes | Tribu moyenne | PV moyens | FOR moyenne | Lecture |
+|---|---|---|---|---|---|
+| 0 | 97 | 0,00 | 1 695 | 97 | boss — les 97 lignes de tribu 0 |
+| 7 | 3 | 0,67 | 2 032 | 124 | boss hors échelle |
+| 8 | 1 | 0,00 | 8 000 | 300 | Ogralos, seul cas |
+| 1 | 115 | 3,10 | 251 | 48 | mélange : espèces normales et quelques gros PV |
+| 2 à 6 | 182 | — | 30 à 37 | 24 à 32 | espèces normales |
+
+Ce n'est donc pas un taux, mais un **classement de puissance**, corrélé aux
+boss sans les identifier : 22 lignes de tribu 0 sont en classe 1, une en 7.
+
+### Ce que ce champ n'est pas — mesuré, pas supposé
+
+- **Aucun autre champ de `chara_param` ne lui est équivalent.** Test de
+  bijection dans les deux sens sur les 50 champs — une valeur de l'un doit
+  fixer l'autre, et réciproquement : zéro candidat. Le seul champ à neuf
+  valeurs comparable est la tribu (`+0x1C`), qui ne coïncide que sur 163/398.
+- **Aucun champ de `CHARA_BASE_YOKAI_INFO` ne le détermine** (jointure 370/398
+  sur le `ParamHash`) : le rang (champ 10) ne couvre que 46 % des lignes, les
+  champs 11, 12 et 15 tournent autour de 52 %, et le numéro de Médallium
+  (champ 13, `0..243`) est unique par ligne, donc sans pouvoir explicatif.
+- Ce n'est pas la classe d'amitié, qui est au champ 27 (`+0x80`) — établi plus
+  haut.
+
+### Deux indices qui orientent
+
+1. **La table contient des doublons** : 398 lignes pour 281 `ParamHash`
+   distincts. Les lignes 238 à 241 sont quatre copies du même hash
+   `0xD54B09A0` (tribu 1, PV 50), toutes à `+0x34 = 1`. Le champ qualifie donc
+   la **ligne**, pas l'espèce.
+2. **Entre `0.01` et `0.02`, 43 lignes changent, toujours à la hausse** en
+   appariant par `ParamHash` — 1→2, 1→3, 1→6, 2→4, 2→5 — et jamais à la
+   baisse. Un rééquilibrage monotone ressemble à un palier de difficulté ou de
+   rareté ajusté par correctif, pas à un index technique.
+
+**Hypothèse de travail** : le palier d'une autre mécanique — rencontre sur la
+carte, rareté de Médallium ou tirage de capsule. **[à confirmer]**
+
+### Le test qui tranche
+
+Il ne demande pas de débogueur, seulement une copie modifiée servie par
+LayeredFS : écrire `8` dans le `+0x34` d'une espèce normale — ou `1` sur
+Ogralos — dans `chara_param_0.02`, relancer, puis regarder dans l'ordre la
+fiche du Médallium, le tirage Bingo-kai, les apparitions sur la carte et le
+recrutement. Chaque observation élimine une hypothèse ; si rien ne change, le
+champ appartient au combat.
