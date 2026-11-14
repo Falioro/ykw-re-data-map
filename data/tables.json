@@ -237,6 +237,35 @@
       ]
     },
     {
+      "id": "legend_config",
+      "path": "legend_config.cfg.bin",
+      "aliases": [
+        "legend_config.cfg.bin"
+      ],
+      "size": 624,
+      "nodes": 7,
+      "data_size": 480,
+      "archive_offset": "0x20363674",
+      "doc": "docs/09-legende.md",
+      "trees": [
+        {
+          "name": "LEGEND_DATA_CONFIG",
+          "hash": "0x66C81CEA",
+          "count": 5,
+          "entry_base": "0x1C",
+          "stride": 88,
+          "hash_offset": 0,
+          "count_at": "0x18",
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "chara_ability_002",
       "path": "chara_ability_0.02j.cfg.bin",
       "aliases": [
