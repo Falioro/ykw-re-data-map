@@ -179,7 +179,7 @@ refuted claim is worth as much as a confirmation — it belongs in
 ## Licence
 
 - `docs/` and `data/`: [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/`: [MIT](LICENSE-tools.md)
+- `tools/`: [MIT](LICENSE)
 
 ## Disclaimer
 
