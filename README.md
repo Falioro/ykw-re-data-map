@@ -38,6 +38,7 @@ what `tools/validate.py` is for.
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table and the pool's hashes | ✅ |
 | 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 09 | [Legend seal](docs/09-legende.md) | the five legendary seals and their lists | 🟡 |
+| 10 | [Save](docs/10-sauvegarde.md) | `game1.yw`: name, map, money, Yo-kai list | 🟡 |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown

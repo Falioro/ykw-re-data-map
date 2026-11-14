@@ -38,6 +38,7 @@ c'est à ça que sert `tools/validate.py`.
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes et les hashes du pool | ✅ |
 | 08 | [Médallium](docs/08-medallium.md) | numérotation, mise en page, bits de sauvegarde | ✅ |
 | 09 | [Sceau légendaire](docs/09-legende.md) | les cinq sceaux et leurs listes | 🟡 |
+| 10 | [Sauvegarde](docs/10-sauvegarde.md) | `game1.yw` : nom, carte, argent, liste des Yo-kai | 🟡 |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
