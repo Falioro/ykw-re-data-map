@@ -458,3 +458,30 @@ identifiants abstraits : la liste 0 est la piece rouge, et ses 25 lots sont les
 prix qu'elle peut donner. C'est la premiere des dix-sept a etre nommee, et la
 methode pour les autres est la meme — lire le hash de la piece dans l'inventaire
 et le retrouver dans les cles.
+
+
+### Les dix-sept listes, nommees par leur taille
+
+La page publique du Bingo-kai donne, pour chaque piece, la liste de ses lots. Le
+decompte tombe exactement sur nos listes mesurees dans `CAPSULE_RATE_DATA` :
+
+| Piece | Lots annonces | Nos listes |
+|---|---|---|
+| rouge, jaune, rose, orange, verte, bleue, mauve, bleu ciel | 8 x 25 | **8 x 25** |
+| d'euphorie | 21 | **1 x 21** |
+| special | 17 | **1 x 17** |
+| 5 etoiles | 12 (tableau peut-etre tronque) | ? |
+| de jeu | 20 (idem) | ? |
+
+Les huit pieces colorees ont donc chacune **25 lots**, et ce sont nos huit
+listes de 25. L'euphorie en a 21, le special 17 : les deux listes de 17 lots
+correspondent donc a deux pieces differentes, dont le special.
+
+La liste 0 est identifiee avec certitude comme la **piece rouge**, par le hash
+`0x9A89BF7C` lu dans l'inventaire. Les sept autres listes de 25 sont les sept
+autres couleurs, dans un ordre qui reste a etablir — le hash de chaque piece
+dans l'inventaire suffira.
+
+Les cinq listes a **un seul lot** ne sont pas des tirages : ce sont des
+recompenses forcees (un objet garanti), et elles correspondent aux tables
+tronquees ou aux lots uniques des pieces speciales.
