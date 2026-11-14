@@ -185,20 +185,18 @@ Huit tribus, numérotées `1` à `8` : Vaillant, Mystérieux, Costaud, Mignon,
 Bienveillant, Sombre, Sinistre, Insaisissable. Vérifié contre la liste du
 Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
-### `+0x34` est un index dans la table d'amitié
+### `+0x34` : un octet 0..8, pas la classe de recrutement
 
-> **Correction** : ce n'est pas la classe de recrutement. Le descripteur à six
-> nibbles est au champ **#27 (`+0x80`)**, et `+0x34` ne concorde avec son
-> premier nibble que sur 136 entrées. Les chiffres ci-dessous restent exacts —
-> ils décrivent `+0x34` — mais attribuer ce champ au taux d'amitié était faux.
-> Voir [07](07-friend-rate.md).
+MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1` ; ni l'un
+ni l'autre ne tient. Le champ est un **octet**, de `0` à `8`, et ce n'est pas un
+index dans les neuf lignes de `CHARA_FRIEND_RATE_INFO`.
 
-MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1`. Ce n'est
-ni un taux, ni un descripteur compressé : le mot vaut `1`, `4`, `7`… c'est un
-**entier de 0 à 8**, index direct dans les neuf lignes de
-`CHARA_FRIEND_RATE_INFO` (voir [07 — la table d'amitié](07-friend-rate.md)).
-`0` désigne la ligne au dénominateur nul, donc **non recrutable** : l'exclusion
-des boss est une donnée, pas une règle du code.
+**Pourquoi ce n'est pas la classe.** Le descripteur à six nibbles est au champ
+**#27 (`+0x80`)**, et `+0x34` ne concorde avec son premier nibble que sur
+**136 entrées sur 394**. [07](07-friend-rate.md) mesure la classe sur `+0x80`,
+où les 97 boss portent aussi `0`. L'ancien argument — « la sentinelle tombe
+exactement sur la liste des boss » — prouvait la coïncidence avec les boss, pas
+l'indexation de la table.
 
 Distribution sur les 394 entrées :
 
@@ -207,9 +205,8 @@ Distribution sur les 394 entrées :
 | Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
 
 Les 97 entrées à `0` occupent les index 256 à 383 et portent les Médalliums
-**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…). C'est cette
-sentinelle qui valide le champ : une classe de rareté ne se viderait pas
-exactement sur la liste des boss.
+**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…). Le `0` est
+donc une **sentinelle d'espèce de boss**, pas une classe.
 
 **Le seul `8` n'est pas un Yo-kai rare.** C'est l'entrée 254 : Médallium 244,
 tribu `0`, et des statistiques de boss (PV **8500**, FOR 360, ESP 420, DEF 190,
@@ -220,6 +217,18 @@ Il porte donc le palier le plus dur (`1/1024`) tout en restant non recrutable.
 Ce n'est pas contradictoire : `IsDesireFriend` refuse un boss sur ses `flags`
 dans `chara_base` **avant** de lire le taux d'amitié. Le palier d'une entrée de
 boss ne sert jamais — il n'existe que parce que la table est uniforme.
+
+**Ce que le code en fait.** Dans le chemin de création d'entité, `FUN_001e1880`
+ne transmet le `ParamHash` de l'espèce au constructeur que si `+0x34` est **non
+nul**, sinon il passe `NULL` : le champ sert de sentinelle d'identité, ce qui
+colle au `0` des boss. Le watchpoint de [07](07-friend-rate.md) le voit par
+ailleurs **lu au recrutement** — il est donc consommé, mais pas comme un index
+de taux.
+
+**Ce qui reste ouvert** : la signification des valeurs `1..8`. Mesures négatives
+en jeu — Jibanyan `1 → 8` ne change ni fiche, ni rang, ni statistiques, ni
+emplacement de Médallium ; Corniot `5 → 0` n'empêche ni l'apparition ni le
+recrutement.
 
 L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas**
 dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
@@ -305,13 +314,13 @@ restaient `Unk`.
 
 Deux conséquences immédiates.
 
-**`+0x34` n'est pas un index d'amitié, et son rôle est établi.** Le randomizer
-l'appelle `Unk1`, la référence ne le nomme pas non plus ; mais le code le lit
-comme un **drapeau** au moment de créer une entité : `FUN_001e1880` ne transmet
-le `ParamHash` de l'espèce que si `+0x34` est non nul, sinon il passe `NULL`.
-Autrement dit, `0` = « créer cet objet sans identité d'espèce », ce qui décrit
-exactement les lignes de tribu 0. La valeur n'est jamais comparée à 1..8 dans ce
-chemin. Mesures, éliminations en jeu et décompilation : [99](99-impasses.md).
+**`+0x34` : ce que le code ajoute.** Le randomizer l'appelle `Unk1`, et le code
+confirme pourquoi le nom manquait : le champ ne sert pas d'index mais de
+**sentinelle**. `FUN_001e1880` ne transmet le `ParamHash` de l'espèce au
+constructeur que si `+0x34` est non nul, sinon il passe `NULL` — « créer cet
+objet sans identité d'espèce », ce qui décrit exactement les 97 lignes de boss
+(voir la section `+0x34` plus haut). Aucune valeur de `1` à `8` n'est comparée
+dans ce chemin. Décompilation et mesures : [99](99-impasses.md).
 
 **`+0x80` s'appelle `ScoutableHash`,** et c'est bien lui qui porte les huit
 échelles de recrutement. Le nom surprend — ce n'est pas un hachage mais une

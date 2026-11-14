@@ -135,10 +135,13 @@ exclusion que celle observée sur `+0x34`.
 L'octet bas du champ prend sept valeurs (`0, 5, 10, 20, 30, 40, 50`) : il ne
 fait pas partie de l'échelle.
 
-**Conséquence, et elle est gênante** : `+0x34`, que ce dépôt appelait « index
-d'amitié », n'est pas la classe de recrutement. Il ne concorde avec le premier
-nibble que sur 136 entrées sur 394. Son rôle reste **[ouvert]** — et la
-distribution publiée dans `docs/03` décrit autre chose que le taux.
+**Conséquence** : `+0x34`, que ce dépôt appelait « index d'amitié », n'est pas la
+classe de recrutement — il ne concorde avec le premier nibble que sur 136
+entrées sur 394. Son rôle est maintenant partiellement établi : c'est une
+**sentinelle d'identité d'espèce**, lue comme un booléen au moment de créer une
+entité (`FUN_001e1880`, voir [03](03-tables.md)), et le watchpoint ci-dessous la
+voit passer au recrutement. La signification des valeurs `1..8` reste
+**[ouverte]**.
 
 ## Ce que la mémoire dit, et que le fichier ne dit pas
 
