@@ -46,14 +46,17 @@ chevauchent d'une page — une page affiche donc deux tribus :
 |---|---|
 | Numéro | `chara_param` `+0xD8` |
 | Tribu | `chara_param` `+0x1C` |
-| Rang (E à S) | `chara_base`, `CHARA_BASE_YOKAI_INFO`, **champ 10**, avec `0=E, 1=D, 2=C, 3=B, 4=A, 5=S` |
+| Rang (E à S) | `chara_base`, `CHARA_BASE_YOKAI_INFO` : **champ 11** de `0.04j` (champ 10 de `0.02d`), avec `0=E, 1=D, 2=C, 3=B, 4=A, 5=S` |
 | Attaque, technique, amultime, envoûtement | `chara_param` `+0x40`, `+0x44`, `+0x48`, `+0x4C` |
 | Biographie | `data/res/text/chara_text_<lang>.cfg.bin`, entrée = **ligne** de `chara_param` |
 | Talent | `data/res/text/chara_ability_text_<lang>.cfg.bin` |
 
 Le rang a été vérifié sur 18 fiches consécutives (numéros 93 à 110, tribu
-Mignon) : **18 sur 18** concordent avec le champ 10. Exemple : Blizzaria et
-Damona, rang `S`, portent `5` ; Jibanyan, rang `D`, porte `1`.
+Mignon) : **18 sur 18** concordent avec le champ 11 de `chara_base_0.04j` — et
+avec le champ 10 de `0.02d`, les deux révisions encodant la même échelle.
+Exemple : Blizzaria et Damona, rang `S`, portent `5` ; Jibanyan, rang `D`,
+porte `1`. La révision effectivement lue par le jeu reste **[à confirmer]** : un
+patch d'un octet dans `0.04j` est en cours de test.
 
 ## Sauvegarde : le champ de bits des entrées obtenues
 

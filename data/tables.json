@@ -194,6 +194,49 @@
       ]
     },
     {
+      "id": "chara_base_04j",
+      "path": "chara_base_0.04j.cfg.bin",
+      "aliases": [
+        "chara_base_0.04j.cfg.bin"
+      ],
+      "size": 48272,
+      "nodes": 565,
+      "data_size": 47968,
+      "archive_offset": "0x202CA070",
+      "doc": "docs/03-tables.md",
+      "trees": [
+        {
+          "name": "CHARA_BASE_INFO",
+          "hash": "0xAFD7B691",
+          "count": 213,
+          "entry_base": "0x1C",
+          "stride": 52,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        },
+        {
+          "name": "CHARA_BASE_YOKAI_INFO",
+          "hash": "0x247BF9EA",
+          "count": 340,
+          "entry_base": "0x2B74",
+          "stride": 108,
+          "hash_offset": 0,
+          "count_at": "0x2B70",
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "chara_ability_002",
       "path": "chara_ability_0.02j.cfg.bin",
       "aliases": [

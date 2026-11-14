@@ -225,6 +225,30 @@ L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pa
 dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
 code, dans `func_6(table, param, owned)`. **[à confirmer]**
 
+### Quatre révisions de `chara_base`
+
+L'archive ne contient pas un `chara_base` mais **quatre**, et la plus récente
+porte le plus de champs :
+
+| Fichier | Taille | `CHARA_BASE_INFO` | `CHARA_BASE_YOKAI_INFO` |
+|---|---|---|---|
+| `chara_base_0.01.cfg.bin` | 3 136 | — | — |
+| `chara_base_0.02d.cfg.bin` | 32 016 | 157 × 10 champs | 263 × 20 |
+| `chara_base_0.04h.cfg.bin` | 41 280 | 170 × 11 | 335 × 21 |
+| `chara_base_0.04j.cfg.bin` | 48 272 | 213 × 11 | 340 × 24 |
+
+`0.04j` passe les invariants du format : 565 nœuds annoncés, `data_size`
+`0xBB60`, `CHARA_BASE_INFO` 213 × 52 o depuis `0x1C` (marqueur `0xFFFFFF00` à
+`0x2B64`), `CHARA_BASE_YOKAI_INFO` 340 × 108 o depuis `0x2B74` (marqueur à
+`0xBAE8`), pied `0x62327401` à `0xBC80`. Il est décrit dans `data/tables.json`
+et vérifié par `tools/validate.py`.
+
+**Le rang change de champ selon la révision** : champ 10 en `0.02d`, champ 11 en
+`0.04h` et `0.04j`. Les deux encodent la même échelle `0=E … 5=S` et tombent
+juste sur les 18 rangs relevés à l'écran. Quelle révision le jeu lit réellement
+reste **[à confirmer]** — c'est l'objet du test en cours : un patch d'un octet
+dans `0.04j`, puis observation de la fiche.
+
 ### `chara_base_0.02d` — la jointure `BaseHash`, et ce qu'elle donne
 
 Le fichier fait **32 016 octets** et porte deux arbres : `CHARA_BASE_INFO`
