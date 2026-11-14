@@ -43,6 +43,44 @@ la table, pas à son début** — c'est le piège classique.
 | `icon` | 14 016 o |
 | `logo` | 8 192 o |
 
+## Carte mémoire des segments (exheader)
+
+L'exheader (`NCCH+0x200`, 1 Ko) déclare où chaque segment est chargé et sa
+taille arrondie aux pages. `ctrtool -i` l'affiche :
+
+| Segment | Adresse | Taille | Pages |
+|---|---|---|---|
+| texte | `0x00100000` | `0x3C07E8` | `0x3C1000` |
+| read-only | `0x004C1000` | `0x0FD9D4` | `0x0FE000` |
+| data | `0x005BF000` | `0x0402CC` | `0x041000` |
+| bss | `0x005FF2CC` *(déduit)* | `0x0A8E50` | — |
+| pile | — | `0x6000` | — |
+
+Les trois tailles arrondies — `0x3C1000 + 0xFE000 + 0x41000` — donnent
+exactement les **5 242 880 octets** du `.code` décompressé. Deux conséquences,
+toutes deux vérifiées en désassemblant :
+
+- le pool littéral qu'on trouve à `0x004887F8` est dans le **texte**, pas dans
+  une table de données séparée ;
+- les pointeurs `0x005C7xxx` qu'il contient visent le **data** (`0x5BF000` à
+  `0x600000`), pas la FCRAM à `0x08000000`.
+
+## L'outil de référence : ctrtool
+
+[ctrtool](https://github.com/3DSGuy/Project_CTR) (Project_CTR, binaire Windows
+x64) lit ces conteneurs et sert de contrôle indépendant :
+
+```bash
+ctrtool -i jeu.3ds                 # en-têtes NCSD / NCCH / exheader
+ctrtool --exefsdir=exefs jeu.3ds   # .code, banner, icon, logo
+ctrtool --listromfs jeu.3ds        # arborescence RomFS
+```
+
+Mesuré sur la version européenne : ses valeurs d'ExeFS (`0xC00`, `0x36B200`) et
+de RomFS (`0x36C000`, `0x4F3B9000`) sont **identiques** à celles de cette page,
+et le `code.bin` qu'il extrait est **octet pour octet identique** au `.code`
+décompressé par `tools/lzss.py` — SHA-256 `A11CFDA1…87AEA`, 5 242 880 octets.
+
 ## Le `.code` est compressé : LZSS inverse
 
 Le flag `CompressExefsCode` de l'exheader (`NCCH+0x20D`, bit 0) vaut **1**, et
