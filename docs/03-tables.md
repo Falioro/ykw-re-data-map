@@ -485,3 +485,245 @@ dans l'inventaire suffira.
 Les cinq listes a **un seul lot** ne sont pas des tirages : ce sont des
 recompenses forcees (un objet garanti), et elles correspondent aux tables
 tronquees ou aux lots uniques des pieces speciales.
+
+
+### Les lots de chaque piece
+
+Tables relevees sur la page publique du Bingo-kai (wiki Fandom FR). Les noms
+sont ceux du wiki ; aucun hash n'y figure, et ils ne sont donc pas reportes ici.
+
+**Piece rouge** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Woko | Riz a la Prune |
+| Sumochi | Petit EXPOrbe |
+| Bonneto | Poupee de bronze |
+| Benkei | Riz dans une feuille |
+| Samoumourai | EXPOrbe moyen |
+| Siro | Riz oeufs saumon |
+| Kapunki | Talisman de force |
+| Scarnage | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Riz a la crevette |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece jaune** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Morvobec | Raviolis chinois |
+| Padrezo | Petit EXPOrbe |
+| Bastata | Poupee de bronze |
+| Espi | Foie a l'oignon |
+| Hibourling | EXPOrbe moyen |
+| Emettor | Omelette au crabe |
+| Nonjuan | Talisman d'esprit |
+| Barakabo | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Crevette au piment |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece rose** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Chihuaglagla | Y-Cola |
+| Komajiro | Petit EXPOrbe |
+| Pitou | Poupee de bronze |
+| Cigaillard | The de l'ame |
+| Squelebelle | EXPOrbe moyen |
+| Cigazouille | Spiritizer Y |
+| Kappaloha | Talisman de vitesse |
+| Damona | Grand EXPOrbe |
+| | Poupee d'argent |
+| | VoltXtreme |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece orange** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Nanpart | Hamburger |
+| Bouldacier | Petit EXPOrbe |
+| Lama Laya | Poupee de bronze |
+| Racaid | Cheeseburger |
+| Darumastar | EXPOrbe moyen |
+| Freosse | Double burger |
+| Granpart | Talisman de defense |
+| Oronyan | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Burger miam |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece verte** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Granpapeti | Carotte |
+| Nomone | Petit EXPOrbe |
+| Jojoyeux | Poupee de bronze |
+| Puissanfon | Concombre |
+| Supernoel | EXPOrbe moyen |
+| Detestin | Pousse de bambou |
+| Potaumorose | Talisman de defense |
+| Tata calin | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Matsutake |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece bleue** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Nihilistik | Ramen minute |
+| Onisoi | Petit EXPOrbe |
+| Tengubre | Poupee de bronze |
+| Contrarioni | Ramen au poulet |
+| Nihilo | EXPOrbe moyen |
+| Contracto | Ramen deluxe |
+| Grattoptere | Talisman d'esprit |
+| Dente | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Ramen complets |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece mauve** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Corniot | Cuisse de poulet |
+| Chiperpiou | Petit EXPOrbe |
+| Umilie | Poupee de bronze |
+| Cenridion | Morceau de lard |
+| Bicorniot | EXPOrbe moyen |
+| Mephito | Langue de boeuf |
+| Cerbebert | Talisman de vitesse |
+| Eterna | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Boeuf persille |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece bleu ciel** — 25 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Murhaine | Maquereau seche |
+| Angihihille | Petit EXPOrbe |
+| Croquin | Poupee de bronze |
+| Saumhonni | Seriole |
+| Viperale | EXPOrbe moyen |
+| Vipairflay | Oursin cru |
+| Vexturgeon | Talisman de force |
+| Octogombre | Grand EXPOrbe |
+| | Poupee d'argent |
+| | Thon premier choix |
+| | Mega EXPOrbe |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | EXPOrbe sacre |
+| | Poupee d'or |
+
+**Piece d'euphorie** — 21 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Bababou | Secrets de l'ame |
+| Tourneboull | Mega EXPOrbe |
+| Nimpegase | Poupee d'or |
+| Hennimi | Coups secrets |
+| Squelebelle | Techniques tip-top |
+| Jibanyan | La vie en tete |
+| Nihilo | Poupee d'argent |
+| | Grand EXPOrbe |
+| | Vivez Karate |
+| | Techni-clopedie |
+| | Tout sur la defense |
+| | Au revoir, Tit'ange |
+| | La teigne parfaite |
+| | Secours hors-serie |
+
+**Piece 5 etoiles** — 12 lots visibles (tableau peut-etre tronque).
+
+Scarnage, Barakabo, Oronyan, Damona, Tata calin, Dente, Eterna, Octogombre,
+Sabri, Choubidou, Angelik, Sushiyama. Les cinq premiers sont associes a un
+objet : Poupee d'or, Secrets de l'ame, Mega EXPOrbe, Coups secrets, Techniques
+tip-top.
+
+**Piece speciale** — 17 Yo-kai, aucun objet.
+
+Scarnage, Barakabo, Oronyan, Damona, Tata calin, Dente, Eterna, Octogombre,
+Angelik, Sushiyama, Coleoptere, Espi, Pitou, Bonneto, Croquin, Chauvekipeut,
+Padrezo.
+
+**Piece de jeu** — 20 lots.
+
+| Yo-kai | Objet |
+|---|---|
+| Robonyan | Petit EXPOrbe |
+| Satandre | EXPOrbe moyen |
+| Cerbebert | Grand EXPOrbe |
+| Vexturgeon | Mega EXPOrbe |
+| | Poupee de bronze |
+| | Poupee d'argent |
+| | Coups secrets |
+| | Techniques tip-top |
+| | Secrets de l'ame |
+| | La vie en tete |
+| | Riz oeufs saumon |
+| | Langue de boeuf |
+| | Oursin cru |
+| | Staminum Alpha |
+| | Vivez Karate |
+| | Techni-clopedie |
+| | Tout sur la defense |
+| | Au revoir, Tit'ange |
+| | La teigne parfaite |
+| | Secours hors-serie |
+
+Ces tables ne portent que des noms. Associer chaque ligne a son hash demande la
+liste des hashes d'objets, qui n'est pas encore etablie.
