@@ -61,8 +61,10 @@ sont des récompenses forcées, pas des tirages. Les douze autres somment à 100
 ce qui donne directement la probabilité de chaque lot.
 
 Chaque liste s'ouvre sur un nœud à trois champs : un identifiant (`0x9A89BF7C`
-pour la première), `0`, et le nombre de lots. Les identifiants diffèrent d'une
-liste à l'autre : ce sont les pièces. **[à confirmer]**
+pour la première), `0`, et le nombre de lots. Ces identifiants sont des **hashes
+d'objets** : celui de la liste 0 est la **pièce rouge**, retrouvé dans
+l'inventaire de la sauvegarde avec une quantité de `84` — voir « La liste 0 de
+`CAPSULE_RATE_DATA` est la pièce rouge », plus bas.
 
 Ces listes ne sont pas une découverte isolée : le nombre de lots par liste
 (25, 21, 17) recoupe exactement les pages « Crank-a-kai » de Mt. Wildwood pour
@@ -280,6 +282,13 @@ Seule la **partition boss / jouable** est mesurée ; les noms restent
 **[à confirmer]**. Elle recoupe en revanche l'hypothèse d'un rang et d'un goût
 alimentaire portés par la base et non par `chara_param`.
 
+> **Ces indices sont ceux de la `0.02d`.** Dans la `0.04j` — la révision que le
+> jeu lit réellement — un champ s'intercale avant le rang, qui passe au
+> **champ 11**. Le **champ 12** y a depuis été mesuré : c'est la **rareté**, le
+> badge `RARE`, prouvé par un patch d'un octet (voir [08](08-medallium.md)), et
+> non la « seconde catégorie de nourriture ». Les noms de ce tableau restent
+> donc des hypothèses valables pour la seule `0.02d`.
+
 **Ce qui n'est pas trouvé : les `flags`.** Le code décompilé d'`IsDesireFriend`
 teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
 boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
@@ -420,9 +429,12 @@ Jibanyan, `169` pour Corniot, conformes au wiki). L'écart avec le `ParamID`
 n'est donc pas une constante à deviner — c'est une donnée du fichier.
 
 `+0xD4` (`EvolveOffset`) vaut `0xFFFFFFFF` pour un Yo-kai sans évolution.
-L'ancien champ `ShowInMedalium` d'Albatross tomberait à `+0xDC`, hors de
-l'enregistrement de 220 octets : il doit être un bit dans un champ voisin.
-**[à confirmer]**
+L'ancien champ `ShowInMedalium` d'Albatross tombe à `+0xDC`, et il y tient
+exactement : les deux révisions n'ont pas le même nombre de champs — `0.01`
+porte **394 entrées de 220 octets (50 champs)**, `0.02` **398 entrées de
+224 octets (51 champs)**. `+0xDC` est donc le **51ᵉ champ**, présent dans la
+`0.02` et absent de la `0.01` ; c'est aussi pourquoi certains noms du randomizer
+ne se lisent que sur la `0.02`.
 
 ### Nom français d'un `ParamID`
 
@@ -474,12 +486,24 @@ seul** : la relation est une régularité de données, pas une contrainte de for
 
 Distribution de A : 0,3 ×48 · 0,4 ×50 · 0,5 ×64 · 0,6 ×50 · 0,7 ×24.
 
-**Signification : inconnue.** L'hypothèse « taux de recrutement » est à écarter :
-un taux de recrutement varie finement par espèce, ces valeurs sont trop
-grossières (six paliers) et la relation B ≈ 3A + 0,3 n'a pas de sens pour un
-taux. Restent des multiplicateurs (PV, vitesse, portée d'aggro, échelle).
-**[à confirmer]** — piste : corréler les 236 clés avec les `$keyParamID` de
-`chara_param` pour nommer les entrées, puis modifier A en RAM et observer.
+**Les 236 clés sont des espèces.** Jointure mesurée : ce sont les `chara_param`
+**champ 0 (`+0x14`)** — le même identifiant que le sceau légendaire et la liste
+de sauvegarde — sur **236 / 236**. La table couvre exactement les Médalliums
+**1 à 223** et **aucun boss** : les numéros 224 et suivants n'y figurent pas, et
+les numéros portés par deux lignes expliquent l'écart entre 236 entrées et 223
+numéros.
+
+**Ce que A et B ne sont pas.** « Taux de recrutement » était déjà écarté : les
+six paliers sont trop grossiers et `B ≈ 3A + 0,3` n'a pas de sens pour un taux.
+La tribu non plus — A moyen va de 0,33 (tribu 3) à 0,57 (tribu 4), et les cinq
+paliers se retrouvent dans chaque tribu. Ni les PV (−0,07) ni la force (+0,05).
+
+**Ce qu'elles suggèrent.** A est corrélé à la **vitesse** (+0,41) et
+négativement à la défense (−0,29) ; les valeurs se regroupent par **lignée**
+(1-2-3 à 0,6 ; 4-7-8-10 à 0,3). Un paramètre cinétique par espèce — vitesse de
+déplacement ou rayon d'aggro — colle à ces trois observations, mais rien ne le
+prouve encore : **[à confirmer]** en modifiant A en RAM et en observant le
+comportement sur la carte.
 
 
 ### La liste 0 de `CAPSULE_RATE_DATA` est la Piece rouge
