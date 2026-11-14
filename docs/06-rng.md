@@ -205,3 +205,71 @@ le desassemblage a froid plutot que deviner.
 
 Ce que cela explique en revanche : l'index de tirage n'est pas dans la structure
 de sauvegarde, d'ou l'echec des lectures en RAM a `0x08685D4C`.
+
+
+## Desassemblage annote : le mot de tirage est construit ici
+
+La fonction qui entoure `0x0029AC80` ne lit pas un mot deja forme : elle
+**l'assemble en champs de bits**. C'est l'explication du desaccord entre le
+fichier (`0x12345632`) et la memoire (`0x13345632`) — le mot n'est pas copie,
+il est recalcule.
+
+### La boucle de selection
+
+```asm
+0x0029AC80  add  r0, sp, 0x3000      ; tampon de 0x400 octets
+0x0029AC84  mov  r1, 0x400
+0x0029AC8C  bl   0x338358            ; memset du tampon
+0x0029AC90  ldr  r6, [0x0029B10C]    ; = 0x004DDC0C, table d'empaquetage
+0x0029AC94  ldr  r0, [sl, 4]         ; nombre d'entrees
+0x0029ACAC  add  r0, sl, r4, lsl 2   ; entree r4
+0x0029ACB4  ldr  r0, [r0, 8]
+0x0029ACB8  ldr  r1, [r0, 4]         ; handle
+0x0029ACC0  bl   0x31A234            ; resolution / filtrage
+0x0029ACD8  bl   0x2AEF80            ; seconde resolution
+```
+
+Chaque entree est resolue deux fois avant d'etre retenue.
+
+### Les sources du mot
+
+```asm
+0x0029ACE8  ldrb r0, [r5, 0x17]      ; un octet de l'objet
+0x0029ACEC  ldrb r1, [r7, 0x18]
+0x0029ACF0  ldrh r2, [r5, 0x64]      ; un u16 de l'objet
+0x0029ACF8  rsbne ip, r0, 8          ; 8 - r0     <- decroissant
+0x0029AD18  and  r1, r1, 0xf         ; nibble
+0x0029AD1C  rsb  r5, r2, 0x100       ; 256 - r2
+```
+
+`8 - r0`, `r1 & 0xF`, `256 - r2` : des valeurs **inversees**, bornees, et un
+nibble. C'est la signature d'un calcul de probabilite, pas d'un identifiant.
+
+### L'empaquetage
+
+```asm
+0x0029AD64  mov  r1, r0              ; decalage courant
+0x0029AD78  lsl  r3, r5, r1          ; champ 1
+0x0029AD7C  add  r1, r1, fp          ; avance de la largeur fp
+0x0029AD80  orr  r0, r0, r3
+0x0029AD8C  lsl  r3, ip, r1          ; champ 2
+0x0029AD90  add  r1, r1, r2
+0x0029AD94  orr  r0, r0, r3
+```
+
+Trois champs au moins sont concatenes, chacun avec sa largeur propre, a partir
+de `r0 = 0`. C'est exactement la forme du mot a huit nibbles qu'on observe a
+`+0x80` du fichier et `+0x30` en memoire.
+
+### Le selecteur de variante
+
+`sb` est compare a `2`, `4`, `5`, `6`, `7`, et chaque valeur mene a un chemin
+different (`0x29AD20`, `0x29ADB8`, `0x29AE0C`...). C'est le **type de tirage** —
+toute la difference entre un tirage ordinaire et un tirage special passe par la.
+
+### Ce qui reste ouvert
+
+La valeur exacte de chaque largeur (`fp`, `r2`, `lr`) vient de la table
+`0x004DDC0C`, lue champ par champ aux offsets `+0x0C`, `+0x10`, `+0x18`, `+0x20`,
+`+0x30`. Lire cette table en memoire donnerait les largeurs, donc la formule
+complete.
