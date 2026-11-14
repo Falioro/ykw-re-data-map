@@ -211,3 +211,22 @@ une valeur qu'on peut changer.
   `0x0F` (événements) : on sait où, pas quoi ;
 - le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
   un bit, mais l'ordre des emplacements n'est pas l'ordre du Médallium.
+
+
+## Le Medallium est un champ de bits a `0x004DC`
+
+Mesure : Sumochi arrive dans l'equipe entre deux sauvegardes, et son entree de
+Medallium s'active dans le meme mouvement. Son `MedaliumOffset` vaut `7` ; dans
+la section generale, l'octet `0` du champ est passe de `0x42` a `0xC2` — le bit
+`7`, et rien d'autre.
+
+La regle, verifiee sur ce cas :
+
+    entree n  ->  bit (n % 8) de l'octet (0x004DC + n // 8)
+
+Onze octets sont non nuls dans la sauvegarde de reference, ce qui tient pour une
+progression normale. Le champ couvre les 245 numeros utilises par `chara_param`
+(maximum releve : 244).
+
+`tools/medallium.py` applique la regle : il dechiffre, active les bits demandes
+et reecrit la sauvegarde avec son CRC.
