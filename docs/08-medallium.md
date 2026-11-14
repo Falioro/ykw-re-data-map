@@ -48,7 +48,8 @@ chevauchent d'une page — une page affiche donc deux tribus :
 | Tribu | `chara_param` `+0x1C` |
 | Rang (E à S) | `chara_base`, `CHARA_BASE_YOKAI_INFO`, **champ 10**, avec `0=E, 1=D, 2=C, 3=B, 4=A, 5=S` |
 | Attaque, technique, amultime, envoûtement | `chara_param` `+0x40`, `+0x44`, `+0x48`, `+0x4C` |
-| Biographie, talent | ressources texte par langue — non localisées |
+| Biographie | `data/res/text/chara_text_<lang>.cfg.bin`, entrée = **ligne** de `chara_param` |
+| Talent | `data/res/text/chara_ability_text_<lang>.cfg.bin` |
 
 Le rang a été vérifié sur 18 fiches consécutives (numéros 93 à 110, tribu
 Mignon) : **18 sur 18** concordent avec le champ 10. Exemple : Blizzaria et
@@ -85,6 +86,29 @@ s = open("game1.clear.yw", "rb").read()
 print([n for n in range(246) if medallium.has(s, n)])
 ```
 
+## Les textes : indexés par la ligne, pas par le numéro
+
+`data/res/text/chara_text_<lang>.cfg.bin` est un T2b (pied `0x62327401`) :
+776 nœuds annoncés, bloc de chaînes à **`0xA330`** (34 066 octets, 699 chaînes),
+et un premier arbre de **245 entrées de 24 octets**. Chaque entrée porte un
+hash, un zéro, un **offset dans le bloc de chaînes**, un zéro.
+
+L'entrée `n` correspond à la **ligne `n` de `chara_param`**, pas au numéro de
+Médallium : Jibanyan est ligne 90, et l'entrée 90 pointe sur « Après s'être fait
+rouler dessus par un camion… », exactement la biographie qu'affiche le jeu. Son
+numéro 93 n'apparaît pas une seule fois dans le fichier — la seule clé est
+l'indice de ligne.
+
+| Fichier | Contenu | Mesure |
+|---|---|---|
+| `data/res/text/chara_text_<lang>.cfg.bin` | biographies | 245 entrées × 24 o, chaînes à `0xA330` |
+| `data/res/text/chara_ability_text_<lang>.cfg.bin` | talents (« Adrénaline ») | 18 176 o, 988 chaînes |
+| `data/res/text/skill_text_<lang>.cfg.bin` | compétences (« Ralentissement ») | 172 544 o |
+
+Les trois existent par langue (`_fr`, `_en`, `_de`, `_es`, `_it`, `_engb`…). Pour
+retrouver un texte : chercher les octets UTF-8 de la phrase dans `yw1_a.fa`, puis
+remonter à l'offset de l'entrée par `offset = position − 0xA330 − arbre`.
+
 ## Anomalies mesurées
 
 - **32 numéros sont portés par plusieurs lignes** de `chara_param` (398 lignes
@@ -109,7 +133,9 @@ le champ qui la porte n'est pas identifié **[à confirmer]** — ni dans
 
 ## Ce qui reste ouvert
 
-1. Où sont les textes de biographie et de talent, et comment ils sont indexés
-   (par numéro, par hash ?).
-2. Le champ source de la rareté du cadre (normale / rare / légendaire).
-3. Le stockage du marqueur `NOUV.` affiché sur les entrées récemment obtenues.
+1. Le champ source de la rareté du cadre (normale / rare / légendaire).
+2. Le stockage du marqueur `NOUV.` : ce n'est **pas** un champ de bits par
+   numéro — une recherche exhaustive sur toutes les bases de 31 octets de la
+   sauvegarde ne trouve aucune zone où les trois entrées obtenues ce soir
+   (`7`, `141`, `169`) seraient seules allumées. Piste suivante : un tableau
+   d'indices, ou un bit par *ligne* plutôt que par numéro.
