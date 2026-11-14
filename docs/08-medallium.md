@@ -133,7 +133,16 @@ le champ qui la porte n'est pas identifié **[à confirmer]** — ni dans
 
 ## Ce qui reste ouvert
 
-1. Le champ source de la rareté du cadre (normale / rare / légendaire).
+1. **La rareté du cadre** n'est pas stockée dans un champ. Éliminé, mesure par
+   mesure : aucune occurrence des noms `y_medal_*` ni des CRC32 des 24 chemins
+   dans le code ; aucun champ à trois valeurs dans `chara_param` (les candidats
+   sont deux booléens `+0x78`/`+0xD0`, un hash `+0x50` et la courbe `+0xA8`) ;
+   dans `CHARA_BASE_YOKAI_INFO`, les champs 7 et 8 valent `{0:261, 1:2}` et
+   `{1:259, 0:4}`, et l'une des exceptions est le numéro 0 — ce ne sont pas des
+   classes ; aucune table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un
+   XPCK d'images. L'hypothèse la plus économique : la classe est **dérivée du
+   rang** (champ 10, E…S regroupé en trois), et non stockée. Test en jeu :
+   comparer le cadre d'un rang D (Jibanyan, 93) et d'un rang S (Blizzaria, 109).
 2. Le stockage du marqueur `NOUV.` : ce n'est **pas** un champ de bits par
    numéro — une recherche exhaustive sur toutes les bases de 31 octets de la
    sauvegarde ne trouve aucune zone où les trois entrées obtenues ce soir
