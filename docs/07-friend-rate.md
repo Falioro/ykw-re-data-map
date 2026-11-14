@@ -245,15 +245,20 @@ décompressé. Le pool littéral à `0x388804` les aligne :
 | `0x388804` | `0xABCB4EE6` | recrutement garanti |
 | `0x38880C` | `0xD854C36D` | nourriture préférée, ×1.5 |
 | `0x388810` | `0x0EEE0DA5` | nourriture détestée, ×0.4 |
-| `0x388814` | `0xFB93BD3A` | **inconnu** |
-| `0x388818` | `0x8C948DAC` | **inconnu** |
+| `0x388814` | `0xFB93BD3A` | clé d'effet de `chara_ability` (CONFIG 55, champ 3) |
+| `0x388818` | `0x8C948DAC` | clé d'effet de `chara_ability` (CONFIG 56, champ 3) |
 | `0x38881C` | `0x1DD878BF` | premier exemplaire |
 | `0x388820` | `0xFFE7D897` | constante `4` |
 
-Deux hashes de la littérature sont absents du binaire : `0xB69495A4`
-(antipathie) et `0x8B049510` (cloche). Les deux inconnus du pool sont les
-candidats les plus sérieux pour les remplacer dans la version européenne —
-c'est la piste ouverte la plus courte.
+Les deux hashes qui restaient inconnus sont **des clés de `chara_ability`**, pas
+des remplaçants : chacun est le champ 3 d'une entrée de
+`CHARA_ABILITY_CONFIG_INFO` (117 × 28 depuis `0x1C`, entrées 55 et 56) et le
+champ 0 de l'entrée correspondante de `CHARA_ABILITY_EFFECT_INFO` (95 × 36
+depuis `0xCFC`) — le lien configuration → effet se fait par hash. Détail et
+balayage complet de l'archive dans [99](99-impasses.md).
+
+Les deux hashes de la littérature restent absents : `0xB69495A4` (antipathie) et
+`0x8B049510` (cloche) n'existent **nulle part** dans cette version européenne.
 
 ## Vérifier soi-même
 

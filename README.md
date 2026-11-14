@@ -31,11 +31,11 @@ what `tools/validate.py` is for.
 | 00 | [Container](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, `yw1_a.fa` archive, L5CC | ✅ |
 | 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | ✅ |
-| 03 | [Tables](docs/03-tables.md) | capsule, params, encounters | 🟡 |
+| 03 | [Tables](docs/03-tables.md) | capsule, params, encounters, the `+0x34` flag | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
 | 05 | [Save](docs/05-save.md) | `game1.yw` | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
-| 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table, nine classes | ✅ |
+| 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table and the pool's hashes | ✅ |
 | 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 

@@ -266,7 +266,7 @@ restaient `Unk`.
 
 | Offset | Notre nom | Nom du randomizer | Vérification |
 |---|---|---|---|
-| `+0x34` | « index d'amitié » | **`Unk1`** | inconnu même pour l'outil de référence |
+| `+0x34` | `Unk1` | **`Unk1`** | résolu côté code : voir plus bas |
 | `+0x80` | `Unk10` | **`ScoutableHash`** | c'est notre échelle à huit valeurs |
 | `+0x84` | `AbilityHash` | `AbilityHash` | jointure 262/262 sur `chara_ability` |
 | `+0xA8` | `Unk13` | **`GrownHP`** | énumération 0-5, cohérent avec un taux de croissance |
@@ -281,8 +281,13 @@ restaient `Unk`.
 
 Deux conséquences immédiates.
 
-**`+0x34` reste inconnu.** Le randomizer l'appelle `Unk1`, comme nous : ce n'est
-pas faute d'avoir cherché, la référence n'a pas le nom non plus.
+**`+0x34` n'est pas un index d'amitié, et son rôle est établi.** Le randomizer
+l'appelle `Unk1`, la référence ne le nomme pas non plus ; mais le code le lit
+comme un **drapeau** au moment de créer une entité : `FUN_001e1880` ne transmet
+le `ParamHash` de l'espèce que si `+0x34` est non nul, sinon il passe `NULL`.
+Autrement dit, `0` = « créer cet objet sans identité d'espèce », ce qui décrit
+exactement les lignes de tribu 0. La valeur n'est jamais comparée à 1..8 dans ce
+chemin. Mesures, éliminations en jeu et décompilation : [99](99-impasses.md).
 
 **`+0x80` s'appelle `ScoutableHash`,** et c'est bien lui qui porte les huit
 échelles de recrutement. Le nom surprend — ce n'est pas un hachage mais une

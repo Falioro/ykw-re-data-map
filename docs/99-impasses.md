@@ -375,10 +375,14 @@ l'apparition**. Et la valeur `0` n'empêche pas une espèce de sortir, ce qui
 affaiblit beaucoup l'idée d'un simple drapeau « espèce réelle » : le seul site
 de lecture identifié (`0x001E18D0`) ne teste pourtant que zéro / non-zéro.
 
-Restent la capsule (Bingo-kai) et les événements scriptés. L'hypothèse la plus
-économique — un **classement de puissance résiduel**, corrélé aux boss (`0`) et
-à Ogralos (`8`) mais plus consommé ailleurs que dans ce test de nullité — n'est
-plus contredite par aucune mesure.
+**Et le code a donné la réponse dans la même soirée.** `FUN_001e1880` décompile
+en clair : c'est une routine de création d'entité, et elle ne transmet le
+`ParamHash` de l'espèce au constructeur que si `+0x34` est **non nul** — sinon
+elle passe `NULL`. Le champ n'est donc pas un réglage mais un **drapeau « cette
+ligne porte une identité d'espèce »**, ce qui explique le `0` des 97 lignes de
+tribu 0 et le fait qu'aucune valeur de 1 à 8 ne soit jamais comparée dans ce
+chemin. Restent la capsule et les événements scriptés, qui n'ont plus besoin
+d'être testés pour expliquer `+0x34` lui-même.
 
 > **Contrôle de méthode.** Une copie modifiée se pose **émulateur fermé**.
 > Retirer le fichier pendant que le jeu tourne laisse LayeredFS servir un calque
