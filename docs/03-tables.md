@@ -232,9 +232,19 @@ en jeu — Jibanyan `1 → 8` ne change ni fiche, ni rang, ni statistiques, ni
 emplacement de Médallium ; Corniot `5 → 0` n'empêche ni l'apparition ni le
 recrutement.
 
-L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas**
-dans cette table : elle n'a qu'une ligne par classe. Il est calculé par le
-code, dans `func_6(table, param, owned)`. **[à confirmer]**
+L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas** dans
+cette table : elle n'a qu'une ligne par classe.
+
+**Et il n'est pas dans `func_6` non plus.** La fonction à `0x00486468` prend
+trois arguments, mais le troisième n'est pas un nombre d'exemplaires : c'est un
+**index de nibble**. Le code décompilé extrait le nibble `k` du descripteur
+(`*(param + 0x1C) >> (0x1C - 4k) & 0xF`) puis lit une table de lignes de
+**18 octets** à `table + 0xA4`. `func_6(table, param, owned)` était donc une
+signature inventée : elle décrit mal ce que la fonction fait.
+
+Le multiplicateur cherché est un étage au-dessus, dans le chemin de recrutement
+(`FUN_0048853C`), qui combine un score, un multiplicateur flottant et un tirage
+— c'est là qu'il faudra regarder. **[à confirmer]**
 
 ### Quatre révisions de `chara_base`
 
@@ -291,7 +301,12 @@ alimentaire portés par la base et non par `chara_param`.
 
 **Ce qui n'est pas trouvé : les `flags`.** Le code décompilé d'`IsDesireFriend`
 teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
-boss. Aucun des 20 champs ne porte ces bits sur les 366 entrées jointes. Ils
+boss. Aucun des 20 champs de `0.02d` ne porte ces bits sur les entrées jointes.
+
+Le test a été refait sur la `0.04j` — la révision que le jeu lit — sur ses
+**24 champs** et 280 entrées jointes (40 boss identifiés par `+0x34 = 0`) :
+**négatif aussi**. Les champs 0, 2, 4 et 10 portent bien les bits `0x10`/`0x20`,
+mais sur 20 à 29 boss **et** 111 à 127 jouables : aucune séparation. Les flags
 sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
 assemblée en mémoire à partir des deux. **[ouvert]**
 

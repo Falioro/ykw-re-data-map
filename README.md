@@ -31,7 +31,7 @@ what `tools/validate.py` is for.
 | 00 | [Container](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, `yw1_a.fa` archive, L5CC | ✅ |
 | 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | ✅ |
-| 03 | [Tables](docs/03-tables.md) | capsule, params, encounters, the `+0x34` flag | 🟡 |
+| 03 | [Tables](docs/03-tables.md) | capsule, params, `chara_base` revisions, encounters | 🟡 |
 | 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
 | 05 | [Save](docs/05-save.md) | `game1.yw` + `head.yw`: money, inventory, team | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |

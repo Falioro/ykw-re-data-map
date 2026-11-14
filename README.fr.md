@@ -31,7 +31,7 @@ c'est à ça que sert `tools/validate.py`.
 | 00 | [Conteneur](docs/00-conteneur.md) | NCSD / NCCH / ExeFS | ✅ |
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, archive `yw1_a.fa`, L5CC | ✅ |
 | 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | ✅ |
-| 03 | [Tables](docs/03-tables.md) | capsule, paramètres, rencontres, le drapeau `+0x34` | 🟡 |
+| 03 | [Tables](docs/03-tables.md) | capsule, paramètres, révisions de `chara_base`, rencontres | 🟡 |
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` + `head.yw` : argent, inventaire, équipe | ✅ |
 | 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
