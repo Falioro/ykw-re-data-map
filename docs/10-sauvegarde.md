@@ -25,6 +25,7 @@ déchiffrement, le fichier est en clair. C'est le cas des copies
 
 | Offset | Champ | Preuve |
 |---|---|---|
+| `0x24` | **temps de jeu**, u32 en secondes | `42608` = 11 h 50 min 08 s, le journal affiche 11:50 |
 | `0x28` | nom du joueur, UTF-8, terminé par `00` | « Matéo » |
 | `0x48` | identifiant de carte courante | `t101i02` |
 | `0x84`, `0x88`, `0x8C` | position, trois flottants | x = 4.02, y = 0.00, z = 12.14 |
@@ -53,6 +54,29 @@ l'équipe étant un sous-ensemble ordonné ailleurs.
 | `+0x54` | deux u16 identiques sur plusieurs exemplaires (68/68, 43/43) |
 | `+0x5C` | hash de l'enregistrement suivant = fin des 92 octets |
 
+## `head.yw` — le résumé et l'équipe
+
+Le dossier de sauvegarde contient **deux** fichiers : `game1.yw` (38 624 o, l'état
+du jeu) et **`head.yw` (10 176 o)**, chiffré de la même façon, qui porte le
+résumé affiché par le menu de chargement.
+
+| Offset | Champ | Preuve |
+|---|---|---|
+| `0x264C` | **équipe** : six `ParamHash` (`+0x18`), dans l'ordre des slots | six valeurs, noms résolus par la chaîne `chara_base` → `chara_text` |
+| `0x2664` | **temps de jeu**, u32 en secondes | même valeur que `game1.yw` : `42608` |
+
+Équipe mesurée : **Jibanyan** (93), **Cigalopin** (87), **Loubarbare** (70),
+**Samoumouraï** (6), **Corniot** (169), **Flamente** (166) — Jibanyan en slot 0
+et Samoumouraï en slot 3, ce que la capture du journal confirme.
+
+**Les deux fichiers n'emploient pas la même clé d'espèce** : la liste de
+`game1.yw` utilise `chara_param` `+0x14`, l'équipe de `head.yw` utilise le
+`ParamHash` `+0x18`. Un outil doit connaître les deux.
+
+**Piège de jointure** : `chara_param` contient des lignes en double à `+0xD8 = 0`
+(Jibanyan lignes 90 et 268, Loubarbare 159 et 244, Flamente 87 et 243). Indexer
+naïvement par hash fait écraser l'entrée utile par une variante et renvoie `0`.
+
 ## Le conteneur, par ctrtool
 
 ```
@@ -65,11 +89,13 @@ TitleVersion   v0
 
 ## Ce qui reste à placer
 
-| Élément | Mesure négative | Piste |
+| Élément | État | Piste |
 |---|---|---|
-| Temps de jeu (`11:50`) | absent en secondes (42 600), minutes (710), dixièmes (4 260) et frames (2 556 000) | deux champs heure/minute séparés, ou compteur de pas |
-| Ordre de l'équipe (6 actifs) | des suites d'indices `0..20` existent dans la zone, aucune ne forme 6 slots nets | diffé de deux sauvegardes en changeant un membre |
-| Objets, quêtes, journal | pas encore cherchés | injecter une valeur connue puis chercher |
+| Objets, inventaire | pas cherché | une quantité connue, puis recherche dans le clair |
+| Quêtes et journal | pas cherché | l'identifiant de quête en cours, affiché en jeu |
+| Compteurs annexes | `0x174` passe de 70 à 198 à 49 350 entre trois sauvegardes | trop instable pour un compteur de temps : mesurer sur deux parties consécutives |
 
-La méthode qui marche reste la même que pour `0x4DC` et `0x73CC` : **une valeur
-lue à l'écran, une recherche dans le clair, une confirmation par différence.**
+La méthode qui marche reste la même que pour `0x4DC`, `0x73CC` et `0x24` :
+**une valeur lue à l'écran, une recherche dans le clair, une confirmation par
+différence** — et, si possible, trois sauvegardes plutôt que deux, pour vérifier
+la monotonie.
