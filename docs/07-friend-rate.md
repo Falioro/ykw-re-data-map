@@ -284,8 +284,8 @@ Pour Woko :
 |---|---|---|
 | base | **12,5 %** | 1/8, denominateur 8 de la classe 1 |
 | nourriture 4 etoiles | **50 %** | 12,5 x 4 |
-| popularite seule | **22,5 %** | 12,5 x 1,8 |
-| nourriture + popularite | **60 %** | 12,5 + 50 - 2,5 |
+| popularite seule | **22,5 %** | 12,5 + 10 points |
+| nourriture + popularite | **60 %** | 50 + 10 points |
 
 Pagno est donne a **1,6 %**, soit 1/64 : un cran plus bas dans la meme echelle
 des denominateurs, ce qui correspond a sa classe.
@@ -297,3 +297,29 @@ recouvrement.
 
 Ces taux sont une source externe, verifiee en jeu par l'auteur du site ; ils ne
 remplacent pas nos mesures, ils les recoupent.
+
+
+### Le bonus de popularite est plat, pas multiplicatif
+
+La popularite vient de la competence **Sympathie** de Pitou. Le wiki donne le
+bareme complet, et il est additif :
+
+| Denominateur | Bonus |
+|---|---|
+| 1/8 | **+10 %** |
+| 1/16 | +5 % |
+| 1/32 et 1/64 | +4 % |
+| 1/128 | +3 % |
+| 1/256 | +2 % |
+| 1/512 et 1/1024 | +1 % |
+
+Trois regles qui vont avec : **un seul porteur compte** (pas de cumul), le
+Yo-kai doit etre sur la roue et non mis KO, et **la nourriture ne multiplie pas
+ce bonus** — elle s'applique de son cote.
+
+C'est ce qui explique les 22,5 % et 60 % releves plus haut : 12,5 + 10, puis
+50 + 10. Un multiplicateur aurait donne 62,5 %, le jeu donne 60.
+
+Et cela donne la liste complete des denominateurs du jeu : **8, 16, 32, 64, 128,
+256, 512, 1024** — huit crans, ce qui correspond aux huit echelles relevees sur
+les enregistrements de `chara_param`.
