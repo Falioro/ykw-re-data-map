@@ -307,3 +307,49 @@ ne sont pas toujours presents.
 Le mot n'est donc pas une table recopiee mais le produit d'un calcul — les huit
 echelles relevees sur 394 Yo-kai ne sont pas huit variantes fixes, mais huit
 resultats d'une meme concatenation.
+
+
+## Ce que la documentation publique dit des des
+
+La page « Chance et reinitialisation » de Mt. Wildwood decrit deux jeux de des
+separes :
+
+- les **des de combat** : toucher, critiques, ecart de degats, soins, garde,
+  alterations ;
+- les **des de recompense** : apparition d'une Lueur, **se faire des amis**,
+  objets laches, recompenses de fin de combat, attaque choisie par l'ennemi,
+  temps d'attente des tours.
+
+Trois affirmations qui nous concernent directement :
+
+1. **Les des sont lances au demarrage depuis l'horloge de la console, a la
+   seconde pres.** YKW2 et YKW3 y ajoutent un nombre propre a la console.
+2. **Aucun des n'est garde dans la sauvegarde.** Chaque demarrage relance.
+3. Pendant une partie, les des de recompense **continuent d'un combat a
+   l'autre** : chaque tirage d'amitie, de butin ou de choix d'ennemi les fait
+   avancer.
+
+### Ou cela recoupe nos mesures
+
+Le generateur continu a `0x00303E68`, dont l'etat change toutes les 200 ms,
+correspond aux des de recompense consommes en continu. Et l'idee qu'un tour de
+plus ou une autre attaque change la suite colle a ce qu'on a observe.
+
+### Ou cela les contredit
+
+Pour le **Bingo-kai**, nos mesures disent autre chose :
+
+- un index `0x73CA` qui avance d'un cran **par tirage** et **qui est dans la
+  sauvegarde** ;
+- la meme suite de trois lots retrouvee **trois fois** apres rechargement, a
+  plusieurs minutes d'intervalle — ce qu'une graine d'horloge a la seconde ne
+  permet pas.
+
+Deux lectures possibles, et aucune n'est tranchee :
+
+- le Bingo-kai n'utilise pas les des de recompense mais son propre tirage,
+  indexe et sauvegarde ;
+- ou nos trois repetitions s'expliquent par un rechargement dans la meme
+  seconde de graine, ce que les temps mesures rendent peu probable.
+
+C'est ecrit ici comme **desaccord ouvert**, pas comme un fait etabli.
