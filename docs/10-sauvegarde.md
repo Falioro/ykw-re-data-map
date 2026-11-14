@@ -54,6 +54,31 @@ l'équipe étant un sous-ensemble ordonné ailleurs.
 | `+0x54` | deux u16 identiques sur plusieurs exemplaires (68/68, 43/43) |
 | `+0x5C` | hash de l'enregistrement suivant = fin des 92 octets |
 
+## L'inventaire
+
+Une table d'enregistrements de **12 octets** à partir de **`0x608`** :
+
+```
+(u16 a, u16 b, u32 hash d'objet, u32 quantité)
+```
+
+**Mesure décisive** : le hash `0x6B85C07A` est passé de **8 à 7** entre deux
+sauvegardes, exactement quand un « Riz à la prune » a été consommé en jeu
+(DISPO. 8 → 7 à l'écran). C'est donc bien la quantité, et `0x6B85C07A` est
+l'identifiant de cet objet.
+
+Les deux `u16` forment une **liste chaînée** (`(2,3)`, `(3,7)`, `(4,5)`…) : quand
+une quantité tombe à zéro, l'enregistrement disparaît et les suivants glissent.
+Trois entrées (quantités 3, 1 et 1) ont ainsi disparu dans le même diff. Il faut
+donc **parser par enregistrement**, jamais lire un offset fixe.
+
+**Limite connue** : ce hash n'est ni un hash de `item_text_fr` (les 565 entrées
+ne contiennent pas `0x6B85C07A`), ni un CRC32 du nom affiché, ni un CRC32 d'une
+variante du nom. La table qui nomme les objets n'est pas dans l'archive, ou elle
+passe par un autre identifiant — **[à confirmer]**. En attendant, un objet se
+reconnaît par différence : consommer un objet connu et regarder quel compte
+bouge.
+
 ## `head.yw` — le résumé et l'équipe
 
 Le dossier de sauvegarde contient **deux** fichiers : `game1.yw` (38 624 o, l'état
