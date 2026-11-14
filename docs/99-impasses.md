@@ -360,11 +360,28 @@ boss sans les identifier : 22 lignes de tribu 0 sont en classe 1, une en 7.
 **Hypothèse de travail** : le palier d'une autre mécanique — rencontre sur la
 carte, rareté de Médallium ou tirage de capsule. **[à confirmer]**
 
-### Le test qui tranche
+### Le test a été fait (14/11)
 
-Il ne demande pas de débogueur, seulement une copie modifiée servie par
-LayeredFS : écrire `8` dans le `+0x34` d'une espèce normale — ou `1` sur
-Ogralos — dans `chara_param_0.02`, relancer, puis regarder dans l'ordre la
-fiche du Médallium, le tirage Bingo-kai, les apparitions sur la carte et le
-recrutement. Chaque observation élimine une hypothèse ; si rien ne change, le
-champ appartient au combat.
+Deux copies modifiées servies par LayeredFS, l'archive d'origine jamais touchée
+et vérifiée par son SHA-256 avant et après :
+
+| Test | Écriture | Résultat |
+|---|---|---|
+| Fiche et Médallium | Jibanyan, `+0x34` : `1 → 8` | fiche **page 1 et page 2** identiques (rang D, stats, talent, attaque, technique, amultime, envoûtement) ; même page et même emplacement dans le Médallium |
+| Apparition | Corniot, `+0x34` : `5 → 0` | il apparaît toujours en combat **et** se laisse recruter |
+
+Deux éliminations de plus, donc : le champ ne pilote **ni l'affichage, ni
+l'apparition**. Et la valeur `0` n'empêche pas une espèce de sortir, ce qui
+affaiblit beaucoup l'idée d'un simple drapeau « espèce réelle » : le seul site
+de lecture identifié (`0x001E18D0`) ne teste pourtant que zéro / non-zéro.
+
+Restent la capsule (Bingo-kai) et les événements scriptés. L'hypothèse la plus
+économique — un **classement de puissance résiduel**, corrélé aux boss (`0`) et
+à Ogralos (`8`) mais plus consommé ailleurs que dans ce test de nullité — n'est
+plus contredite par aucune mesure.
+
+> **Contrôle de méthode.** Une copie modifiée se pose **émulateur fermé**.
+> Retirer le fichier pendant que le jeu tourne laisse LayeredFS servir un calque
+> vide, et toutes les lectures de `yw1_a.fa` échouent — menu et Médallium
+> compris, avec `layered_fs.cpp:ReadFile:531: Could not open replacement file`
+> dans le log. Le fichier d'origine, lui, n'est jamais en cause.

@@ -36,6 +36,7 @@ c'est à ça que sert `tools/validate.py`.
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` | ✅ |
 | 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes de recrutement | ✅ |
+| 08 | [Médallium](docs/08-medallium.md) | numérotation, mise en page, bits de sauvegarde | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu

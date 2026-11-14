@@ -36,6 +36,7 @@ what `tools/validate.py` is for.
 | 05 | [Save](docs/05-save.md) | `game1.yw` | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, rolls, instrumenting | 🟡 |
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table, nine classes | ✅ |
+| 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
