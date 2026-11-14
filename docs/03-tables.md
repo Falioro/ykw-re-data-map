@@ -442,3 +442,19 @@ grossières (six paliers) et la relation B ≈ 3A + 0,3 n'a pas de sens pour un
 taux. Restent des multiplicateurs (PV, vitesse, portée d'aggro, échelle).
 **[à confirmer]** — piste : corréler les 236 clés avec les `$keyParamID` de
 `chara_param` pour nommer les entrées, puis modifier A en RAM et observer.
+
+
+### La liste 0 de `CAPSULE_RATE_DATA` est la Piece rouge
+
+La section des objets de la sauvegarde porte, a l'emplacement 12, le hash
+`0x9A89BF7C` avec une quantite de **84** — et le menu du jeu affiche « Piece
+rouge — DISPO. 84 ».
+
+Or `0x9A89BF7C` est exactement l'identifiant de la **liste 0** de
+`CAPSULE_RATE_DATA`, celle qui compte 25 lots.
+
+Les cles des dix-sept listes sont donc des **hashes d'objets**, pas des
+identifiants abstraits : la liste 0 est la piece rouge, et ses 25 lots sont les
+prix qu'elle peut donner. C'est la premiere des dix-sept a etre nommee, et la
+methode pour les autres est la meme — lire le hash de la piece dans l'inventaire
+et le retrouver dans les cles.
