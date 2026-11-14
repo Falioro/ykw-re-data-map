@@ -245,9 +245,9 @@ et vérifié par `tools/validate.py`.
 
 **Le rang change de champ selon la révision** : champ 10 en `0.02d`, champ 11 en
 `0.04h` et `0.04j`. Les deux encodent la même échelle `0=E … 5=S` et tombent
-juste sur les 18 rangs relevés à l'écran. Quelle révision le jeu lit réellement
-reste **[à confirmer]** — c'est l'objet du test en cours : un patch d'un octet
-dans `0.04j`, puis observation de la fiche.
+juste sur les 18 rangs relevés à l'écran. La révision réellement lue est
+**`0.04j`** : un patch d'un octet sur son champ 11 a changé le rang affiché d'une
+fiche, ce que `0.02d` n'avait pas fait.
 
 ### `chara_base_0.02d` — la jointure `BaseHash`, et ce qu'elle donne
 

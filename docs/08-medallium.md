@@ -47,6 +47,7 @@ chevauchent d'une page — une page affiche donc deux tribus :
 | Numéro | `chara_param` `+0xD8` |
 | Tribu | `chara_param` `+0x1C` |
 | Rang (E à S) | `chara_base`, `CHARA_BASE_YOKAI_INFO` : **champ 11** de `0.04j` (champ 10 de `0.02d`), avec `0=E, 1=D, 2=C, 3=B, 4=A, 5=S` |
+| Badge `RARE` | `chara_base_0.04j`, `CHARA_BASE_YOKAI_INFO` **champ 12** : `0` normale, `1` rare (53 espèces sur 340) |
 | Attaque, technique, amultime, envoûtement | `chara_param` `+0x40`, `+0x44`, `+0x48`, `+0x4C` |
 | Biographie | `data/res/text/chara_text_<lang>.cfg.bin`, entrée = **ligne** de `chara_param` |
 | Talent | `data/res/text/chara_ability_text_<lang>.cfg.bin` |
@@ -55,8 +56,8 @@ Le rang a été vérifié sur 18 fiches consécutives (numéros 93 à 110, tribu
 Mignon) : **18 sur 18** concordent avec le champ 11 de `chara_base_0.04j` — et
 avec le champ 10 de `0.02d`, les deux révisions encodant la même échelle.
 Exemple : Blizzaria et Damona, rang `S`, portent `5` ; Jibanyan, rang `D`,
-porte `1`. La révision effectivement lue par le jeu reste **[à confirmer]** : un
-patch d'un octet dans `0.04j` est en cours de test.
+porte `1`. La révision réellement lue est **`0.04j`** : un patch d'un octet sur
+le champ 11 du N° 090 a fait apparaître un rang `B` à l'écran.
 
 ## Sauvegarde : le champ de bits des entrées obtenues
 
@@ -130,22 +131,32 @@ remonter à l'offset de l'entrée par `offset = position − 0xA330 − arbre`.
 | `data/menu/img/y_medal_{nml,rare,lege}01..08.xi` | cadres de médaillon : **normal, rare, légendaire** par tribu |
 | `data/menu/img/y_medal_bg.xi` | fond |
 
-Les trois familles de cadres prouvent qu'une **classe de rareté** existe, mais
-le champ qui la porte n'est pas identifié **[à confirmer]** — ni dans
-`chara_param` ni dans `CHARA_BASE_YOKAI_INFO` parmi les champs déjà nommés.
+La **rareté** affichée en badge est le **champ 12** de
+`CHARA_BASE_YOKAI_INFO` dans `chara_base_0.04j` : `0` = normale, `1` = `RARE`
+(53 espèces sur 340). Elle est **indépendante du rang**, et c'est prouvé par deux
+patches d'un octet suivis d'une lecture à l'écran :
+
+| Écriture | Rang affiché | Badge |
+|---|---|---|
+| champ 11 : `0 → 3` (N° 090) | **B** | aucun |
+| champ 12 : `0 → 1`, rang laissé à 0 | **E** | **`RARE`** |
+
+Les trois familles de cadres (`nml` gris, `rare` magenta, `lege` doré) restent,
+elles, partiellement expliquées : le champ 12 ne prend que deux valeurs, donc le
+cadre **doré** vient d'autre chose **[à confirmer]** — un boss, une liste
+externe, ou une autre table.
 
 ## Ce qui reste ouvert
 
-1. **La rareté du cadre** n'est pas stockée dans un champ. Éliminé, mesure par
-   mesure : aucune occurrence des noms `y_medal_*` ni des CRC32 des 24 chemins
-   dans le code ; aucun champ à trois valeurs dans `chara_param` (les candidats
-   sont deux booléens `+0x78`/`+0xD0`, un hash `+0x50` et la courbe `+0xA8`) ;
-   dans `CHARA_BASE_YOKAI_INFO`, les champs 7 et 8 valent `{0:261, 1:2}` et
-   `{1:259, 0:4}`, et l'une des exceptions est le numéro 0 — ce ne sont pas des
-   classes ; aucune table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un
-   XPCK d'images. L'hypothèse la plus économique : la classe est **dérivée du
-   rang** (champ 10, E…S regroupé en trois), et non stockée. Test en jeu :
-   comparer le cadre d'un rang D (Jibanyan, 93) et d'un rang S (Blizzaria, 109).
+1. **Le cadre doré (`lege`).** La rareté est réglée : c'est le champ 12 de
+   `0.04j` (`0` normale, `1` `RARE`, 53 espèces), indépendant du rang, prouvé
+   par deux patches d'un octet. Les pistes éliminées avant cela restent vraies
+   et sont gardées : aucune occurrence des noms `y_medal_*` ni des CRC32 des 24
+   chemins dans le code ; aucun champ à trois valeurs dans `chara_param` ; ni
+   champs 7/8 de `CHARA_BASE_YOKAI_INFO` (deux exceptions seulement, dont le
+   n° 0) ; aucune table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un XPCK
+   d'images. Reste à trouver ce qui produit le cadre **doré** : le champ 12 ne
+   prend que deux valeurs, donc ce n'est pas lui.
 2. Le stockage du marqueur `NOUV.` : ce n'est **pas** un champ de bits par
    numéro — une recherche exhaustive sur toutes les bases de 31 octets de la
    sauvegarde ne trouve aucune zone où les trois entrées obtenues ce soir
