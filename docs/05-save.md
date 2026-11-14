@@ -278,3 +278,34 @@ verifies ci-dessus, qui sont bien des Yo-kai du joueur.
 
 Allumer un bit fera donc apparaitre l'entree comme **deja rencontree** ; cela
 n'ajoute pas le Yo-kai a l'equipe.
+
+
+### Les quinze bits de la sauvegarde de reference, nommes
+
+Numerotation confrontee a la liste publique du Medallium (wiki Fandom FR, via
+l'export HTML) :
+
+| Bit | Nom | Possede |
+|---|---|---|
+| 1 | Woko | oui |
+| 6 | Samoumourai | oui |
+| 7 | Sumochi | oui |
+| 19 | Benkei | oui |
+| 141 | Nihilistik | oui |
+| 37 | Toutouie | non |
+| 57 | Darabajoie | non |
+| 70 | Loubarbare | non |
+| 84 | Squarlett | non |
+| 87 | Cigalopin | non |
+| 93 | Jibanyan | non |
+| 144 | Marcognito | non |
+| 166 | Flamente | non |
+| 179 | Lulugubre | non |
+| 224 | Triptyk | non |
+
+Cinq possedes, dix croises sans recrutement — dont Jibanyan, que l'histoire
+impose de rencontrer. Le champ est donc bien un **registre de rencontres** :
+il s'allume quand le Yo-kai est vu, pas quand il rejoint l'equipe.
+
+La correspondance numero -> nom vient de l'exterieur et n'est pas dans le jeu ;
+elle n'est reportee ici que pour verifier la numerotation.
