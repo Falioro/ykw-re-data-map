@@ -273,3 +273,37 @@ La valeur exacte de chaque largeur (`fp`, `r2`, `lr`) vient de la table
 `0x004DDC0C`, lue champ par champ aux offsets `+0x0C`, `+0x10`, `+0x18`, `+0x20`,
 `+0x30`. Lire cette table en memoire donnerait les largeurs, donc la formule
 complete.
+
+
+### Les largeurs des champs, lues en memoire
+
+La table `0x004DDC0C`, lue en direct :
+
+```
++00  00eb0006  00060000  00000000  00000000
++10  00000000  00000000  00000004  00000000
++20  00000004  00000000  00000000  00000000
++30  00000008  00000000  00000008  00000000
+```
+
+Les cinq mots que la fonction charge :
+
+| Offset | Valeur | Usage dans l'empaquetage |
+|---|---|---|
+| `+0x0C` | `0` | `r8`, largeur nulle |
+| `+0x10` | `0` | `r3`, teste puis saute |
+| `+0x18` | `4` | `lr`, largeur **4 bits** |
+| `+0x20` | `4` | `r0`, largeur **4 bits** |
+| `+0x30` | `8` | `fp`, largeur **8 bits** |
+
+Les champs concatenes font donc **4 ou 8 bits** : des nibbles et des octets.
+C'est exactement la lecture en tranches de quatre bits qui avait ete faite sur
+`+0x80` (`1,2,3,4,5,6` pour Woko).
+
+Un champ de largeur nulle est **saute** (`cmp r3, 0` puis `movne`), ce qui
+explique les formes differentes du mot selon la variante `sb` : tous les champs
+ne sont pas toujours presents.
+
+Le mot n'est donc pas une table recopiee mais le produit d'un calcul — les huit
+echelles relevees sur 394 Yo-kai ne sont pas huit variantes fixes, mais huit
+resultats d'une meme concatenation.
