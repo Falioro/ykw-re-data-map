@@ -177,3 +177,31 @@ sauvegardee.
 
 Confirmation independante sur le compteur de pieces : `0x0688` vaut `84` dans
 le fichier, et le menu du jeu affiche « DISPO. 84 ».
+
+
+## L'index de tirage vit sur un objet de jeu, pas dans la sauvegarde
+
+Chaine mesuree en une traite, au moment d'un tirage :
+
+| Etape | Adresse | Ce qui est observe |
+|---|---|---|
+| pose de l'index | `0x002AEE18` | `strhne r4, [r0, 0x56]` apres resolution d'un handle |
+| objet obtenu | `0x08680D20` | `r0` lu a l'arrete, valeur ecrite `1245202` |
+| relecture | `0x0029B0D8` | `PC` du lecteur de `objet + 0x56` |
+
+La fonction intermediaire, `0x31A3BC`, n'est pas un accesseur de sauvegarde :
+c'est un **resolveur de handle**. Elle prend une table en `r0` et un handle en
+`r1`, verifie le type sur deux bits (0 ou 1), avance de **44 octets par entree**
+et rend un pointeur d'objet.
+
+Le lecteur, lui, se trouve dans un **parcours de collection** : pour chaque
+entree, on resout un handle, on lit le champ `+8` de l'objet, on appelle un
+filtre (`0x31A234`), et on empile les indices retenus (`str r5, [r0, r4, lsl 2]`).
+C'est une selection de candidats.
+
+**Ce qui n'est pas etabli** : l'instruction exacte qui lit `+0x56`. Le `PC`
+rapporte par le stub tombe apres l'acces, et la zone est dense. Il faut reprendre
+le desassemblage a froid plutot que deviner.
+
+Ce que cela explique en revanche : l'index de tirage n'est pas dans la structure
+de sauvegarde, d'ou l'echec des lectures en RAM a `0x08685D4C`.
