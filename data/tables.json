@@ -151,6 +151,92 @@
       ]
     },
     {
+      "id": "chara_base_002",
+      "path": "chara_base_0.02d.cfg.bin",
+      "aliases": [
+        "chara_base_0.02d.cfg.bin"
+      ],
+      "size": 32016,
+      "nodes": 424,
+      "data_size": 31792,
+      "archive_offset": "0x202B8218",
+      "doc": "docs/02-cfgbin.md",
+      "trees": [
+        {
+          "name": "CHARA_BASE_INFO",
+          "hash": "0xAFD7B691",
+          "count": 157,
+          "entry_base": "0x1C",
+          "stride": 48,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        },
+        {
+          "name": "CHARA_BASE_YOKAI_INFO",
+          "hash": "0x247BF9EA",
+          "count": 263,
+          "entry_base": "0x1DA0",
+          "stride": 92,
+          "hash_offset": 0,
+          "count_at": "0x1D9C",
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chara_ability_002",
+      "path": "chara_ability_0.02j.cfg.bin",
+      "aliases": [
+        "chara_ability_0.02j.cfg.bin"
+      ],
+      "size": 7008,
+      "nodes": 216,
+      "data_size": 6752,
+      "archive_offset": "0x202B5A70",
+      "doc": "docs/02-cfgbin.md",
+      "trees": [
+        {
+          "name": "CHARA_ABILITY_CONFIG_INFO",
+          "hash": "0x2CB901EE",
+          "count": 117,
+          "entry_base": "0x1C",
+          "stride": 28,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        },
+        {
+          "name": "CHARA_ABILITY_EFFECT_INFO",
+          "hash": "0x2C7C6AE7",
+          "count": 95,
+          "entry_base": "0xCFC",
+          "stride": 36,
+          "hash_offset": 0,
+          "count_at": "0xCF8",
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "enc_chr_act_prm",
       "path": "enc_chr_act_prm.cfg.bin",
       "aliases": [

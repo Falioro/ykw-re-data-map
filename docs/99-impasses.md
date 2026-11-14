@@ -245,3 +245,62 @@ L'état du générateur avance pourtant en jeu, et il n'est pas dans le fichier 
 sauvegarde sous sa forme brute. Les deux faits ensemble imposent une troisième
 voie : une position stockée sous forme dérivée, ou un réamorçage au chargement
 depuis une valeur de la sauvegarde.
+
+## Sur les fichiers « compressés » qui ne l'étaient pas (14/11)
+
+**« `chara_base_0.02d.cfg.bin` et `chara_ability_0.02j.cfg.bin` sont des flux
+compressés, sans en-tête CfgBin. »**
+Faux — et c'est [02](02-cfgbin.md) qui était en retard, pas les fichiers.
+L'archive les stocke **en clair** : 32 016 et 7 008 octets, pied T2b
+`0x62327401`, quatre arbres nommés, et deux fermetures exactes
+(`4 + 157 + 263 = 424` nœuds, `4 + 117 + 95 = 216`).
+
+Le test qui tranche : lire l'index ARC0 (`data/res/character/…`), puis comparer
+octet à octet avec la copie locale. Les copies de 86 776 et 7 004 octets ne
+sont **pas** des préfixes des octets de l'archive — ce sont des extractions
+décalées. Ce qui a égaré : `tools/cfgbin.sniff()` avait raison de dire « pas un
+en-tête CfgBin » sur ces copies, mais la conclusion « fichier compressé » était
+une conclusion sur l'extraction, pas sur le format.
+
+Indice qui aurait dû alerter plus tôt : `tests/test_data_invariants.py`
+(classes `TestJoins`) lisait déjà ces deux fichiers et en tirait 263 et 212
+clés. Un fichier illisible ne produit pas des invariants qui passent.
+
+**La leçon** rejoint celle des deux révisions de `chara_param` : avant de
+déclarer un fichier illisible, vérifier qu'on lit bien ses octets, et qu'ils
+viennent de l'archive et non d'une extraction précédente.
+
+## Sur les hashes du recrutement (14/11)
+
+**« Les deux hashes non documentés de `0x388804` sont les remplaçants EU des
+hashes de recrutement. »**
+Faux : `0xFB93BD3A` et `0x8C948DAC` ne sont pas des hashes de recrutement, ce
+sont des **clés de `chara_ability`**. On les lit à `+0x634` et `+0x650`, qui
+sont le champ 3 des entrées 55 et 56 de `CHARA_ABILITY_CONFIG_INFO`
+(117 × 28 depuis `0x1C`), puis de nouveau en champ 0 des entrées 55 et 56 de
+`CHARA_ABILITY_EFFECT_INFO` (95 × 36 depuis `0xCFC`). Le lien configuration →
+effet se fait donc **par hash**, et ces deux valeurs nomment des effets.
+
+**Le « pool » de `0x388804` n'est pas une liste de recrutement.** Un balayage
+des 572 843 144 octets de `yw1_a.fa`, puis l'index ARC0, donnent :
+
+| Hash | Fichier | Offset |
+|---|---|---|
+| `0xABCB4EE6` | `data/res/sys/flag_config_0.01.cfg.bin` | `+0x15C` |
+| `0x1DD878BF` | `flag_config_0.01.cfg.bin` | `+0x3DC` (aussi `seq/phs/c02_trigger_0.01.xq`) |
+| `0xD854C36D` | `data/res/battle/battle_variable_config.cfg.bin` | `+0x5F4` |
+| `0xFFE7D897` | `battle_variable_config.cfg.bin` | `+0x5E4` |
+| `0x0EEE0DA5` | `battle_variable_config.cfg.bin` | `+0x614` |
+| `0xD73492CD` | `chara_ability_0.02j.cfg.bin` | `+0xBC8` (CONFIG 106 champ 3), `+0x18D4` (EFFECT 84 champ 0) |
+| `0xFB93BD3A` | `chara_ability_0.02j.cfg.bin` | `+0x634`, `+0x14C0` |
+| `0x8C948DAC` | `chara_ability_0.02j.cfg.bin` | `+0x650`, `+0x14E4` |
+| `0xB69495A4`, `0x8B049510` | **absents de l'archive entière** | — |
+
+Huit clés réparties sur **trois** tables : l'hypothèse « ces 8 hashes sont le
+mécanisme de recrutement » est donc affaiblie, et le mot « pool littéral » est
+trompeur — les hashes sont entrelacés avec des valeurs `0x005C7xxx`
+(`0x005C7DB0`, `0x005C7DB2`…), donc `0x388804` est un tableau
+d'enregistrements `{pointeur, hash}`, pas une liste de constantes.
+
+Ce que le code fait de ces clés reste **ouvert** : c'est la prochaine mesure,
+statique cette fois, maintenant que la table est identifiée.

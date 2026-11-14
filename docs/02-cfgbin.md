@@ -81,22 +81,55 @@ d'aller plus loin.
 
 ## Tous les `.cfg.bin` ne sont pas des CfgBin bruts
 
-Mesuré sur le dossier de travail : `tools/cfgbin.sniff()` classe les six
-fichiers rencontrés, et deux seulement sont des CfgBin au sens de cette page.
+Mesuré sur le dossier de travail : `tools/cfgbin.sniff()` classe les fichiers
+rencontrés. Six sont des CfgBin au sens de cette page — dont deux qui y ont
+longtemps figuré comme illisibles, parce que les copies de travail n'étaient
+pas les octets de l'archive.
 
 | Fichier | Taille | Classe | Indice |
 |---|---|---|---|
 | `capsule_config.cfg.bin` | 24 032 | **CfgBin** | compteur `0x2A9`, `data_size` `0x5CC0` |
+| `chara_param_0.01.cfg.bin` | 105 488 | **CfgBin** | 700 nœuds, 394 × 220 — la copie de 3 octets était une extraction cassée |
+| `chara_param_0.02.cfg.bin` | 107 968 | **CfgBin** | 704 nœuds, 398 × 224 — la copie de 0 octet était une extraction cassée |
 | `enc_chr_act_prm.cfg.bin` | 4 896 | **CfgBin** | compteur `0xEE` |
-| `chara_ability_0.02j.cfg.bin` | 7 004 | inconnu | premier mot `0x4FA8AF03` : entropie haute, aucun en-tête CfgBin |
-| `chara_base_0.02d.cfg.bin` | 86 776 | inconnu | idem — flux compressé, pas le conteneur |
+| `chara_base_0.02d.cfg.bin` | 32 016 | **CfgBin** | 424 nœuds, `CHARA_BASE_INFO` 157 × 48 (voir ci-dessous) |
+| `chara_ability_0.02j.cfg.bin` | 7 008 | **CfgBin** | 216 nœuds, `CHARA_ABILITY_CONFIG_INFO` 117 × 28 (voir ci-dessous) |
 | `yokaispot_common_0.08h.cfg.bin` | 19 596 | mal extrait | pas d'en-tête CfgBin, et des `CHARA_PARAM_INFO` au pas de **224** : c'est un fragment de `chara_param_0.02`, pas ce fichier |
-| `chara_param_0.01.cfg.bin` | 3 | tronqué | extraction incomplète |
 
 Conséquence : **ne jamais supposer qu'un `.cfg.bin` est un CfgBin**. Classer
 d'abord, parser ensuite. Un parseur qui accepte tout produit des tables fausses
 qui « ont l'air » de fonctionner — c'est exactement comme ça qu'on publie un
 « 681 capsules » au lieu de 359.
+
+## Deux fichiers requalifiés
+
+`chara_base_0.02d.cfg.bin` et `chara_ability_0.02j.cfg.bin` ne sont ni
+compressés ni opaques : l'archive les stocke **en clair**, en T2b, et leurs
+quatre arbres se nomment par `crc32`.
+
+| Fichier | Taille | Nœuds | `data_size` | Arbre | Compte × pas | Zone | Séparateur |
+|---|---|---|---|---|---|---|---|
+| `chara_base_0.02d` | 32 016 | 424 | `0x7C30` | `CHARA_BASE_INFO` (`0xAFD7B691`) | 157 × 48 | `0x1C`→`0x1D8C` | `0x1D90` |
+| | | | | `CHARA_BASE_YOKAI_INFO` (`0x247BF9EA`) | 263 × 92 | `0x1DA0`→`0x7C24` | `0x7C28` |
+| `chara_ability_0.02j` | 7 008 | 216 | `0x1A60` | `CHARA_ABILITY_CONFIG_INFO` (`0x2CB901EE`) | 117 × 28 | `0x1C`→`0xCE8` | `0xCEC` |
+| | | | | `CHARA_ABILITY_EFFECT_INFO` (`0x2C7C6AE7`) | 95 × 36 | `0xCFC`→`0x1A58` | `0x1A5C` |
+
+Deux fermetures arithmétiques valident la lecture : `4 + 157 + 263 = 424` nœuds,
+le compte annoncé par `u32@0x00` ; `4 + 117 + 95 = 216`. Le pied T2b
+`0x62327401` tombe à `0x7D00` et `0x1B50`.
+
+Dans `yw1_a.fa`, les deux entrées de l'index donnent :
+
+| Fichier | Offset relatif | Offset absolu | Taille | Premiers octets |
+|---|---|---|---|---|
+| `data/res/character/chara_base_0.02d.cfg.bin` | 539 211 424 | `0x202B8218` | 32 016 | `a8 01 00 00 30 7c 00 00` |
+| `data/res/character/chara_ability_0.02j.cfg.bin` | 539 201 272 | `0x202B5A70` | 7 008 | `d8 00 00 00 60 1a 00 00` |
+
+Les copies de 86 776 et 7 004 octets ne sont pas des préfixes de ces octets :
+ce sont des extractions décalées, le piège `+0x7CB78` de
+[01-romfs-arc0](01-romfs-arc0.md). `tools/validate.py --dir` vérifie désormais
+les quatre arbres, et `tests/test_data_invariants.py` les lisait déjà : 263 clés
+pour `CHARA_BASE_YOKAI_INFO`, 212 pour la réunion des deux arbres d'ability.
 
 ## Outils
 
