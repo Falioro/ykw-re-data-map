@@ -305,6 +305,13 @@ alimentaire portés par la base et non par `chara_param`.
 teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
 boss. Aucun des 20 champs de `0.02d` ne porte ces bits sur les entrées jointes.
 
+> **Réserve sur cette description (15/11).** Elle n'est adossée à aucune adresse
+> dans ce dépôt, et un balayage du **segment de code** ne trouve **aucun**
+> `AND #0x0F` : les sept occurrences du motif sont toutes dans `.data`, au-delà
+> de `0x4C1000`. Le test `(flags & 0xf) == 5` est donc rapporté de seconde main,
+> jamais revérifié ici. Les deux autres masques (`0x10`, `0x20`) existent bien
+> dans le code, mais aucun couple ne se trouve dans la même fonction.
+
 Le test a été refait sur la `0.04j` — la révision que le jeu lit — sur ses
 **24 champs** et 280 entrées jointes (40 boss identifiés par `+0x34 = 0`) :
 **négatif aussi**. Les champs 0, 2, 4 et 10 portent bien les bits `0x10`/`0x20`,
