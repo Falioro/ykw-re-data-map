@@ -315,8 +315,16 @@ Troisième essai, l'autre arbre : **`CHARA_BASE_INFO` de `0.04j`** (213 entrées
 valeurs distinctes), le champ 10 est le tag d'arbre, les autres prennent moins
 de 14 valeurs et **aucun** ne compte ~97 entrées portant `0x10`.
 
-Les flags ne sont donc dans aucun des deux arbres du fichier : ils sont dans une
-structure assemblée en mémoire, ou dans un fichier voisin. **[ouvert]**
+Quatrième essai, `chara_param` : balayage **octet par octet** des 224 octets de
+l'entrée, sur 97 boss (`+0x34 = 0`) et 301 jouables, avec des seuils stricts
+(≥ 80 boss sur 97 et ≤ 30 jouables sur 301). Négatif. Le seul motif qui approche
+est `+0xA8` à `+0xB8` — cinq octets qui valent `5` chez 96 des 97 boss — mais ils
+valent aussi `5` chez 24 jouables et ne prennent que `0..5` : ce sont les champs
+de croissance (`GrownHP` … `GrownSpeed`), pas des flags.
+
+Les flags ne sont donc dans **aucun** des trois fichiers candidats : ni les deux
+arbres de `chara_base`, ni `chara_param`. Ils sont dans une structure assemblée
+en mémoire, ou dans un fichier voisin. **[ouvert]**
 
 
 
@@ -869,7 +877,7 @@ relecture : tous demandent une **exécution**.
 | Point | Ce qui est établi | Le test qui manque |
 |---|---|---|
 | Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
-| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss) **et** des 11 de `CHARA_BASE_INFO` | point d'arrêt sur la lecture de `flags` dans le code |
+| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss), des 11 de `CHARA_BASE_INFO` **et** des 224 octets de `chara_param` | point d'arrêt sur la lecture de `flags` dans le code |
 | Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
