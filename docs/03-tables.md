@@ -237,16 +237,30 @@ recrutement.
 L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas** dans
 cette table : elle n'a qu'une ligne par classe.
 
-**Et il n'est pas dans `func_6` non plus.** La fonction à `0x00486468` prend
-trois arguments, mais le troisième n'est pas un nombre d'exemplaires : c'est un
-**index de nibble**. Le code décompilé extrait le nibble `k` du descripteur
-(`*(param + 0x1C) >> (0x1C - 4k) & 0xF`) puis lit une table de lignes de
-**18 octets** à `table + 0xA4`. `func_6(table, param, owned)` était donc une
-signature inventée : elle décrit mal ce que la fonction fait.
+**Il est dans `func_6`, et c'est la formule de la documentation publique.**
+Désassemblage relevé en [07](07-friend-rate.md) — le troisième argument **est**
+le nombre d'exemplaires possédés :
 
-Le multiplicateur cherché est un étage au-dessus, dans le chemin de recrutement
-(`FUN_0048853C`), qui combine un score, un multiplicateur flottant et un tirage
-— c'est là qu'il faudra regarder. **[à confirmer]**
+```asm
+0x00486468  cmp   r2, #5              ; r2 = exemplaires possédés
+0x0048646c  bhi   0x004864ac          ; > 5  ->  NULL
+0x00486478  rsb   r2, r2, #0
+0x0048647c  ldr   r1, [r1, #0x1c]     ; descripteur à six nibbles
+0x00486484  add   r2, r3, r2, lsl #2  ; 28 - 4*exemplaires
+0x00486488  lsr   r1, r1, r2
+0x00486490  and   r1, r1, #0xf        ; classe
+```
+
+La classe vaut donc `(descripteur >> (28 − 4 × exemplaires)) & 0xF`, et la ligne
+se lit à `base + 18 × classe`. Plus on possède d'exemplaires, plus on lit un
+nibble bas : c'est exactement l'effet `1/8 → 1/32`. **Résolu.**
+
+> **Correction (15/11).** Une version précédente de ce paragraphe affirmait que
+> le troisième argument était un index de nibble et que `func_6(table, param,
+> owned)` était une signature inventée. C'était faux : la fonction prend bien le
+> nombre d'exemplaires, et c'est ce nombre qui **choisit** le nibble. La lecture
+> de la décompilation seule (`>> (param_3 * −4 + 0x1c)`) ne montrait pas le lien ;
+> le désassemblage de 07 le montre.
 
 ### Quatre révisions de `chara_base`
 
@@ -878,13 +892,12 @@ liste des hashes d'objets, qui n'est pas encore etablie.
 
 ## Ce qui reste, et pourquoi
 
-Trois points de cette page portent encore `[à confirmer]`. Aucun ne demande une
+Deux points de cette page portent encore `[à confirmer]`. Aucun ne demande une
 relecture : tous demandent une **exécution**.
 
 | Point | Ce qui est établi | Le test qui manque |
 |---|---|---|
-| Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
-| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss), des 11 de `CHARA_BASE_INFO` **et** des 224 octets de `chara_param` | point d'arrêt sur la lecture de `flags` dans le code |
+| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss), des 11 de `CHARA_BASE_INFO` **et** des 224 octets de `chara_param` — et la description du test elle-même est de seconde main | point d'arrêt sur la lecture de `flags` dans le code |
 | Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
