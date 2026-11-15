@@ -1,7 +1,9 @@
 # 03 — Les tables de données
 
-**Statut : 🟡** — comptes, tailles et invariants sont prouvés ; la signification
-de certains champs ne l'est pas.
+**Statut : 🟡** — comptes, tailles, jointures et invariants sont prouvés ; la
+**signification** de deux champs reste ouverte, et pour une raison précise : elle
+ne se lit pas dans les fichiers. Voir « Ce qui reste, et pourquoi » en fin de
+page.
 
 Les trois fichiers ci-dessous suivent le [format CfgBin](02-cfgbin.md). Les
 chiffres sont ceux de la version **européenne** et sont revérifiés par
@@ -516,9 +518,17 @@ paliers se retrouvent dans chaque tribu. Ni les PV (−0,07) ni la force (+0,05)
 **Ce qu'elles suggèrent.** A est corrélé à la **vitesse** (+0,41) et
 négativement à la défense (−0,29) ; les valeurs se regroupent par **lignée**
 (1-2-3 à 0,6 ; 4-7-8-10 à 0,3). Un paramètre cinétique par espèce — vitesse de
-déplacement ou rayon d'aggro — colle à ces trois observations, mais rien ne le
-prouve encore : **[à confirmer]** en modifiant A en RAM et en observant le
-comportement sur la carte.
+déplacement ou rayon d'aggro — colle à ces trois observations.
+
+**Deux tests négatifs de plus.** Ce n'est pas la **taille du modèle** :
+`chara_scale.cfg.bin` (305 entrées de 32 o, clé = `+0x18`) donne des flottants
+sans corrélation avec A ni B (|r| < 0,26 sur ses trois champs utiles). Et ce
+n'est pas une constante du code : le chemin du fichier est dans la table de
+ressources (`0x5B922D`), mais ni le tag de l'arbre ni les valeurs ne sont
+référencés en dur.
+
+**[à confirmer]** en modifiant A en RAM et en observant le comportement sur la
+carte : c'est le seul test qui reste, et il demande une session de jeu.
 
 
 ### La liste 0 de `CAPSULE_RATE_DATA` est la Piece rouge
@@ -804,3 +814,20 @@ Padrezo.
 
 Ces tables ne portent que des noms. Associer chaque ligne a son hash demande la
 liste des hashes d'objets, qui n'est pas encore etablie.
+
+---
+
+## Ce qui reste, et pourquoi
+
+Trois points de cette page portent encore `[à confirmer]`. Aucun ne demande une
+relecture : tous demandent une **exécution**.
+
+| Point | Ce qui est établi | Le test qui manque |
+|---|---|---|
+| A et B de `enc_chr_act_prm` | 236 clés = espèces (`+0x14`), couverture 1..223, `B = 3A + 0,3`, A suit la vitesse (+0,41), pas la tribu, ni les PV, ni l'échelle du modèle | modifier A en RAM et observer le déplacement du Yo-kai sur la carte |
+| Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
+| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d` **et** des 24 champs de `0.04j` (280 entrées, 40 boss) | point d'arrêt sur la lecture de `flags` dans le code |
+
+Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
+jointures par `+0x14` et `+0x18`, distribution de `+0x34`, quatre révisions de
+`chara_base`, correspondance `ParamID` → nom.
