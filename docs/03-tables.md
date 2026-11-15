@@ -533,8 +533,19 @@ n'est pas une constante du code : le chemin du fichier est dans la table de
 ressources (`0x5B922D`), mais ni le tag de l'arbre ni les valeurs ne sont
 référencés en dur.
 
-**[à confirmer]** en modifiant A en RAM et en observant le comportement sur la
-carte : c'est le seul test qui reste, et il demande une session de jeu.
+**Le test en jeu (15/11) : ce sont des vitesses.** Sonde LayeredFS sur les 236
+entrées passées à `A = 20,0` et `B = 60,3` — 1 760 octets modifiés, 236 valeurs
+relues une à une après installation. Au lancement, les Yo-kai sauvages **foncent**
+à une vitesse absurde, immédiatement visible, sans autre changement.
+
+Cela explique tout le reste d'un coup : les cinq paliers, le regroupement par
+lignée, la corrélation avec la statistique de vitesse (+0,41), et
+`B = 3A + 0,3` — une **vitesse de poursuite dérivée de la vitesse de
+déplacement**. A et B sont un couple cinétique par espèce.
+
+Reste à séparer les deux rôles : la même sonde avec `A = 0,05` et `B = 60,3`
+donnera les deux comportements sur le même écran (marche lente, poursuite
+rapide ou l'inverse). **[à confirmer]** pour ce seul partage.
 
 
 ### La liste 0 de `CAPSULE_RATE_DATA` est la Piece rouge
@@ -830,7 +841,7 @@ relecture : tous demandent une **exécution**.
 
 | Point | Ce qui est établi | Le test qui manque |
 |---|---|---|
-| A et B de `enc_chr_act_prm` | 236 clés = espèces (`+0x14`), couverture 1..223, `B = 3A + 0,3`, A suit la vitesse (+0,41), pas la tribu, ni les PV, ni l'échelle du modèle | modifier A en RAM et observer le déplacement du Yo-kai sur la carte |
+| A et B de `enc_chr_act_prm` | **ce sont des vitesses**, prouvé en jeu : `A = 20, B = 60,3` sur les 236 entrées fait foncer les Yo-kai sauvages ; 236 clés = espèces (`+0x14`), couverture 1..223, `B = 3A + 0,3` | séparer marche et poursuite avec `A = 0,05, B = 60,3` |
 | Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
 | `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss) **et** des 11 de `CHARA_BASE_INFO` | point d'arrêt sur la lecture de `flags` dans le code |
 | Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
