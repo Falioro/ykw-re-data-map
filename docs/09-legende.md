@@ -71,6 +71,36 @@ que ce soit une entrée de la table.
   Le consommateur des drapeaux n'est donc pas atteint par simple référence de
   chaîne — c'est la limite de cette passe.
 
+## Confirmé en jeu : le sceau 0 donne bien le N° 214
+
+Déblocage réel, deux sauvegardes encadrant l'opération (CRC valides de part et
+d'autre) :
+
+| Avant | Après |
+|---|---|
+| Médallium : **49** entrées | **50** entrées |
+| N° 214 absent | **N° 214 présent** (bit 6 de l'octet `0x4F6`) |
+| hash `0xBA205F4E` absent | présent à **`0x2B6C`** |
+
+Le hash `0xBA205F4E` est exactement le `champ 1` de l'entrée 0 de
+`LEGEND_DATA_CONFIG` — celle que la table désigne comme Shogunyan. Il apparaît
+dans une **nouvelle entrée de la liste des Yo-kai** de la sauvegarde (index 40,
+base `0x2B68`, 92 octets), avec :
+
+| Champ de l'entrée | Valeur |
+|---|---|
+| `+0x00` | `(0x28, 0x2D)` — les deux numéros d'emplacement |
+| `+0x04` | `0xBA205F4E` — identifiant d'espèce (`+0x14`) |
+| `+0x2C`, `+0x30`, `+0x34` | attaques : `50`, `60`, `15` usages |
+| `+0x3C` | PV `91` |
+| `+0x54` | niveau `11` |
+
+Et la **roue d'équipe** (`0x73DC`) reçoit le couple `(40, 45)` : le nouveau venu
+est référencé par ses deux numéros d'emplacement, pas par son hash.
+
+C'est la validation croisée de trois choses à la fois : la table des sceaux, le
+format des entrées de sauvegarde, et l'identifiant `+0x14` comme clé d'espèce.
+
 ## Ce qui reste ouvert
 
 **La sémantique des drapeaux `0/1`.** Leur répartition ne ressemble pas à un
