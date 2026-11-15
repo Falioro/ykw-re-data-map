@@ -315,37 +315,22 @@ alimentaire portés par la base et non par `chara_param`.
 > non la « seconde catégorie de nourriture ». Les noms de ce tableau restent
 > donc des hypothèses valables pour la seule `0.02d`.
 
-**Ce qui n'est pas trouvé : les `flags`.** Le code décompilé d'`IsDesireFriend`
-teste `flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20` pour refuser un
-boss. Aucun des 20 champs de `0.02d` ne porte ces bits sur les entrées jointes.
+**Ce qui n'est pas trouvé : les `flags`.** La description — `flags & 0x10`,
+`(flags & 0xf) == 5`, `flags & 0x20` — n'a **aucun support** après cinq
+recherches indépendantes :
 
-> **Réserve sur cette description (15/11).** Elle n'est adossée à aucune adresse
-> dans ce dépôt, et un balayage du **segment de code** ne trouve **aucun**
-> `AND #0x0F` : les sept occurrences du motif sont toutes dans `.data`, au-delà
-> de `0x4C1000`. Le test `(flags & 0xf) == 5` est donc rapporté de seconde main,
-> jamais revérifié ici. Les deux autres masques (`0x10`, `0x20`) existent bien
-> dans le code, mais aucun couple ne se trouve dans la même fonction.
+| Recherche | Résultat |
+|---|---|
+| `chara_base_0.02d` (20 champs) et `0.04j` (24 champs, 280 entrées jointes) | aucun champ ne porte ces bits sur les boss |
+| `CHARA_BASE_INFO` (11 champs, 213 entrées) | négatif : deux champs sont des hashs, le 10ᵉ est le tag, les autres prennent moins de 14 valeurs |
+| `chara_param`, balayage **octet par octet** des 224 octets | négatif ; seul `+0xA8`–`+0xB8` approche (5 chez 96 boss) mais vaut aussi 5 chez 24 jouables et ne sort jamais de `0..5` |
+| **RAM** : dump de FCRAM (3 Mo), les **398 entrées d'espèce** retrouvées (97 boss, 301 jouables), 0xA0 octets comparés | négatif |
+| **Code** : `AND #0x0F` absent du segment de texte, `TST #0x0F` sans association, et les trois fonctions testant `0x10`+`0x20` près d'un `cmp #5` sont un XOR, des maths flottantes et une boucle manette | négatif |
 
-Le test a été refait sur la `0.04j` — la révision que le jeu lit — sur ses
-**24 champs** et 280 entrées jointes (40 boss identifiés par `+0x34 = 0`) :
-**négatif aussi**. Les champs 0, 2, 4 et 10 portent bien les bits `0x10`/`0x20`,
-mais sur 20 à 29 boss **et** 111 à 127 jouables : aucune séparation.
-
-Troisième essai, l'autre arbre : **`CHARA_BASE_INFO` de `0.04j`** (213 entrées,
-11 champs). Négatif également — ses champs 1 et 3 sont des hashs (171 et 174
-valeurs distinctes), le champ 10 est le tag d'arbre, les autres prennent moins
-de 14 valeurs et **aucun** ne compte ~97 entrées portant `0x10`.
-
-Quatrième essai, `chara_param` : balayage **octet par octet** des 224 octets de
-l'entrée, sur 97 boss (`+0x34 = 0`) et 301 jouables, avec des seuils stricts
-(≥ 80 boss sur 97 et ≤ 30 jouables sur 301). Négatif. Le seul motif qui approche
-est `+0xA8` à `+0xB8` — cinq octets qui valent `5` chez 96 des 97 boss — mais ils
-valent aussi `5` chez 24 jouables et ne prennent que `0..5` : ce sont les champs
-de croissance (`GrownHP` … `GrownSpeed`), pas des flags.
-
-Les flags ne sont donc dans **aucun** des trois fichiers candidats : ni les deux
-arbres de `chara_base`, ni `chara_param`. Ils sont dans une structure assemblée
-en mémoire, ou dans un fichier voisin. **[ouvert]**
+**Conclusion** : la description est vraisemblablement une lecture erronée d'une
+session antérieure, et le refus des boss passe par autre chose — le `0` de
+`+0x34` et les champs de `chara_base` tous nuls, qui eux sont mesurés. Le détail
+des cinq recherches est en [99](99-impasses.md).
 
 
 

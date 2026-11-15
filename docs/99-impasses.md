@@ -389,3 +389,36 @@ d'être testés pour expliquer `+0x34` lui-même.
 > vide, et toutes les lectures de `yw1_a.fa` échouent — menu et Médallium
 > compris, avec `layered_fs.cpp:ReadFile:531: Could not open replacement file`
 > dans le log. Le fichier d'origine, lui, n'est jamais en cause.
+
+## Sur les `flags` d'`IsDesireFriend` (15/11)
+
+Le dépôt affirmait, sans adresse, que le refus des boss se fait sur
+`flags & 0x10`, `(flags & 0xf) == 5` et `flags & 0x20`. Cinq recherches n'ont
+rien trouvé qui ressemble à ce test.
+
+**Les fichiers.** Aucun champ de `chara_base_0.02d` (20), de `chara_base_0.04j`
+(24, sur 280 entrées jointes) ni de `CHARA_BASE_INFO` (11) ne sépare les boss par
+ces bits. `chara_param` a été balayé **octet par octet** sur ses 224 octets : le
+seul motif proche est `+0xA8`–`+0xB8`, cinq octets à `5` chez 96 des 97 boss —
+mais 24 jouables les portent aussi et ils ne sortent jamais de `0..5` : ce sont
+les champs de croissance.
+
+**La mémoire.** Un dump de 3 Mo de FCRAM (stub GDB, `0x08500000`–`0x08800000`)
+contient les **398 entrées d'espèce** : on les retrouve par la paire
+`(+0x14, +0x18)` du fichier. Sur 97 boss et 301 jouables, aucun octet des 0xA0
+premiers ne porte les bits décrits.
+
+**Le code.** `AND #0x0F` n'existe **pas** dans le segment de texte (les sept
+occurrences du motif sont dans `.data`, après `0x4C1000`). `TST #0x0F` existe
+(31 occurrences) mais aucune ne voisine un `TST #0x10` et un `TST #0x20`. Les
+trois fonctions qui testent `0x10` et `0x20` près d'un `cmp #5` sont un XOR
+(`0x00123B48`), des maths flottantes (`0x00357A8C`) et une boucle de manette
+(`0x0035AE3C`).
+
+**Conclusion.** La description était une lecture erronée. Le refus des boss est
+mesuré ailleurs : `+0x34 = 0` et les champs de `chara_base` tous nuls sur les 97
+lignes concernées. La phrase est retirée de [03](03-tables.md) en tant que fait.
+
+**La leçon.** Une affirmation sans adresse n'est pas une mesure. Celle-ci a coûté
+quatre recherches négatives parce qu'elle n'avait jamais été rattachée à une
+instruction.
