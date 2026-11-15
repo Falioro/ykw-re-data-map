@@ -561,8 +561,18 @@ un couple cinétique par espèce, B étant la vitesse de poursuite dérivée de 
 de déplacement. Le compagnon qui suit le joueur n'est pas accéléré — il n'est pas
 un Yo-kai de rencontre et ne passe pas par cette table.
 
-Reste à séparer marche et poursuite : la même sonde avec `A = 0,05` et
-`B = 60,3` montre les deux sur le même écran. **[à confirmer]** pour ce partage.
+**Les deux rôles, séparés (sonde inversée).** Même protocole avec `A = 0,05` et
+`B = 60,3` : les Yo-kai **rampent** tant qu'ils ne t'ont pas repéré, et **fusent**
+dès qu'ils te repèrent. Le partage est donc net :
+
+| Champ | Rôle mesuré |
+|---|---|
+| **A** | vitesse d'errance — Yo-kai **non repéré** |
+| **B** | vitesse de poursuite — Yo-kai **repéré** |
+
+`B = 3A + 0,3` s'explique alors comme une valeur d'équilibrage : la poursuite vaut
+environ trois fois l'errance, plus une constante. A et B sont **entièrement
+établis**.
 
 
 ### La liste 0 de `CAPSULE_RATE_DATA` est la Piece rouge
@@ -853,16 +863,16 @@ liste des hashes d'objets, qui n'est pas encore etablie.
 
 ## Ce qui reste, et pourquoi
 
-Quatre points de cette page portent encore `[à confirmer]`. Aucun ne demande une
+Trois points de cette page portent encore `[à confirmer]`. Aucun ne demande une
 relecture : tous demandent une **exécution**.
 
 | Point | Ce qui est établi | Le test qui manque |
 |---|---|---|
-| A et B de `enc_chr_act_prm` | **des vitesses**, mesuré : avec `A = 20, B = 60,3` le radar à 30 fps montre des sauts de 43 à 51 px par 33 ms ; 236 clés = espèces (`+0x14`), couverture 1..223, `B = 3A + 0,3` | séparer marche et poursuite avec `A = 0,05, B = 60,3` |
 | Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
 | `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss) **et** des 11 de `CHARA_BASE_INFO` | point d'arrêt sur la lecture de `flags` dans le code |
 | Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
-jointures par `+0x14` et `+0x18`, distribution de `+0x34`, quatre révisions de
-`chara_base`, correspondance `ParamID` → nom.
+jointures par `+0x14` et `+0x18`, distribution de `+0x34`, **les deux vitesses de
+`enc_chr_act_prm`**, quatre révisions de `chara_base`, correspondance
+`ParamID` → nom.
