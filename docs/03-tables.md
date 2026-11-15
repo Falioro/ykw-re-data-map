@@ -825,14 +825,15 @@ liste des hashes d'objets, qui n'est pas encore etablie.
 
 ## Ce qui reste, et pourquoi
 
-Trois points de cette page portent encore `[à confirmer]`. Aucun ne demande une
+Quatre points de cette page portent encore `[à confirmer]`. Aucun ne demande une
 relecture : tous demandent une **exécution**.
 
 | Point | Ce qui est établi | Le test qui manque |
 |---|---|---|
 | A et B de `enc_chr_act_prm` | 236 clés = espèces (`+0x14`), couverture 1..223, `B = 3A + 0,3`, A suit la vitesse (+0,41), pas la tribu, ni les PV, ni l'échelle du modèle | modifier A en RAM et observer le déplacement du Yo-kai sur la carte |
 | Multiplicateur d'exemplaires | ni dans la table des neuf classes, ni dans `func_6` (dont le 3ᵉ argument est un index de nibble) | instrumenter `FUN_0048853C` pendant un recrutement, avec 1 puis 2 exemplaires |
-| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d` **et** des 24 champs de `0.04j` (280 entrées, 40 boss) | point d'arrêt sur la lecture de `flags` dans le code |
+| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss) **et** des 11 de `CHARA_BASE_INFO` | point d'arrêt sur la lecture de `flags` dans le code |
+| Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
 jointures par `+0x14` et `+0x18`, distribution de `+0x34`, quatre révisions de
