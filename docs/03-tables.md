@@ -308,9 +308,15 @@ boss. Aucun des 20 champs de `0.02d` ne porte ces bits sur les entrées jointes.
 Le test a été refait sur la `0.04j` — la révision que le jeu lit — sur ses
 **24 champs** et 280 entrées jointes (40 boss identifiés par `+0x34 = 0`) :
 **négatif aussi**. Les champs 0, 2, 4 et 10 portent bien les bits `0x10`/`0x20`,
-mais sur 20 à 29 boss **et** 111 à 127 jouables : aucune séparation. Les flags
-sont donc ailleurs — dans l'autre arbre de `chara_base`, ou dans une structure
-assemblée en mémoire à partir des deux. **[ouvert]**
+mais sur 20 à 29 boss **et** 111 à 127 jouables : aucune séparation.
+
+Troisième essai, l'autre arbre : **`CHARA_BASE_INFO` de `0.04j`** (213 entrées,
+11 champs). Négatif également — ses champs 1 et 3 sont des hashs (171 et 174
+valeurs distinctes), le champ 10 est le tag d'arbre, les autres prennent moins
+de 14 valeurs et **aucun** ne compte ~97 entrées portant `0x10`.
+
+Les flags ne sont donc dans aucun des deux arbres du fichier : ils sont dans une
+structure assemblée en mémoire, ou dans un fichier voisin. **[ouvert]**
 
 
 
