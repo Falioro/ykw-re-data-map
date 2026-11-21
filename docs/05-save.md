@@ -316,18 +316,71 @@ elle n'est reportee ici que pour verifier la numerotation.
 Section `0x04`, en-tete a `0x05E8` : marqueur `FE FF`, puis la taille d'un
 element (`12`). Les emplacements commencent a `0x05F0`, douze octets chacun :
 
-    u16 index      numero de l'emplacement
-    u16 suivant    index + 1
-    u32 hash       identifiant de l'objet
+    u16 id          identifiant stable de l'emplacement
+    u16 suivant     chaînage (voir plus bas)
+    u32 hash        identifiant de l'objet
     u32 quantite
 
-Un emplacement libre a un hash et une quantite nuls. La sauvegarde de reference
-en compte **34**, indexes de `0` a `33`.
+Un emplacement libre a un hash et une quantite nuls.
 
-Le numero d'emplacement doit egaler l'index : sans ce garde-fou, le parcours
-derape sur la structure suivante et compte 133 objets au lieu de 34.
+**Correction (21/11)** : ce dépôt affirmait que « le numéro d'emplacement doit
+égaler l'index ». C'est vrai dans une sauvegarde neuve, faux dès qu'on a supprimé
+des objets. Mesuré sur une sauvegarde de 31 h :
 
-`tools/items.py` applique la regle et liste les objets avec leur quantite.
+| Slot | `id` | `suivant` |
+|---|---|---|
+| 36 | **37** | 40 |
+| 67 | **70** | 77 |
+| 68 | **71** | 78 |
+| 70 | **76** | 79 |
+
+Les identifiants ne sont ni contigus ni égaux à l'index : ce sont des
+**identifiants stables**, et le second champ un **chaînage** entre eux. Le
+garde-fou `id == index` ne vaut donc que pour une liste jamais amputée, et
+`tools/items.py` doit lire **le hash**, pas la position.
+
+## Ajouter un objet : ce qui tient, ce qui ne tient pas
+
+Trois tentatives, trois résultats différents — tous mesurés sur la même
+sauvegarde, CRC valide à chaque fois :
+
+| Écriture | À l'écran | Après sauvegarde |
+|---|---|---|
+| quantité d'un objet existant : 8 → 7 (riz) | 7 | **tient** |
+| nouvelle entrée à la suite de la liste (slot 71, identifiants inventés) | l'objet apparaît | **perdu** — le jeu réécrit sa liste |
+| recyclage d'un emplacement à quantité nulle : hash changé, quantité 99 | l'objet apparaît à 99 | **perdu** |
+
+Conclusion : le jeu reconstruit la **composition** de l'inventaire au chargement,
+et ne se fie au fichier que pour les **compteurs**. Donner un objet ne peut donc
+pas passer par une entrée ajoutée ou détournée ; il faut soit écrire en mémoire
+vivante, soit changer le hash d'un objet **réellement possédé** — piste non
+testée à ce jour.
+
+## La table des objets : `item_config`
+
+Les hashs d'objets ne viennent ni de `item_text_fr`, ni d'un CRC32 du nom :
+ils sont dans `data/res/item/item_config_0.05d.cfg.bin` (45 376 o). Son arbre
+principal est à `0x08F40` — **381 entrées de 20 octets** `(hash, catégorie,
+index)` — et sa première entrée est `0x6B85C07A`, le riz à la prune, ce qui
+identifie le fichier sans ambiguïté.
+
+| Catégorie | Contenu observé |
+|---|---|
+| `10` | nourriture |
+| `20` | pièces et monnaie |
+| `30` | animaux (poissons, insectes) |
+| `40` | objets (dont les équipements) |
+| `50` | objets clés |
+
+Le **Grand EXPorbe** (2 000 points d'EXP) porte le hash `0xFD2E8BEC` : identifié
+par différence, en observant qu'il **disparaît** de la liste quand le dernier
+exemplaire est consommé.
+
+`tools/items.py` s'arrête à la première case dont le hash est nul — c'est la
+seule borne fiable, l'identifiant de tête ne valant l'index que sur une liste
+intacte.
+
+## `head.yw` : le résumé du menu de chargement
 
 ## Preuve par consommation
 
@@ -336,13 +389,13 @@ La quantite se confirme par difference : entre deux sauvegardes encadrant un
 `0x6B85C07A` passe de 8 à 7. C'est la confirmation directe que le 2ᵉ `u32` de la
 table est bien la quantité.
 
-Le même diff prouve que la table est **compactée** : une entrée qui tombe à zéro
+Le même diff prouve que la table se **compacte** : une entrée qui tombe à zéro
 disparaît et les suivantes glissent (trois y ont laissé la place d'un coup,
-quantités 3, 1 et 1). D'où le garde-fou `index == numéro d'emplacement`, et
-l'interdiction de lire un offset fixe.
+quantités 3, 1 et 1). C'est pourquoi il faut lire **par hash** et jamais à un
+offset fixe.
 
 Ce hash n'est ni celui de `item_text_fr`, ni un CRC32 du nom affiché : la table
-qui nomme les objets reste hors de l'archive.
+qui les nomme est `item_config` (voir plus bas).
 
 ## `head.yw` : le résumé du menu de chargement
 

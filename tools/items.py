@@ -25,20 +25,22 @@ STRIDE = 12
 
 
 def read_items(save: bytes) -> list[tuple[int, int, int]]:
-    """Rend (emplacement, hash, quantite) pour chaque case occupee."""
+    """Rend (emplacement, hash, quantite) pour chaque case occupee.
+
+    Le champ u16 de tete n'est pas l'index : c'est un identifiant stable, qui
+    ne vaut l'index que dans une sauvegarde jamais amputee. Mesure sur une
+    sauvegarde de 31 h : slot 36 -> id 37, slot 68 -> id 71, slot 70 -> id 76.
+    On s'arrete donc sur une case dont le hash est nul, jamais sur l'identifiant.
+    """
     items = []
     for slot in range(0x400):
         offset = BASE + slot * STRIDE
         if offset + STRIDE > len(save):
             break
-        index, following = struct.unpack_from("<HH", save, offset)
-        # un emplacement valide porte son propre numero et annonce le suivant ;
-        # sans ce garde-fou, le scan derape sur la structure d'apres.
-        if index != slot:
-            break
         ident, quantity = struct.unpack_from("<II", save, offset + 4)
-        if ident == 0 and quantity == 0:
-            continue
+        if ident == 0:
+            # une case sans hash marque la fin de la liste
+            break
         items.append((slot, ident, quantity))
     return items
 
