@@ -38,6 +38,7 @@ what `tools/validate.py` is for.
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table and the pool's hashes | ✅ |
 | 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 09 | [Legend seal](docs/09-legende.md) | the five legendary seals and their lists | ✅ |
+| 10 | [XQ32 scripts](docs/10-xq.md) | `XQ32`/`XSEQ` format, L5CC sections & bytecode | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
@@ -56,6 +57,7 @@ what `tools/validate.py` is for.
 | `tools/items.py` | Which items are in this save? |
 | `tools/medallium.py` | Enable Medallium entries in this save |
 | `tools/live_session.py` | Read FCRAM through Azahar's GDB stub, refusing addresses the exheader does not map |
+| `tools/xq.py` | Decompress and disassemble an `.xq` script (`XQ32` / `XSEQ`) |
 | `tools/validate.py` | Re-check `data/tables.json` against files you extracted |
 
 Data lives in `data/`: `addresses.yml` (the RAM address book, hand-editable) and
@@ -79,7 +81,7 @@ The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
 python -m unittest discover -s tests
-# Ran 138 tests in 0.06s
+# Ran 143 tests in 0.06s
 # OK (skipped=20)
 ```
 

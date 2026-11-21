@@ -38,6 +38,7 @@ c'est à ça que sert `tools/validate.py`.
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes et les hashes du pool | ✅ |
 | 08 | [Médallium](docs/08-medallium.md) | numérotation, mise en page, bits de sauvegarde | ✅ |
 | 09 | [Sceau légendaire](docs/09-legende.md) | les cinq sceaux et leurs listes | ✅ |
+| 10 | [Scripts `.xq`](docs/10-xq.md) | format `XQ32`/`XSEQ`, sections L5CC et bytecode | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
@@ -56,6 +57,7 @@ c'est à ça que sert `tools/validate.py`.
 | `tools/items.py` | Quels objets contient cette sauvegarde ? |
 | `tools/medallium.py` | Activer des entrées du Médallium dans cette sauvegarde |
 | `tools/live_session.py` | Lire la FCRAM par le stub GDB d'Azahar, en refusant les adresses que l'exheader ne mappe pas |
+| `tools/xq.py` | Décompresser et désassembler un script `.xq` (`XQ32` / `XSEQ`) |
 | `tools/validate.py` | Re-vérifier `data/tables.json` sur des fichiers que vous avez extraits |
 
 Les données sont dans `data/` : `addresses.yml` (le carnet d'adresses RAM,
@@ -81,7 +83,7 @@ images CfgBin en mémoire :
 
 ```bash
 python -m unittest discover -s tests
-# Ran 138 tests in 0.06s
+# Ran 143 tests in 0.06s
 # OK (skipped=20)
 ```
 

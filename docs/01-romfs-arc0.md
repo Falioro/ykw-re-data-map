@@ -116,7 +116,7 @@ Chaque table est précédée d'un en-tête 32 bits :
 
 ```
 u32 crc32    CRC32 standard (zlib) du nom de fichier
-u32 ?        inconnu [à confirmer]
+u32 name_off offset du nom dans le bloc de chaînes du dossier (26 469 / 27 828)
 u32 offset   relatif à la base des données (0x7CB78)
 u32 taille
 ```
