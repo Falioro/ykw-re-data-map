@@ -349,12 +349,15 @@ sauvegarde, CRC valide à chaque fois :
 | quantité d'un objet existant : 8 → 7 (riz) | 7 | **tient** |
 | nouvelle entrée à la suite de la liste (slot 71, identifiants inventés) | l'objet apparaît | **perdu** — le jeu réécrit sa liste |
 | recyclage d'un emplacement à quantité nulle : hash changé, quantité 99 | l'objet apparaît à 99 | **perdu** |
+| **remplacement du hash d'un emplacement actif** : Pièce rouge `0x9A89BF7C` → Pièce bleue `0x04ED2ADF` | `DISPO. 74` sous le nouveau nom | **tient** |
 
-Conclusion : le jeu reconstruit la **composition** de l'inventaire au chargement,
-et ne se fie au fichier que pour les **compteurs**. Donner un objet ne peut donc
-pas passer par une entrée ajoutée ou détournée ; il faut soit écrire en mémoire
-vivante, soit changer le hash d'un objet **réellement possédé** — piste non
-testée à ce jour.
+Conclusion : le jeu reconstruit la **composition** de l'inventaire au chargement
+et ne se fie au fichier que pour les **compteurs**. Il refuse une entrée ajoutée,
+et refuse aussi le recyclage d'un emplacement **mort** — dont les identifiants
+`num1`/`num2` ne sont plus actifs dans la table compactée. En revanche, changer
+le `item_id` d'un emplacement **actif** fonctionne : c'est le moyen le plus
+simple d'injecter un objet qu'on ne possède pas encore, au prix d'un emplacement
+sacrifié.
 
 ## La table des objets : `item_config`
 
@@ -380,8 +383,6 @@ exemplaire est consommé.
 seule borne fiable, l'identifiant de tête ne valant l'index que sur une liste
 intacte.
 
-## `head.yw` : le résumé du menu de chargement
-
 ## Preuve par consommation
 
 La quantite se confirme par difference : entre deux sauvegardes encadrant un
@@ -396,21 +397,6 @@ offset fixe.
 
 Ce hash n'est ni celui de `item_text_fr`, ni un CRC32 du nom affiché : la table
 qui les nomme est `item_config` (voir plus bas).
-
-### Ce qui tient à la sauvegarde (quantités vs composition)
-
-| Opération | Tient à la sauvegarde ? |
-|---|---|
-| Modifier la quantité d'un objet existant (riz `8 → 7`) | ✅ oui |
-| Changer le hash d'un emplacement « mort » (recyclage) | ❌ non — le jeu reconstruit sa liste |
-| **Changer le hash d'un emplacement actif (objet déjà possédé)** | **✅ oui** (`0x9A89BF7C` Pièce rouge → `0x04ED2ADF` Pièce bleue, `DISPO. 74` à l'écran) |
-
-Le jeu refuse donc le **recyclage d'un emplacement mort** (dont les identifiants
-internes `num1`/`num2` ne sont plus actifs dans la table compactée), mais
-**accepte le remplacement de `item_id` sur un emplacement déjà actif** : c'est
-le moyen le plus simple d'injecter un objet que l'on ne possède pas encore
-depuis la sauvegarde seule (sous réserve d'avoir au moins un emplacement actif
-à sacrifier et le hash cible).
 
 ## `head.yw` : le résumé du menu de chargement
 
