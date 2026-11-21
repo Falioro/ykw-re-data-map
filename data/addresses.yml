@@ -77,4 +77,4 @@ files:
     name: "Code exécuté, dumpé de la mémoire"
     address: "0x00100000-0x00400000"
     status: proven
-    evidence: "3 Mo ; recoupé à 0x288C38 ; NE PAS utiliser le .code de l'ExeFS"
+    evidence: "3 Mo ; recoupé à 0x288C38 ; le .code ExeFS concorde après correction du décalage LZSS dans tools/lzss.py"

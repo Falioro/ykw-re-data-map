@@ -75,6 +75,25 @@ class TestDecode(unittest.TestCase):
         with self.assertRaises(LZSSError):
             decompress(data)
 
+    def test_recopie_arriere(self):
+        """La recopie lit `out[o + offset]` avant de décrémenter `o`."""
+        # Tampon initial de 15 octets (delta=2) : les 3 derniers octets initiaux
+        # sont à [12..14], précédés de b"XYZ" en [9..11]? Non : on place b"XYZ"
+        # en queue du pied via delta=0? Plus simple : deux littéraux puis recopie.
+        # Ordre inversé du flux : dernier élément lu en premier = bit 7 (littéraux
+        # 'Z', 'Y', 'X'), puis bit 6.. = recopie de longueur 3 (0<<12) et
+        # segment.offset = 0 (offset effectif = 2) -> relit [o+2] avant o -= 1.
+        # Pour control=0x08 (0b0000_1000) : bits 7..4 = 0 (4 littéraux), bit 3 = 1.
+        # Payload lu de droite à gauche : 4 littéraux ('W','X','Y','Z' écrits en
+        # out[14]='W', out[13]='X', out[12]='Y', out[11]='Z'), puis 2 octets de
+        # segment (0x0000 -> len=3, offset=2). À o=11, o+offset=13 ('X'), puis
+        # o+offset=12 ('Y'), puis o+offset=11 ('Z') -> écrit 'X','Y','Z' à rebours
+        # aux indices 10, 9, 8 -> b"ZYXZYXW".
+        payload = struct.pack("<H", 0x0000) + b"ZYXW"
+        data = build(payload, 0x08, top=8, bottom=8 + len(payload) + 1, delta=3)
+        out = decompress(data)
+        self.assertEqual(out[-7:], b"ZYXZYXW")
+
 
 class TestRealRom(unittest.TestCase):
     """Décompression d'un vrai dump, si l'utilisateur en fournit un."""

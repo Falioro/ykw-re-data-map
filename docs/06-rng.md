@@ -1,6 +1,6 @@
-# 06 — Aléa : le LCG du jeu
+# 06 — Aléa : LCG et Xorshift128
 
-**Statut : ✅ pour le générateur ; ❌ pour le tirage de recrutement.**
+**Statut : ✅ LCG, Xorshift128 (recrutement et Bingo-kai) et appelants identifiés.**
 
 ## Le générateur
 
@@ -28,7 +28,7 @@ sans toucher au code.
 |---|---|
 | `0x00135174` | consommateur **par frame** (particules, bruit de fond) |
 | `0x00270268` | tirage dans un intervalle `[min, max]` |
-| `0x0047FC30` | jamais déclenché en combat **[à confirmer]** |
+| `0x0047FC30` | opcode aléatoire de l'interpréteur de scripts `.xq` (`0x0047FB80..0x0047FC7C`) — jamais déclenché en combat ordinaire |
 
 `0x00270268` implémente l'idiome classique :
 
@@ -353,3 +353,48 @@ Deux lectures possibles, et aucune n'est tranchee :
   seconde de graine, ce que les temps mesures rendent peu probable.
 
 C'est ecrit ici comme **desaccord ouvert**, pas comme un fait etabli.
+
+## Résolu : le second PRNG (Xorshift128) pour le recrutement et le Bingo-kai
+
+Le désassemblage du `.code` décompressé (après correction du décalage d'un
+octet dans `tools/lzss.py`) lève les deux inconnues d'un coup : le LCG
+`0x00303E68` n'est **pas** utilisé pour le recrutement ni pour le Bingo-kai.
+Le jeu utilise un **Xorshift128** à états de 16 octets `(x, y, z, w)` :
+
+- **`0x0029FC20(state)`** : avance un état Xorshift128 (`t = x ^ (x << 11);
+  t ^= t >> 8; nw = w ^ (w >> 19) ^ t; (x, y, z, w) → (y, z, w, nw)`) ;
+- **`0x0029FBDC(state, max_f)`** : même pas, puis retourne
+  `(float)(nw & 0x00FFFFFF) * (1.0f / 16777215.0f) * max_f` (`0x33800001`) ;
+- **`0x0028F714(canal, max)`** (`func_13`) : sélectionne l'état
+  `0x006297BC + canal × 16` en `.bss` et appelle `0x0029FBDC`.
+
+### 1. Recrutement (`IsDesireFriend`)
+
+`IsDesireFriend` (`0x004887D8`) appelle `0x0028F714(1, 10000 × n − 1)`, donc le
+**canal 1 (`0x006297CC`)** du Xorshift128 — ce qui explique pourquoi aucun tirage
+de recrutement n'apparaissait sur le LCG `0x00303E68`.
+
+### 2. Séquence du Bingo-kai (`0x0036F86C..0x0036F9DC`)
+
+Le Bingo-kai ne dépend ni du compteur `0x73CA` ni de l'horloge au chargement :
+**la section `0x0E` de la sauvegarde (`0x8470..0x8670`, 512 octets) stocke 32
+états Xorshift128 de 16 octets**, un par liste de `capsule_config.cfg.bin`
+(index `r5` = `0..16`, `0x8470 + 16 × r5`) :
+
+1. Lecture des 16 octets `(x, y, z, w)` du slot `r5` via `0x00483824` (depuis
+   `*(*0x005C7A70 + 0x10) + 4 + r5 × 16`) ;
+2. Somme des poids éligibles → `total_weight` (`100` pour une liste tirable) ;
+3. Tirage **`roll = (w % total_weight) + 1`** (`0x0029F504`) et sélection du
+   premier lot dont le poids cumulé est `≥ roll` ;
+4. Un pas Xorshift128 (`0x0029FC20`) et réécriture des 16 octets via
+   `0x00392144` — ce qui explique le « glissement de 12 octets » observé
+   auparavant dans la section `0x0E` (`(x, y, z, w) → (y, z, w, nw)`).
+
+**Preuve croisée sur `ywcmp/before.bin` → `after.bin`** : entre avant et après
+un tirage de pièce rouge (`0x9A89BF7C`, liste `0`, `+0x688` : `97 → 96`), le
+`slot 0` (`0x8470`) passe exactement de
+`[0x90d79b96, 0xc35b4a19, 0x784beee9, 0x5a2273bc]` à son successeur
+`[0xc35b4a19, 0x784beee9, 0x5a2273bc, 0x76055845]`, et
+`roll = (0x5a2273bc % 100) + 1 = 93` désigne dans la liste `0` le lot
+`0x78357682` → objet `0x144d2ed9`, exactement l'objet ajouté à `+0x6B4` dans
+`after.bin`.

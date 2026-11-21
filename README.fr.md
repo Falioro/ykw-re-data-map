@@ -34,10 +34,10 @@ c'est à ça que sert `tools/validate.py`.
 | 03 | [Tables](docs/03-tables.md) | capsule, paramètres, révisions de `chara_base`, rencontres | 🟡 |
 | 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` + `head.yw` : argent, inventaire, équipe | ✅ |
-| 06 | [Aléa](docs/06-rng.md) | LCG, tirages, instrumentation | 🟡 |
+| 06 | [Aléa](docs/06-rng.md) | LCG, Xorshift128, Bingo-kai et recrutement | ✅ |
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes et les hashes du pool | ✅ |
 | 08 | [Médallium](docs/08-medallium.md) | numérotation, mise en page, bits de sauvegarde | ✅ |
-| 09 | [Sceau légendaire](docs/09-legende.md) | les cinq sceaux et leurs listes | 🟡 |
+| 09 | [Sceau légendaire](docs/09-legende.md) | les cinq sceaux et leurs listes | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu

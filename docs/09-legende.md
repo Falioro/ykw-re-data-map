@@ -1,7 +1,7 @@
 # 09 — Le sceau légendaire (`legend_config`)
 
-> **État : 🟡** — la table et les cinq sceaux sont décodés et vérifiés à l'écran ;
-> la sémantique des drapeaux par entrée reste `[à confirmer]`.
+> **État : ✅** — la table, les cinq sceaux et la sémantique des drapeaux sont
+> décodés et vérifiés à l'écran.
 
 ## Le fichier
 
@@ -101,29 +101,41 @@ est référencé par ses deux numéros d'emplacement, pas par son hash.
 C'est la validation croisée de trois choses à la fois : la table des sceaux, le
 format des entrées de sauvegarde, et l'identifiant `+0x14` comme clé d'espèce.
 
-## Ce qui reste ouvert
+## Confirmé en jeu : les drapeaux révèlent ou masquent l'indice (`???`)
 
-**La sémantique des drapeaux `0/1`.** Leur répartition ne ressemble pas à un
-simple « requis / facultatif » :
+Le drapeau `0/1` par exigence commande la **visibilité sur la page du sceau**
+avant obtention du Yo-kai :
+
+- **`1`** : l'exigence est **révélée d'avance** — le nom et l'icône de tribu
+  s'affichent sur le bouton violet (écran du haut) et le médaillon de tribu
+  s'allume sur le sceau (écran tactile), même si le Yo-kai n'a jamais été
+  rencontré ;
+- **`0`** : l'exigence reste **cachée (`???`)** et son cercle reste noir sur
+  l'écran tactile tant que le Yo-kai n'est pas obtenu/vu.
+
+Répartition d'origine dans `legend_config.cfg.bin` :
 
 | Sceau | Drapeaux à 1 |
 |---|---|
-| 0 | les 8 |
-| 1 | 2 (Komaous, Komajiro) |
-| 2 | 3 (Corniot, Délujien, Misterbide) |
-| 3 | 4 (Granpapéti, Nimpégase, Castelius Max, Hyprapillon) |
-| 4 | aucun |
+| 0 | les 8 (`[1, 1, 1, 1, 1, 1, 1, 1]`) |
+| 1 | 2 (`[1, 0, 0, 0, 0, 0, 0, 1]` : Komaous, Komajiro) |
+| 2 | 3 (`[1, 0, 1, 0, 0, 0, 1, 0]` : Corniot, Délujien, Misterbide) |
+| 3 | 5 (`[1, 0, 1, 1, 1, 0, 1, 0]` : Granpapéti, Nimpégase, Castelius Max, Hyprapillon, Timidémon) |
+| 4 | aucun (`[0, 0, 0, 0, 0, 0, 0, 0]`) |
 
-Deux hypothèses tiennent pour l'instant :
+### Preuve par patch LayeredFS (21/11)
 
-- **H1 — « cette exigence est réellement vérifiée »** : le sceau 0 demanderait
-  les huit, le sceau 1 seulement les deux Komason, et le sceau 4 serait débloqué
-  autrement. Cohérent avec le fait que le sceau 0 est celui que le joueur voit
-  en premier, avec ses huit cases pleines.
-- **H2 — « variante à exiger »** : le drapeau distinguerait, dans une paire
-  d'évolutions, laquelle est demandée.
+Patch posé sur `yw1_a.fa` en LayeredFS (`legend_config.cfg.bin` à
+`0x20363674`), vérifié en jeu dans la même session sur `game1.yw` (Shogunyan
+déjà débloqué, Komajiro et Corniot possédés) :
 
-**Test qui tranche** : patcher `legend_config` pour mettre les huit drapeaux du
-sceau 0 à `0`, puis regarder l'écran du sceau. Si les huit cases se vident ou
-refusent la validation, H1 est bonne ; si rien ne change, les drapeaux ne sont
-pas des exigences.
+| Sceau | Modification | Résultat observé à l'écran |
+|---|---|---|
+| **0 (Shogunyan)** | 8 drapeaux `1 → 0` | Aucun changement : le sceau déjà débloqué reste complet et actif |
+| **1 (Komashura)** | 8 drapeaux passés à `1` | Les 6 Yo-kai non possédés auparavant à `0` (`Feulion`, `Kyubi`, `Lama Laya`, `Etna Magma`, `Donjouant`, `Vibrilion`) affichent désormais leur nom sur les boutons violets ; `Komajiro` reste jaune |
+| **2 (Cabotin)** | non modifié (`[1, 0, 1, 0, 0, 0, 1, 0]`, témoin) | `Corniot` (jaune, possédé), `Délujien` et `Misterbide` (violets, `flag=1`) affichent leur nom et leur icône ; les 5 entrées à `0` restent `???` avec des cercles noirs sur l'écran tactile |
+
+Les deux hypothèses précédentes — **H1** (« exigence vérifiée au déblocage ») et
+**H2** (« variante d'évolution à exiger ») — sont donc **réfutées** : le
+drapeau pilote uniquement l'affichage en clair ou en `???` des indices du
+Médallium légendaire.

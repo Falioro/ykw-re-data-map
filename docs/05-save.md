@@ -69,7 +69,7 @@ Sur `game1` déchiffré, cela donne **19 sections**, toutes refermées à l'octe
 | `0x0077A8` | `0x0B` | 2 924 | `0x00831C` | flags de carte, coffres |
 | `0x008320` | `0x0C` | 236 | `0x008414` | progression secondaire |
 | `0x008418` | `0x0D` | 68 | `0x008464` | compteurs de partie |
-| `0x008468` | `0x0E` | 512 | `0x008670` | file de hashes récents |
+| `0x008468` | `0x0E` | 512 | `0x008670` | 32 états Xorshift128 (16 o chacun, Bingo-kai) |
 | `0x008674` | `0x0F` | 4 004 | `0x009620` | événements, quêtes |
 | `0x009624` | `0x10` | 160 | `0x0096CC` | réglages, StreetPass |
 
@@ -207,8 +207,8 @@ une valeur qu'on peut changer.
 
 ## Ce qui reste
 
-- le contenu des sections `0x0B` (flags de carte), `0x0E` (file de hashes) et
-  `0x0F` (événements) : on sait où, pas quoi ;
+- le contenu des sections `0x0B` (flags de carte) et `0x0F` (événements) : on
+  sait où, pas quoi ;
 - le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
   un bit, mais l'ordre des emplacements n'est pas l'ordre du Médallium.
 
@@ -396,6 +396,21 @@ offset fixe.
 
 Ce hash n'est ni celui de `item_text_fr`, ni un CRC32 du nom affiché : la table
 qui les nomme est `item_config` (voir plus bas).
+
+### Ce qui tient à la sauvegarde (quantités vs composition)
+
+| Opération | Tient à la sauvegarde ? |
+|---|---|
+| Modifier la quantité d'un objet existant (riz `8 → 7`) | ✅ oui |
+| Changer le hash d'un emplacement « mort » (recyclage) | ❌ non — le jeu reconstruit sa liste |
+| **Changer le hash d'un emplacement actif (objet déjà possédé)** | **✅ oui** (`0x9A89BF7C` Pièce rouge → `0x04ED2ADF` Pièce bleue, `DISPO. 74` à l'écran) |
+
+Le jeu refuse donc le **recyclage d'un emplacement mort** (dont les identifiants
+internes `num1`/`num2` ne sont plus actifs dans la table compactée), mais
+**accepte le remplacement de `item_id` sur un emplacement déjà actif** : c'est
+le moyen le plus simple d'injecter un objet que l'on ne possède pas encore
+depuis la sauvegarde seule (sous réserve d'avoir au moins un emplacement actif
+à sacrifier et le hash cible).
 
 ## `head.yw` : le résumé du menu de chargement
 

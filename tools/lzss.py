@@ -83,8 +83,9 @@ def decompress(data: bytes) -> bytes:
                 for _ in range(length):
                     if o + offset >= dec_size:
                         raise LZSSError(f"recopie hors tampon : {o + offset} >= {dec_size}")
+                    byte = out[o + offset]
                     o -= 1
-                    out[o] = out[o + offset]
+                    out[o] = byte
             else:
                 if o < 1:
                     raise LZSSError("littéral hors tampon")

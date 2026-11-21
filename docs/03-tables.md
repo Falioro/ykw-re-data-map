@@ -309,11 +309,20 @@ Seule la **partition boss / jouable** est mesurée ; les noms restent
 alimentaire portés par la base et non par `chara_param`.
 
 > **Ces indices sont ceux de la `0.02d`.** Dans la `0.04j` — la révision que le
-> jeu lit réellement — un champ s'intercale avant le rang, qui passe au
-> **champ 11**. Le **champ 12** y a depuis été mesuré : c'est la **rareté**, le
-> badge `RARE`, prouvé par un patch d'un octet (voir [08](08-medallium.md)), et
-> non la « seconde catégorie de nourriture ». Les noms de ce tableau restent
-> donc des hypothèses valables pour la seule `0.02d`.
+> jeu lit réellement — les champs identifiés par patch LayeredFS (21/11) sont
+> les suivants :
+>
+> | Champ (`0.04j`) | Rôle | Preuve |
+> |---|---|---|
+> | `11` | **rang** (`0=E … 5=S`) | patch d'un octet sur Jibanyan (`0.04j`) |
+> | `12` | **badge `RARE`** (`0`/`1`, 53 espèces) | patch `0 → 1` ([08](08-medallium.md)) |
+> | `13` | **badge `LÉGENDAIRE`** (`0`/`1`, `214..218`, écrase `12`) | patchs sur Woko, Samoumouraï et Shogunyan ([08](08-medallium.md)) |
+> | `14`, `15` | emplacement `0..22` / page `0..10` du Médallium **[à confirmer]** | 244 paires `(15, 14)` non nulles uniques sans doublon |
+> | `16` | **nourriture préférée** (`1..14`, `1` = Boules de riz, `14` = Barre choc) | patch `14 → 1` sur Shogunyan (`Aime` change sur la fiche Yo-kai) |
+> | `17` | seconde catégorie de nourriture (détestée ?) **[à confirmer]** | 11 valeurs non nulles `1..14` comme le champ 16 |
+>
+> Les noms du tableau `0.02d` ci-dessus restent donc des hypothèses valables
+> pour la seule `0.02d`.
 
 **Ce qui n'est pas trouvé : les `flags`.** La description — `flags & 0x10`,
 `(flags & 0xf) == 5`, `flags & 0x20` — n'a **aucun support** après cinq

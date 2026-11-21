@@ -140,23 +140,34 @@ patches d'un octet suivis d'une lecture à l'écran :
 |---|---|---|
 | champ 11 : `0 → 3` (N° 090) | **B** | aucun |
 | champ 12 : `0 → 1`, rang laissé à 0 | **E** | **`RARE`** |
+| champ 13 : `0 → 1` (N° 001 Woko) | **E** | **`LÉGENDAIRE`** |
+| champ 13 : `0 → 1` avec `champ 12 = 1` (N° 006 Samoumouraï) | **B** | **`LÉGENDAIRE`** *(l'emporte sur `RARE`)* |
+| champ 13 : `1 → 0` (N° 214 Shogunyan) | **S** | aucun |
 
-Les trois familles de cadres (`nml` gris, `rare` magenta, `lege` doré) restent,
-elles, partiellement expliquées : le champ 12 ne prend que deux valeurs, donc le
-cadre **doré** vient d'autre chose **[à confirmer]** — un boss, une liste
-externe, ou une autre table.
+Le **champ 13** de `CHARA_BASE_YOKAI_INFO` (`0.04j`) est donc le drapeau du
+badge **`LÉGENDAIRE`** (`0` = non, `1` = `LÉGENDAIRE` ; exactement 5 espèces
+sur 340 : numéros `214..218`), et quand les champs 12 et 13 valent tous deux
+`1`, `LÉGENDAIRE` l'emporte sur `RARE` sur la fiche.
+
+En revanche, ce champ 13 ne pilote **pas** le cadre **doré** (`y_medal_lege`)
+de l'icône de médaillon dans la grille du Médallium : Woko et Samoumouraï
+conservent leur cadre normal, et Shogunyan ne perd pas le sien. Les trois
+familles de cadres (`nml` gris, `rare` magenta, `lege` doré) viennent donc
+d'autre chose **[à confirmer]** — un boss, une liste externe, ou un autre
+champ/fichier.
 
 ## Ce qui reste ouvert
 
-1. **Le cadre doré (`lege`).** La rareté est réglée : c'est le champ 12 de
-   `0.04j` (`0` normale, `1` `RARE`, 53 espèces), indépendant du rang, prouvé
-   par deux patches d'un octet. Les pistes éliminées avant cela restent vraies
-   et sont gardées : aucune occurrence des noms `y_medal_*` ni des CRC32 des 24
-   chemins dans le code ; aucun champ à trois valeurs dans `chara_param` ; ni
-   champs 7/8 de `CHARA_BASE_YOKAI_INFO` (deux exceptions seulement, dont le
-   n° 0) ; aucune table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un XPCK
-   d'images. Reste à trouver ce qui produit le cadre **doré** : le champ 12 ne
-   prend que deux valeurs, donc ce n'est pas lui.
+1. **Le cadre doré (`lege`).** Les badges de fiche sont réglés (`champ 12` =
+   `RARE` sur 53 espèces, `champ 13` = `LÉGENDAIRE` sur `214..218` et
+   prioritaire sur `12`, prouvés par patchs LayeredFS), mais le cadre doré
+   autour de l'icône de médaille dans la grille n'est commandé ni par `12` ni
+   par `13`. Les pistes éliminées avant cela restent vraies et sont gardées :
+   aucune occurrence des noms `y_medal_*` ni des CRC32 des 24 chemins dans le
+   code ; aucun champ à trois valeurs dans `chara_param` ; ni champs 7/8 de
+   `CHARA_BASE_YOKAI_INFO` (deux exceptions seulement, dont le n° 0) ; aucune
+   table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un XPCK d'images.
+   Reste à trouver ce qui sélectionne `nml` / `rare` / `lege` sur la grille.
 2. Le stockage du marqueur `NOUV.` : ce n'est **pas** un champ de bits par
    numéro — une recherche exhaustive sur toutes les bases de 31 octets de la
    sauvegarde ne trouve aucune zone où les trois entrées obtenues ce soir

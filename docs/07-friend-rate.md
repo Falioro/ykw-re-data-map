@@ -240,6 +240,9 @@ int n = rate->denominator;
 return func_13(1, n * 10000 - 1) < bonus * n + base_chance * 10000;
 ```
 
+(`func_13` est à `0x0028F714` : `bl 0x28F714` depuis `0x004887D8`, et tire sur
+le **canal `1` (`0x006297CC`)** du Xorshift128 — voir [06](06-rng.md).)
+
 Six des huit constantes de cette fonction sont présentes dans le code
 décompressé. Le pool littéral à `0x388804` les aligne :
 
