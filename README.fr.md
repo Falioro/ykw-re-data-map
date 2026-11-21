@@ -17,7 +17,7 @@ Chaque affirmation porte son **offset** (dans un fichier) ou son **adresse**
 | Support | `.3ds` (CCI/NCSD), 1,24 Go, **non chiffrée** |
 | Product code | `CTR-P-AYWP` |
 | Title ID | `0004000000167800` |
-| Émulateur | Azahar 2126.2, stub GDB intégré (`-g 4003`) |
+| Émulateur | Azahar 2126.2, stub GDB intégré (`-g 24689`) |
 | Débogueur | `arm-none-eabi-gdb` 14.2 |
 
 Tout ce qui est publié ici a été mesuré sur **cette** version. Sur US/JP la
@@ -47,7 +47,7 @@ c'est à ça que sert `tools/validate.py`.
 | Script | Question |
 |---|---|
 | `tools/cfgbin.py` | Comment est fait un `.cfg.bin` ? En-tête, parcours des nœuds, `nombre × pas`, pied T2b — bibliothèque utilisée par les autres scripts, sans ligne de commande |
-| `tools/lzss.py` | Décompresser le `.code` d'ExeFS (le LZSS à rebours que le loader applique) |
+| `tools/lzss.py` | Décompresser le `.code` d'ExeFS (le LZSS à rebours que le loader applique) ; la sortie est vérifiée contre un dump de la mémoire (**0 octet d'écart sur 3 934 184**) |
 | `tools/arc0_extract.py` | Extraire un fichier nommé de l'archive `yw1_a.fa` |
 | `tools/capsule.py` | Quelles sont les listes de lots du Bingo-kai et leurs poids ? |
 | `tools/friend_rate.py` | Quelles sont les neuf classes de recrutement de `chara_param` ? |
@@ -81,7 +81,7 @@ images CfgBin en mémoire :
 
 ```bash
 python -m unittest discover -s tests
-# Ran 137 tests in 0.06s
+# Ran 138 tests in 0.06s
 # OK (skipped=20)
 ```
 
@@ -125,7 +125,7 @@ python tools/arc0_extract.py --archive yw1_a.fa --index arc0_index.txt \
     --name chara_param_0.01.cfg.bin
 ```
 
-**La mémoire pendant que le jeu tourne.** Lancer Azahar avec `-g 4003` **et**
+**La mémoire pendant que le jeu tourne.** Lancer Azahar avec `-g 24689` **et**
 cocher *Debugging → Enable GDB stub* (`-g` ne fait que fixer le port) :
 
 ```bash
@@ -163,7 +163,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 137 tests, 20 ignorés
+python -m unittest discover -s tests -v          # 138 tests, 20 ignorés
 YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
     python -m unittest discover -s tests -v      # tout s'exécute
 ```

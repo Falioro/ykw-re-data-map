@@ -17,7 +17,7 @@ memory). Anything unproven is marked `[to confirm]`.
 | Medium | `.3ds` (CCI/NCSD), 1.24 GB, **unencrypted** |
 | Product code | `CTR-P-AYWP` |
 | Title ID | `0004000000167800` |
-| Emulator | Azahar 2126.2, built-in GDB stub (`-g 4003`) |
+| Emulator | Azahar 2126.2, built-in GDB stub (`-g 24689`) |
 | Debugger | `arm-none-eabi-gdb` 14.2 |
 
 Everything published here was measured on **this** release. On US/JP the
@@ -47,7 +47,7 @@ what `tools/validate.py` is for.
 | Script | Question |
 |---|---|
 | `tools/cfgbin.py` | How is a `.cfg.bin` laid out? Header, node walking, `count × stride`, T2b footer — used by the other scripts as a library, no CLI |
-| `tools/lzss.py` | Decompress the ExeFS `.code` (the backwards LZSS the loader applies) |
+| `tools/lzss.py` | Decompress the ExeFS `.code` (the backwards LZSS the loader applies); its output is checked against a RAM dump (**0 bytes off over 3,934,184**) |
 | `tools/arc0_extract.py` | Pull one named file out of the `yw1_a.fa` archive |
 | `tools/capsule.py` | What are the Crank-a-kai prize lists and their weights? |
 | `tools/friend_rate.py` | What are the nine recruitment classes of `chara_param`? |
@@ -79,7 +79,7 @@ The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
 python -m unittest discover -s tests
-# Ran 137 tests in 0.06s
+# Ran 138 tests in 0.06s
 # OK (skipped=20)
 ```
 
@@ -124,7 +124,7 @@ python tools/arc0_extract.py --archive yw1_a.fa --index arc0_index.txt \
     --name chara_param_0.01.cfg.bin
 ```
 
-**Memory while the game runs.** Start Azahar with `-g 4003` *and* enable
+**Memory while the game runs.** Start Azahar with `-g 24689` *and* enable
 *Debugging → Enable GDB stub* (`-g` only sets the port):
 
 ```bash
@@ -162,7 +162,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 137 tests, 20 skip
+python -m unittest discover -s tests -v          # 138 tests, 20 skip
 YKW_DATA=/path/to/extracted YKW_CODE=/path/to/code.bin \
     python -m unittest discover -s tests -v      # everything runs
 ```
