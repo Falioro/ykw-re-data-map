@@ -422,3 +422,30 @@ lignes concernées. La phrase est retirée de [03](03-tables.md) en tant que fai
 **La leçon.** Une affirmation sans adresse n'est pas une mesure. Celle-ci a coûté
 quatre recherches négatives parce qu'elle n'avait jamais été rattachée à une
 instruction.
+
+## Le décalage d'un octet dans LZSS (21/11)
+
+`tools/lzss.py` lisait `out[o + offset]` **après** avoir décrémenté `o`, donc un
+cran trop bas dans la recopie arrière. Le `.code` produit était faux, et le
+désassemblage qui en sortait était du bruit plausible : des prologues `push`,
+des appels, des tables — assez pour qu'on y cherche des motifs pendant des
+jours sans jamais les trouver.
+
+Le correctif est d'une ligne, et c'est la **vérification contre la mémoire** qui
+tranche, pas le test unitaire :
+
+| Décompression | Octets différents du dump RAM (`0x00100000` + offset, 3 934 184 o) |
+|---|---|
+| ancienne | **2 882 372** — 73,26 % |
+| corrigée | **0** |
+
+Le fichier de travail `code_decompressed.bin`, lui, datait du 11/11, **avant**
+l'introduction du bug : il est identique à la décompression corrigée, SHA-256
+`a11cfda1…`. Les analyses statiques faites dessus restent donc valables — et
+celles qui auraient été refaites après le bug auraient été fausses sans que rien
+ne le signale.
+
+**La leçon.** Un test unitaire écrit d'après l'implémentation prouve seulement
+que l'implémentation est cohérente avec elle-même. Seule une comparaison avec la
+mémoire de la console dit que le décodeur a raison — et cette comparaison doit
+être faite **au moment où le décodeur est écrit**, pas trois semaines après.
