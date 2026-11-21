@@ -1,8 +1,9 @@
 # 08 — Le Médallium
 
-**Statut : ✅ structure et emplacement** — la numérotation, la mise en page, le
-champ de bits de sauvegarde et la source du rang sont mesurés. Restent ouverts
-les textes (biographie, talent), la rareté du cadre et le marqueur `NOUV.`.
+**Statut : ✅ complet sur la logique d'affichage et de sauvegarde** — la
+numérotation, la mise en page, les trois champs de bits de sauvegarde (`Vu`,
+`Obtenu`, `NOUV.`), la source des rangs/badges et celle des cadres de grille sont
+vérifiés dans le binaire.
 
 ## Numérotation
 
@@ -128,8 +129,9 @@ remonter à l'offset de l'entrée par `offset = position − 0xA330 − arbre`.
 |---|---|
 | `data/menu/mm_medal_d00_<lang>.xa` | interface du Médallium, une par langue (~240 Ko) |
 | `data/menu/mm_medal_u00_<lang>_f.xa` | variante « u00 » |
-| `data/menu/img/y_medal_{nml,rare,lege}01..08.xi` | cadres de médaillon : **normal, rare, légendaire** par tribu |
-| `data/menu/img/y_medal_bg.xi` | fond |
+| `data/menu/face_icon/face_icon.xi` | planche `1024 × 512` (`RGBA4444` tuilé `8 × 8`) des icônes de grille `44 × 44` px **avec leur cadre pré-rendu** |
+| `data/menu/img/y_medal_{nml,rare,lege}01..08.xi` | grands cadres de médaille (normal, rare, légendaire par tribu), utilisés par `win_fr.xa` (`016.pbi`, `#youkai_get 0`) |
+| `data/menu/img/y_medal_bg.xi` | fond (`0x736751F2`, appelé dans `DictionaryMenu_LegendPageIconSetup`) |
 
 La **rareté** affichée en badge est le **champ 12** de
 `CHARA_BASE_YOKAI_INFO` dans `chara_base_0.04j` : `0` = normale, `1` = `RARE`
@@ -149,27 +151,42 @@ badge **`LÉGENDAIRE`** (`0` = non, `1` = `LÉGENDAIRE` ; exactement 5 espèces
 sur 340 : numéros `214..218`), et quand les champs 12 et 13 valent tous deux
 `1`, `LÉGENDAIRE` l'emporte sur `RARE` sur la fiche.
 
-En revanche, ce champ 13 ne pilote **pas** le cadre **doré** (`y_medal_lege`)
-de l'icône de médaillon dans la grille du Médallium : Woko et Samoumouraï
-conservent leur cadre normal, et Shogunyan ne perd pas le sien. Les trois
-familles de cadres (`nml` gris, `rare` magenta, `lege` doré) viennent donc
-d'autre chose **[à confirmer]** — un boss, une liste externe, ou un autre
-champ/fichier.
+En revanche, ce champ 13 ne pilote **pas** le cadre doré/irisé de l'icône de
+médaillon dans la grille du Médallium : Woko et Samoumouraï conservent leur
+cadre normal, et Shogunyan ne perd pas le sien. Le code (`DictionaryMenu_001e.xq`,
+`DictionaryMenu_IconUpdate` → `cmd_2110(2600, …, 'mm_res_face_icon', …, 44f,
+53.7778f, 51.3333f)` → `0x003AA36C`, ainsi que `0x003A94C8`) ne superpose aucun
+cadre sur la grille : il découpe directement la tuile
+`(champ 14 × 44, champ 15 × 44)` dans `data/menu/face_icon/face_icon.xi`
+(`(22, 10)` pour le `?` inconnu). Inspection directe de l'image : le bord
+gris (normal, ex. `(0, 0)`), doré (rare, ex. `(2, 0)`, `(5, 0)`) ou blanc-irisé
+(légendaire, ex. `(6, 9)` Shogunyan, `(7, 9)` Komashura) est **dessiné dans la
+planche `face_icon.xi` elle-même**.
 
-## Ce qui reste ouvert
+> **Les deux représentations des champs 14 à 17.** Dans le **fichier**
+> (`CHARA_BASE_YOKAI_INFO`, entrées de 108 o), ce sont des `u32` à
+> `+0x0C + 4 × k` — donc `+0x44` (champ 14), `+0x48` (15), `+0x4C` (16),
+> `+0x50` (17) pour la `0.04j`. Mesuré : champ 14 sur `0..22`, 15 sur `0..10`,
+> 16 et 17 sur `0..14`. Les `+0x1C`, `+0x1D`, `+0x1E` et `+0x1F` cités plus haut
+> sont les **octets correspondants dans la structure runtime compacte** que lit
+> `0x003B762C` — pas les offsets du fichier.
 
-1. **Le cadre doré (`lege`).** Les badges de fiche sont réglés (`champ 12` =
-   `RARE` sur 53 espèces, `champ 13` = `LÉGENDAIRE` sur `214..218` et
-   prioritaire sur `12`, prouvés par patchs LayeredFS), mais le cadre doré
-   autour de l'icône de médaille dans la grille n'est commandé ni par `12` ni
-   par `13`. Les pistes éliminées avant cela restent vraies et sont gardées :
-   aucune occurrence des noms `y_medal_*` ni des CRC32 des 24 chemins dans le
-   code ; aucun champ à trois valeurs dans `chara_param` ; ni champs 7/8 de
-   `CHARA_BASE_YOKAI_INFO` (deux exceptions seulement, dont le n° 0) ; aucune
-   table de 246 octets dans `mm_medal_d00_fr.xa`, qui est un XPCK d'images.
-   Reste à trouver ce qui sélectionne `nml` / `rare` / `lege` sur la grille.
-2. Le stockage du marqueur `NOUV.` : ce n'est **pas** un champ de bits par
-   numéro — une recherche exhaustive sur toutes les bases de 31 octets de la
-   sauvegarde ne trouve aucune zone où les trois entrées obtenues ce soir
-   (`7`, `141`, `169`) seraient seules allumées. Piste suivante : un tableau
-   d'indices, ou un bit par *ligne* plutôt que par numéro.
+## Marqueur `NOUV.` (`0x04FC`)
+
+La sauvegarde porte trois champs de bits consécutifs de 32 octets en section
+`0x01` (base RAM `0x005C7A38`), lus et écrits sur les mêmes indices de
+Médallium (`0..245`) :
+
+| Offset déchiffré | Champ RAM | Rôle | Accesseurs dans `code.bin` |
+|---|---|---|---|
+| `0x04BC..0x04DB` | `+0x404` | **Vu** | lecture `0x00294188`, écriture `0x003AE394`, `0x003AE4E8`, `0x00400C10` |
+| `0x04DC..0x04FB` | `+0x424` | **Obtenu** | lecture `0x00291D24`, écriture `0x003AE394` |
+| `0x04FC..0x051B` | `+0x444` | **Marqueur `NOUV.`** | lecture `0x0029172C` (`DictionaryMenu_NewUpdate` = `cmd_2110(2608)` → `0x003AB1B4`), écriture `0x00372C60` (`cmd_14014` → `0x003EA87C`) |
+
+Sur la sauvegarde de référence, `0x04FC` porte **123 bits à 1** (sous-ensemble
+des 134 bits `Vu` de `0x04BC`). C'est pourquoi la recherche sur les trois seules
+espèces obtenues (`7, 141, 169`) l'avait écarté : **`NOUV.` est armé dès qu'une
+espèce est vue pour la première fois ou obtenue pour la première fois**
+(`0x003AE394`, `0x003AE4E8`, `0x00400C10`), et **effacé au survol/sélection**
+dans `DictionaryMenu_Select` et `MenuList_InfoUpdate` (`DictionaryMenu_001e.xq`,
+via `cmd_14014(2, id, 0)`).

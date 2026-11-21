@@ -83,12 +83,12 @@ Le conteneur principal, **546 Mo**, rangé dans le RomFS.
 
 ```
 0x00  "ARC0"
-0x04  0x48          taille de l'en-tête
-0x08  0x5784        22404
+0x04  0x48          offset de la table des dossiers
+0x08  0x5784        offset de la table de hachages des dossiers (`22 404`)
 0x0C  0x6E80        offset de la table des entrées
 0x10  0x5E894       offset de la table des noms
-0x14  0x7CB78       offset des données de fichiers
-0x1C  0x6CB4        27828  nombre d'entrées
+0x14  0x7CB78       offset des données de fichiers (`DATA_BASE`)
+0x1C  0x6CB4        27 828  nombre d'entrées
 ```
 
 ### Compression L5CC
@@ -99,32 +99,54 @@ Chaque table est précédée d'un en-tête 32 bits :
   `4` RLE, `5` zlib ;
 - bits 3–31 : taille décompressée.
 
-| Table | Méthode | Compressé | Décompressé |
-|---|---|---|---|
-| Répertoires | Huffman 8 bits | 22 328 | 29 420 |
-| Entrées | Huffman 8 bits | 358 928 | 445 248 = 27 828 × 16 |
-| Noms | LZ10 | 123 616 | 702 479 |
+| Table | Plage dans `yw1_a.fa` | Méthode | Bloc L5CC (données) | Décompressé |
+|---|---|---|---|---|
+| Dossiers | `0x48..0x5784` | Huffman 8 bits (`3`) | 22 332 o (`22 328`) | 29 420 = 1 471 × 20 |
+| Hachages dossiers | `0x5784..0x6E80` | brut (`0`) | 5 884 o (`5 880`) | 5 880 = 1 470 × 4 |
+| Entrées | `0x6E80..0x5E894` | Huffman 8 bits (`3`) | 358 932 o (`358 928`) | 445 248 = 27 828 × 16 |
+| Noms | `0x5E894..0x7CB78` | LZ10 (`1`) | 123 620 o (`123 616`) | 702 479 (CP932) |
 
 > Cross-check : `runtime/src/level5.cpp` de
 > [Clockwork](https://github.com/watchmakerers/clockwork) implémente les mêmes
-> méthodes `0` à `4`, et décompresse les trois tables une par une au chargement
-> de l'archive. La méthode `5` (zlib) n'apparaît pas dans ce fichier.
+> méthodes `0` à `4`, et décompresse les tables une par une au chargement de
+> l'archive (`tools/xq.py::decompress_l5` décode les quatre sans erreur). La
+> méthode `5` (zlib) n'apparaît pas dans ce fichier.
 
-### Entrées de fichiers
+### Dossiers (20 octets)
 
-16 octets, dans l'ordre :
+`1 471` entrées de 20 octets (`<IHHHHII`) :
 
 ```
-u32 crc32    CRC32 standard (zlib) du nom de fichier
-u32 name_off offset du nom dans le bloc de chaînes du dossier (26 469 / 27 828)
-u32 offset   relatif à la base des données (0x7CB78)
+u32 dir_crc      CRC32 (zlib) du nom de dossier, ou 0xFFFFFFFF pour la racine ""
+u16 child_start  premier sous-dossier
+u16 child_cnt    nombre de sous-dossiers
+u16 first_file   indice du premier fichier dans `entries`
+u16 file_cnt     nombre de fichiers dans ce dossier
+u32 fnames_off   base des noms de fichiers du dossier dans `names`
+u32 dname_off    offset du nom de dossier dans `names` (`0` = "")
+```
+
+Les `1 470` premiers dossiers (`0..1469`) ont tous un `dir_crc` exact
+(`1 470 / 1 470`). L'entrée `1 470` porte `dir_crc = 0xFFFFFFFF`, `dname_off = 0`
+(`""`), `first_file = 0`, `file_cnt = 1`, `fnames_off = 1` : c'est la **racine**,
+qui référence `entries[0]` (`fix.xr`, `57 888` o à `0x7CB78`).
+
+### Entrées de fichiers (16 octets)
+
+```
+u32 crc32    CRC32 standard (zlib) du nom de fichier seul (`fname`)
+u32 name_off offset relatif à `dir[d].fnames_off` dans `names`
+u32 offset   relatif à la base des données (`0x7CB78`)
 u32 taille
 ```
 
 ### Noms
 
-Suite de chaînes ASCII terminées par `00`. Un nom finissant par `/` est un
-dossier ; les fichiers suivants en héritent jusqu'au prochain dossier.
+Chaînes CP932/ASCII terminées par `00` : d'abord les noms de dossiers (`…/`),
+suivis des noms de fichiers du dossier courant depuis `fnames_off`. Ignorer la
+table des dossiers et lire `name_off` séquentiellement ne résolvait que
+`26 469 / 27 828` chemins (avec `819` doublons) ; avec `dir[d].fnames_off +
+entry.name_off`, tous les noms tombent juste.
 
 > **Piège** : les offsets sont relatifs à `dataOffset` (`0x7CB78`).
 > `data[offset:offset+size]` donne des données fausses ; il faut
@@ -132,8 +154,9 @@ dossier ; les fichiers suivants en héritent jusqu'au prochain dossier.
 
 ### Résultat
 
-**27 828 fichiers, 100 % des CRC appariés** — c'est la validation du parseur :
-si un seul nom ne tombe pas sur son CRC, la lecture des noms est décalée.
+**27 828 / 27 828 fichiers, 100 % des CRC appariés (`1 470 / 1 470` dossiers +
+`27 828 / 27 828` fichiers)** — reconstruits de façon autonome par
+`tools/arc0_extract.py --archive yw1_a.fa` sans index externe.
 
 ```
 data/   26 493   (res 11 283, txt 7 220, menu 3 304, character 1 514,
@@ -176,12 +199,13 @@ C'est la cause des extractions cassées qui ont coûté une session entière :
 faisait 0, et `yokaispot_common` contenait en réalité un fragment de la `0.02`.
 Les noms, eux, venaient bien de la table ; ce sont les offsets qui étaient faux.
 
-L'outil qui applique cette règle : `tools/arc0_extract.py`.
+L'outil qui applique cette règle : `tools/arc0_extract.py` (autonome sur
+`--archive yw1_a.fa` ; `--index` reste optionnel).
 
 ```python
 ARC, DATA = "yw1_a.fa", 0x7CB78
 with open(ARC, "rb") as f:
-    for size, rel, name in index:          # lu depuis la table des fichiers
-        f.seek(rel + DATA)
-        blob = f.read(size)
+    for entry in entries.values():         # reconstruit depuis dirs + entries + names
+        f.seek(entry.offset + DATA)
+        blob = f.read(entry.size)
 ```

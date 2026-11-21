@@ -118,12 +118,13 @@ python tools/yw_sections.py game1.clear.yw
 python tools/items.py game1.yw
 ```
 
-**One file out of the archive.** `--index` is the ARC0 index built by the method
-in [docs/01](docs/01-romfs-arc0.md); `--list` and `--grep` search it:
+**One file out of the archive.** `tools/arc0_extract.py` decodes the ARC0
+directory/entry/name tables autonomously (`--index` is optional); `--list` and
+`--grep` search it:
 
 ```bash
-python tools/arc0_extract.py --archive yw1_a.fa --index arc0_index.txt \
-    --name chara_param_0.01.cfg.bin
+python tools/arc0_extract.py --archive yw1_a.fa \
+    --name data/res/character/chara_param_0.01.cfg.bin
 ```
 
 **Memory while the game runs.** Start Azahar with `-g 24689` *and* enable

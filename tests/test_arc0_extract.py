@@ -13,6 +13,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,7 @@ from tools.arc0_extract import (  # noqa: E402
     ArchiveError,
     Entry,
     extract,
+    read_arc0_index,
     read_entry,
     read_index,
 )
@@ -115,6 +117,131 @@ class TestExtract(unittest.TestCase):
         archive, index = self.build(b"X", relative=0)
         with self.assertRaises(ArchiveError):
             read_entry(archive, Entry(name="a", size=0x1000, offset=0x100000))
+
+
+def _l5_raw(payload: bytes) -> bytes:
+    return struct.pack("<I", len(payload) << 3) + payload
+
+
+def _build_synthetic_arc0(files: dict[str, bytes]) -> bytes:
+    """Construit une mini-archive ARC0 valide (blocs L5CC bruts, méthode 0)."""
+    by_dir: dict[str, list[tuple[str, bytes]]] = {}
+    for full, data in files.items():
+        if "/" in full:
+            dname, fname = full.rsplit("/", 1)
+            dname += "/"
+        else:
+            dname, fname = "", full
+        by_dir.setdefault(dname, []).append((fname, data))
+
+    names = bytearray(b"\x00")
+    dir_rows = bytearray()
+    dir_hashes = bytearray()
+    entry_rows = bytearray()
+    data_zone = bytearray()
+
+    file_idx = 0
+    # Sous-dossiers d'abord, puis racine (dir_crc = 0xFFFFFFFF) en dernier
+    ordered_dirs = [d for d in by_dir if d != ""]
+    if "" in by_dir:
+        ordered_dirs.append("")
+
+    for dname in ordered_dirs:
+        items = by_dir[dname]
+        if dname == "":
+            dname_off = 0
+            dcrc = 0xFFFFFFFF
+        else:
+            dname_off = len(names)
+            d_raw = dname.encode("cp932")
+            names += d_raw + b"\x00"
+            dcrc = zlib.crc32(d_raw) & 0xFFFFFFFF
+            dir_hashes += struct.pack("<I", dcrc)
+
+        fnames_off = len(names)
+        first_file = file_idx
+        for fname, blob in items:
+            noff = len(names) - fnames_off
+            f_raw = fname.encode("cp932")
+            names += f_raw + b"\x00"
+            fcrc = zlib.crc32(f_raw) & 0xFFFFFFFF
+            rel_off = len(data_zone)
+            data_zone += blob
+            entry_rows += struct.pack("<4I", fcrc, noff, rel_off, len(blob))
+            file_idx += 1
+
+        dir_rows += struct.pack(
+            "<IHHHHII", dcrc, 0, 0, first_file, len(items), fnames_off, dname_off
+        )
+
+    t_dirs = _l5_raw(bytes(dir_rows))
+    t_hashes = _l5_raw(bytes(dir_hashes))
+    t_entries = _l5_raw(bytes(entry_rows))
+    t_names = _l5_raw(bytes(names))
+
+    dirs_off = 0x48
+    hashes_off = dirs_off + len(t_dirs)
+    entries_off = hashes_off + len(t_hashes)
+    names_off = entries_off + len(t_entries)
+    data_off = names_off + len(t_names)
+
+    hdr = bytearray(0x48)
+    hdr[0:4] = b"ARC0"
+    struct.pack_into(
+        "<7I",
+        hdr,
+        4,
+        dirs_off,
+        hashes_off,
+        entries_off,
+        names_off,
+        data_off,
+        0,
+        file_idx,
+    )
+    return bytes(hdr) + t_dirs + t_hashes + t_entries + t_names + bytes(data_zone)
+
+
+class TestArc0Autonome(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.root = Path(self.dir.name)
+
+    def test_reconstruction_racine_et_sous_dossier(self):
+        arc_path = self.root / "mini.fa"
+        arc_path.write_bytes(
+            _build_synthetic_arc0(
+                {
+                    "fix.xr": b"ROOT",
+                    "data/res/test.cfg.bin": b"PAYLOAD" + T2B_FOOTER,
+                }
+            )
+        )
+        entries = read_arc0_index(arc_path)
+        self.assertEqual(sorted(entries), ["data/res/test.cfg.bin", "fix.xr"])
+        self.assertEqual(read_entry(arc_path, entries["fix.xr"]), b"ROOT")
+        out, blob = extract(arc_path, None, "data/res/test.cfg.bin", self.root / "out")
+        self.assertEqual(blob, b"PAYLOAD" + T2B_FOOTER)
+        self.assertTrue(out.is_file())
+
+    def test_magie_absente(self):
+        bad = self.root / "bad.fa"
+        bad.write_bytes(b"NOPE" + b"\x00" * 0x50)
+        with self.assertRaises(ArchiveError):
+            read_arc0_index(bad)
+
+    def test_crc_fichier_invalide(self):
+        blob = bytearray(
+            _build_synthetic_arc0({"data/a.bin": b"1234"})
+        )
+        # L'en-tête pointe entries_off à +0x0C; corrompt le premier CRC d'entrée (+4 après L5)
+        entries_off = struct.unpack_from("<I", blob, 0x0C)[0]
+        blob[entries_off + 4] ^= 0xFF
+        arc_path = self.root / "bad_crc.fa"
+        arc_path.write_bytes(bytes(blob))
+        with self.assertRaises(ArchiveError):
+            read_arc0_index(arc_path)
 
 
 if __name__ == "__main__":

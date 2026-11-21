@@ -87,7 +87,7 @@ croire un moment que la `0.02` n'était pas un CfgBin : le tampon de
 107 968 octets examiné alors ne venait pas de cet offset.
 
 Les deux révisions partagent le **même début d'enregistrement** (`+0x14` =
-`ParamHash`, `+0x34` = index d'amitié) et diffèrent par la taille :
+`ParamHash`, `+0x34` = **`Attitude`** initiale `1..8`) et diffèrent par la taille :
 
 | | `0.01` | `0.02` |
 |---|---|---|
@@ -142,7 +142,7 @@ de 220 octets. Le nœud de fermeture y commence (`0xDDD7A899` =
 | 5 | `+0x28` | `MinSpirit` | 30 | `+0x8C` | `Experience` |
 | 6 | `+0x2C` | `MinDefense` | 31 | `+0x90` | `Drop1Hash` |
 | 7 | `+0x30` | `MinSpeed` | 32 | `+0x94` | `Drop1Rate` |
-| 8 | `+0x34` | **`Unk1` = `FriendRateDescriptor`** | 33 | `+0x98` | `Drop2Hash` |
+| 8 | `+0x34` | **`Attitude`** (`sys_personal_ai_%02d`) | 33 | `+0x98` | `Drop2Hash` |
 | 9 | `+0x38` | `AttackHash` | 34 | `+0x9C` | `Drop2Rate` |
 | 10 | `+0x3C` | `AttackPercentage` (Int, 0–100) | 35 | `+0xA0` | `Unk11` |
 | 11 | `+0x40` | `TechniqueHash` | 36 | `+0xA4` | `Unk12` |
@@ -189,50 +189,59 @@ Huit tribus, numérotées `1` à `8` : Vaillant, Mystérieux, Costaud, Mignon,
 Bienveillant, Sombre, Sinistre, Insaisissable. Vérifié contre la liste du
 Médallium : Jibanyan et Komasan sont Mignons (`4`), Corniot est Sinistre (`7`).
 
-### `+0x34` : un octet 0..8, pas la classe de recrutement
+### `+0x34` : **l'attitude initiale** (`sys_personal_ai_%02d`, `1..8`), pas la classe de recrutement
 
-MyTags le nomme `FriendRateDescriptor`, Albatross le laisse en `Unk1` ; ni l'un
-ni l'autre ne tient. Le champ est un **octet**, de `0` à `8`, et ce n'est pas un
-index dans les neuf lignes de `CHARA_FRIEND_RATE_INFO`.
+**Résolu par décompilation (21/11).** MyTags le nomme `FriendRateDescriptor` et
+Albatross le laisse en `Unk1` ; ni l'un ni l'autre n'expliquait les valeurs
+`1..8`. Le champ est un **octet** recopié tel quel en RAM, qui fixe
+l'**attitude initiale** (`sys_personal_ai_%02d`) attribuée au Yo-kai.
 
-**Pourquoi ce n'est pas la classe.** Le descripteur à six nibbles est au champ
-**#27 (`+0x80`)**, et `+0x34` ne concorde avec son premier nibble que sur
-**136 entrées sur 394**. [07](07-friend-rate.md) mesure la classe sur `+0x80`,
-où les 97 boss portent aussi `0`. L'ancien argument — « la sentinelle tombe
-exactement sur la liste des boss » — prouvait la coïncidence avec les boss, pas
-l'indexation de la table.
+**Pourquoi ce n'est pas la classe de recrutement.** Le descripteur à six nibbles
+est au champ **#27 (`+0x80`)**, et `+0x34` ne concorde avec son premier nibble
+que sur **136 entrées sur 394**. [07](07-friend-rate.md) mesure la classe sur
+`+0x80`, où les 97 boss portent aussi `0`.
 
-Distribution sur les 394 entrées :
+Distribution sur les 394 entrées (`0.01`) :
 
 | Valeur | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Entrées | 97 | 109 | 83 | 18 | 23 | 42 | 14 | 7 | 1 |
 
-Les 97 entrées à `0` occupent les index 256 à 383 et portent les Médalliums
-**224 à 242** (Hydreux, Crocho, Porcinator, Carpitaine, Styx VI…). Le `0` est
-donc une **sentinelle d'espèce de boss**, pas une classe.
+Sur la `0.02` (398 entrées) : `0` (97), `1` (115), `2` (83), `3` (18), `4` (23),
+`5` (43), `6` (15), `7` (3), `8` (1). Les 97 entrées à `0` correspondent aux
+boss non recrutables (Médalliums **224 à 242**).
 
-**Le seul `8` n'est pas un Yo-kai rare.** C'est l'entrée 254 : Médallium 244,
-tribu `0`, et des statistiques de boss (PV **8500**, FOR 360, ESP 420, DEF 190,
-VIT 300) là où une espèce normale tient dans 20-40. La littérature `[externe,
-non vérifiée ici]` l'identifie comme **Ogralos**, pas comme Papilmitation.
+**Chaîne exacte dans `code.bin` :**
 
-Il porte donc le palier le plus dur (`1/1024`) tout en restant non recrutable.
-Ce n'est pas contradictoire : `IsDesireFriend` refuse un boss sur ses `flags`
-dans `chara_base` **avant** de lire le taux d'amitié. Le palier d'une entrée de
-boss ne sert jamais — il n'existe que parce que la table est uniforme.
+- **Table runtime réelle** : `"data/res/character/chara_param_0.02.cfg.bin"`
+  (`0x005b8679`, pointeur `0x005c7fc4`) charge dans le gestionnaire
+  **`0x005c7a90`** (`FUN_00442ac0` → `FUN_00392e98` → `FUN_003b7c80`).
+  `FUN_003c7604` alloue les enregistrements au pas de **`0x84` (132 octets)**,
+  `FUN_003c6900` parse les champs et `FUN_003c6f40` trie la table. *(À ne pas
+  confondre avec `0x005c7bb8` / `FUN_002acc18`, au pas `0xe4`, qui porte les
+  commandes/compétences de combat `"seq/battle/spcmnd/%s"` dans `FUN_00421dd4`.)*
+- **Offset runtime** : `FUN_003c6900` écrit le champ `#8` (`+0x34` du fichier)
+  en **`*(u8 *)(chara_param + 0x18)`** (tandis que `Tribe` est à `+0x17` et le
+  descripteur d'amitié à `+0x1C`).
+- **Copie à la création / évolution** : à l'obtention d'un Yo-kai
+  (`FUN_002af018`) et lors d'une fusion/évolution (`FUN_00361dc4`), le jeu
+  recopie `*(u8 *)(chara_param + 0x18)` dans **`*(u8 *)(unit + 0x59)`** — qui
+  correspond au champ `attitude` de la section `0x07` (`+0x55`, voir
+  [05](05-save.md)).
+- **Usages directs de `+0x59`** :
+  - `FUN_00382bc4` formate **`"sys_personal_ai_%02d"`** avec `*(u8 *)(unit + 0x59) - 1` ;
+  - `FUN_00338e44` applique un `switch` sur `1..12` pour distribuer les **bonus
+    d'EV d'attitude** (plafond `20`, `+0x4e..+0x52`, `+1/+1` pour `1..6` et
+    `12`, `+2` sur une stat pour `7..11`) ;
+  - `FUN_0040c924` / `FUN_0040cf80` lisent et modifient `+0x59` lors de
+    l'utilisation des **livres d'attitude** (objets de catégorie `'8'`) ;
+  - `FUN_00286214` copie `*(unit + 0x59)` vers l'acteur de combat à `+0x132`.
 
-**Ce que le code en fait.** Dans le chemin de création d'entité, `FUN_001e1880`
-ne transmet le `ParamHash` de l'espèce au constructeur que si `+0x34` est **non
-nul**, sinon il passe `NULL` : le champ sert de sentinelle d'identité, ce qui
-colle au `0` des boss. Le watchpoint de [07](07-friend-rate.md) le voit par
-ailleurs **lu au recrutement** — il est donc consommé, mais pas comme un index
-de taux.
-
-**Ce qui reste ouvert** : la signification des valeurs `1..8`. Mesures négatives
-en jeu — Jibanyan `1 → 8` ne change ni fiche, ni rang, ni statistiques, ni
-emplacement de Médallium ; Corniot `5 → 0` n'empêche ni l'apparition ni le
-recrutement.
+**Pourquoi les tests LayeredFS précédents n'avaient rien montré.** Changer
+`Jibanyan` (`1 → 8`) dans le `.cfg.bin` ne modifie pas une sauvegarde déjà
+créée (`+0x59` n'est copié qu'à l'acquisition ou l'évolution), et mettre
+`Corniot` à `0` n'empêche ni l'apparition ni le recrutement parce que `FUN_001e1880`
+ne lit pas ce champ (rectification ci-dessous et dans [99](99-impasses.md)).
 
 L'effet du nombre d'exemplaires possédés (`1/8` → `1/32` → …) n'est **pas** dans
 cette table : elle n'a qu'une ligne par classe.
@@ -314,12 +323,12 @@ alimentaire portés par la base et non par `chara_param`.
 >
 > | Champ (`0.04j`) | Rôle | Preuve |
 > |---|---|---|
-> | `11` | **rang** (`0=E … 5=S`) | patch d'un octet sur Jibanyan (`0.04j`) |
-> | `12` | **badge `RARE`** (`0`/`1`, 53 espèces) | patch `0 → 1` ([08](08-medallium.md)) |
-> | `13` | **badge `LÉGENDAIRE`** (`0`/`1`, `214..218`, écrase `12`) | patchs sur Woko, Samoumouraï et Shogunyan ([08](08-medallium.md)) |
-> | `14`, `15` | emplacement `0..22` / page `0..10` du Médallium **[à confirmer]** | 244 paires `(15, 14)` non nulles uniques sans doublon |
-> | `16` | **nourriture préférée** (`1..14`, `1` = Boules de riz, `14` = Barre choc) | patch `14 → 1` sur Shogunyan (`Aime` change sur la fiche Yo-kai) |
-> | `17` | seconde catégorie de nourriture (détestée ?) **[à confirmer]** | 11 valeurs non nulles `1..14` comme le champ 16 |
+> | `11` | **rang** (`0=E … 5=S`, `+0x18 & 0xF`) | patch d'un octet sur Jibanyan (`0.04j`) et parseur `FUN_003B762C` |
+> | `12` | **badge `RARE`** (`0`/`1`, `+0x18` bit `4` `0x10`, 53 espèces) | patch `0 → 1` ([08](08-medallium.md)) et `FUN_003FCD28` (`cmd_15169(5, …)`) |
+> | `13` | **badge `LÉGENDAIRE`** (`0`/`1`, `+0x18` bit `5` `0x20`, `214..218`, écrase `12`) | patchs sur Woko, Samoumouraï et Shogunyan ([08](08-medallium.md)) et `FUN_003FCD28` (`cmd_15169(6, …)`) |
+> | `14`, `15` | **coordonnée `(X, Y)` de tuile `44 × 44` px dans `data/menu/face_icon/face_icon.xi`** (`+0x1C`, `0..22` ; `+0x1D`, `0..10`) | `FUN_003AA36C` (`cmd_2110(2600)`), `FUN_003A94C8`, `FUN_003FEFB4` (`* 0x2C`), `FUN_003FCD28` |
+> | `16` | **nourriture préférée** (`+0x1E`, `1..14`, `1` = Boules de riz, `14` = Barre choc) | patch `14 → 1` sur Shogunyan ; `FUN_002873F8` (retourne `1`) → `IsDesireFriend` (`0x0048853C`) |
+> | `17` | **nourriture détestée** (`+0x1F`, `1..14`) | `FUN_002873F8` (`*(char *)(iVar1 + 0x19) == *(char *)(iVar2 + 0x1F)`, retourne `2`) → `IsDesireFriend` (`0x0048853C`, facteur `0x0EEE0DA5`) |
 >
 > Les noms du tableau `0.02d` ci-dessus restent donc des hypothèses valables
 > pour la seule `0.02d`.
@@ -354,7 +363,7 @@ restaient `Unk`.
 
 | Offset | Notre nom | Nom du randomizer | Vérification |
 |---|---|---|---|
-| `+0x34` | `Unk1` | **`Unk1`** | résolu côté code : voir plus bas |
+| `+0x34` | `Attitude` | **`Unk1`** | résolu : `sys_personal_ai_%02d` (voir plus haut) |
 | `+0x80` | `Unk10` | **`ScoutableHash`** | c'est notre échelle à huit valeurs |
 | `+0x84` | `AbilityHash` | `AbilityHash` | jointure 262/262 sur `chara_ability` |
 | `+0xA8` | `Unk13` | **`GrownHP`** | énumération 0-5, cohérent avec un taux de croissance |
@@ -369,13 +378,12 @@ restaient `Unk`.
 
 Deux conséquences immédiates.
 
-**`+0x34` : ce que le code ajoute.** Le randomizer l'appelle `Unk1`, et le code
-confirme pourquoi le nom manquait : le champ ne sert pas d'index mais de
-**sentinelle**. `FUN_001e1880` ne transmet le `ParamHash` de l'espèce au
-constructeur que si `+0x34` est non nul, sinon il passe `NULL` — « créer cet
-objet sans identité d'espèce », ce qui décrit exactement les 97 lignes de boss
-(voir la section `+0x34` plus haut). Aucune valeur de `1` à `8` n'est comparée
-dans ce chemin. Décompilation et mesures : [99](99-impasses.md).
+**`+0x34` : rôle complet établi.** Le randomizer l'appelle `Unk1`, et la
+décompilation de `FUN_003c6900`, `FUN_002af018`, `FUN_00361dc4`, `FUN_00338e44`
+et `FUN_00382bc4` montre qu'il s'agit de l'**attitude initiale** (`sys_personal_ai_%02d`,
+valeurs `1..8`, copiée à `+0x18` en runtime puis vers `+0x59` à l'obtention ou
+à l'évolution). *(Note : l'attribution antérieure à `FUN_001e1880` était erronée ;
+`FUN_001e1880` ne lit pas `chara_param +0x18`.)*
 
 **`+0x80` s'appelle `ScoutableHash`,** et c'est bien lui qui porte les huit
 échelles de recrutement. Le nom surprend — ce n'est pas un hachage mais une
@@ -402,7 +410,7 @@ noms — c'est ce que le fichier affirme seul, et c'est vérifiable en trois lig
 | 5 | `+0x28` | MinSpirit | 69 | `1..999` | valeur | 0/97 |
 | 6 | `+0x2C` | MinDefense | 55 | `0..999` | valeur | 1/97 |
 | 7 | `+0x30` | MinSpeed | 56 | `1..999` | valeur | 0/97 |
-| 8 | `+0x34` | ?(+34) | 9 | `0..8` | énumération | 97/97 |
+| 8 | `+0x34` | Attitude | 9 | `0..8` | énumération | 97/97 |
 | 9 | `+0x38` | AttackHash | 44 | 32 bits | valeur | 97/97 |
 | 10 | `+0x3C` | AttackPct | 15 | `0..75` | énumération | 97/97 |
 | 11 | `+0x40` | TechniqueHash | 27 | 32 bits | valeur | 97/97 |

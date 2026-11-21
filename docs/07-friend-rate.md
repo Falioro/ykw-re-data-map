@@ -137,11 +137,11 @@ fait pas partie de l'échelle.
 
 **Conséquence** : `+0x34`, que ce dépôt appelait « index d'amitié », n'est pas la
 classe de recrutement — il ne concorde avec le premier nibble que sur 136
-entrées sur 394. Son rôle est maintenant partiellement établi : c'est une
-**sentinelle d'identité d'espèce**, lue comme un booléen au moment de créer une
-entité (`FUN_001e1880`, voir [03](03-tables.md)), et le watchpoint ci-dessous la
-voit passer au recrutement. La signification des valeurs `1..8` reste
-**[ouverte]**.
+entrées sur 394. La décompilation ([03](03-tables.md)) montre qu'il s'agit de
+l'**attitude initiale** de l'espèce (`sys_personal_ai_%02d`, valeurs `1..8`,
+rangée à `+0x18` dans la table `0x005c7a90` de pas `0x84` par `FUN_003c6900`, et
+copiée dans `unit + 0x59` = sauvegarde `0x07` `+0x55` à l'acquisition
+`FUN_002af018` et à l'évolution `FUN_00361dc4`).
 
 ## Ce que la mémoire dit, et que le fichier ne dit pas
 

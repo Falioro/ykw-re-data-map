@@ -384,6 +384,25 @@ tribu 0 et le fait qu'aucune valeur de 1 à 8 ne soit jamais comparée dans ce
 chemin. Restent la capsule et les événements scriptés, qui n'ont plus besoin
 d'être testés pour expliquer `+0x34` lui-même.
 
+> **Rectificatif (21/11 — décompilation complète).** La lecture attribuée à
+> `FUN_001e1880` et aux instructions `0x0034BA70`/`0x0034BCEC` ne concernait pas
+> `chara_param` : `FUN_001e1880` et `FUN_00320244` ne lisent pas `+0x34` ni
+> `+0x18`. Le vrai chargeur de `chara_param_0.02.cfg.bin` (`0x005c7a90`, pas
+> `0x84`) est `FUN_003c6900`, qui range le champ `#8` (`+0x34`) à
+> **`*(u8 *)(chara_param + 0x18)`**. À l'obtention (`FUN_002af018`) et à
+> l'évolution (`FUN_00361dc4`), cette valeur `1..8` est copiée dans
+> `unit + 0x59` (sauvegarde `0x07` `+0x55`) : c'est l'**attitude initiale**
+> (`"sys_personal_ai_%02d"` dans `FUN_00382bc4`), qui pilote la répartition des EV
+> (`FUN_00338e44`), les livres d'attitude (`FUN_0040c924` / `FUN_0040cf80`) et le
+> combat (`FUN_00286214` → `+0x132`). Cela explique directement les deux négatifs
+> du tableau ci-dessus (`Jibanyan 1 → 8` sur une sauvegarde existante et
+> `Corniot 5 → 0`).
+
+**« `0x005c7bb8` (`FUN_002acc18`, pas `0xe4`) est `chara_param`. »**
+Faux : `FUN_00421dd4` y charge `"seq/battle/spcmnd/%s"` (compétences / commandes
+de combat). La vraie table `chara_param_0.02.cfg.bin` est `0x005c7a90`
+(`FUN_00392e98` → `FUN_003b7c80`, parseur `FUN_003c6900`, pas `0x84`).
+
 > **Contrôle de méthode.** Une copie modifiée se pose **émulateur fermé**.
 > Retirer le fichier pendant que le jeu tourne laisse LayeredFS servir un calque
 > vide, et toutes les lectures de `yw1_a.fa` échouent — menu et Médallium

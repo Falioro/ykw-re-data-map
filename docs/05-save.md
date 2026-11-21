@@ -66,11 +66,11 @@ Sur `game1` déchiffré, cela donne **19 sections**, toutes refermées à l'octe
 | `0x0073A8` | `0x08` | 1 012 | `0x0077A4` | conteneur équipe / argent |
 | `0x0073B0` | `0x09` | 24 | `0x0073D0` | argent |
 | `0x0073D4` | `0x0A` | 964 | `0x0077A0` | roue d'équipe |
-| `0x0077A8` | `0x0B` | 2 924 | `0x00831C` | flags de carte, coffres |
+| `0x0077A8` | `0x0B` | 2 924 | `0x00831C` | Manoir des Voyageurs / StreetPass (9 × 324 o + 8 o) |
 | `0x008320` | `0x0C` | 236 | `0x008414` | progression secondaire |
 | `0x008418` | `0x0D` | 68 | `0x008464` | compteurs de partie |
 | `0x008468` | `0x0E` | 512 | `0x008670` | 32 états Xorshift128 (16 o chacun, Bingo-kai) |
-| `0x008674` | `0x0F` | 4 004 | `0x009620` | événements, quêtes |
+| `0x008674` | `0x0F` | 4 004 | `0x009620` | historique des QR codes scannés (tampon 1 000 + curseur) |
 | `0x009624` | `0x10` | 160 | `0x0096CC` | réglages, StreetPass |
 
 Les tailles sont fixes : ces offsets sont les mêmes dans toute sauvegarde de la
@@ -92,14 +92,20 @@ pour vérifier qu'on lit la bonne zone.
 
 ## Médallium (section `0x01`)
 
-Bitfield à `0x04BC..0x0518` : un bit par Yo-kai, vu et recruté. Sur notre
-sauvegarde à douze Yo-kai, les vingt premiers octets valent
-`c2 00 08 00 20 00 00 02 40 00 90 24 00 00 04 00 00 21 41 02`. Le reste de la
-section porte la montre, la météo et l'heure.
+Bitfields de 32 octets chacun en section `0x01` (base RAM `0x005C7A38`),
+indexés par numéro de Médallium (`0..245`) :
 
-L'ordre des bits n'est **pas** l'ordre des emplacements de `0x07` : le
-Médallium est indexé par Yo-kai, les emplacements par ordre d'arrivée.
-**[à confirmer]**
+- `0x04BC..0x04DB` (`+0x404`) : **Vu** (`0x00294188`) ;
+- `0x04DC..0x04FB` (`+0x424`) : **Obtenu** (`0x00291D24`) ;
+- `0x04FC..0x051B` (`+0x444`) : **Marqueur `NOUV.`** (`0x0029172C`, effacé par `0x00372C60` à l'ouverture dans le Médallium).
+
+Sur notre sauvegarde à douze Yo-kai, les vingt premiers octets de `0x04BC`
+valent `c2 00 08 00 20 00 00 02 40 00 90 24 00 00 04 00 00 21 41 02`. Le reste de
+la section porte la montre, la météo et l'heure.
+
+L'ordre des bits est bien le **numéro de Médallium** (`0..245`), et non l'ordre
+des emplacements de la section `0x07` (`1..245` vs slots d'équipe par ordre
+d'arrivée) ; le détail et les adresses sont dans [08](08-medallium.md).
 
 ## Inventaire
 
@@ -205,12 +211,35 @@ C'est le seul point du dépôt où l'on écrit dans le jeu au lieu de le lire, e
 c'est ce qui transforme la carte des champs en outil : un offset publié devient
 une valeur qu'on peut changer.
 
+## Sections `0x0B` et `0x0F` — résolues par décompilation
+
+`FUN_0033a3b4` (dispatcheur de la section conteneur `0xF3`) a permis d'identifier les gestionnaires de `0x0B` (`0x005c7a50`) et `0x0F` (`0x005c7a78`), qui ne sont **pas** les flags de carte ni les quêtes :
+
+### Section `0x0B` (`2 924` octets = `0xB6C`) — Manoir des Voyageurs (StreetPass)
+
+Allouée par `FUN_003b8298`, lue par `FUN_00393d00` et écrite par `FUN_00394478` (`0x005c7a50`, `case 0xb` dans `FUN_0033a3b4`).
+
+- Contient **9 emplacements de `0x144` (324 octets)** (`9 × 324 = 2 916` o, plus 8 octets d'état interne = `2 924` o), construits par `FUN_00336adc(..., 0x144, 9)`.
+- Gère les voyageurs du Manoir des Voyageurs (`"npc_sasurai"` dans `FUN_003c0980`, `FUN_00401f68`, `FUN_004004f0`, `FUN_003bc74c`, `FUN_00372cf4`) : nom du voyageur, rang, drapeaux d'interaction (`& 0x40` parlé, `& 0x80` combattu, `& 0x8000` apparition), équipe de 3 Yo-kai à pas `0x60` (`+0x54` = `ParamHash`), ajout via `FUN_00393e50` et éviction du plus ancien via `FUN_0039422c`.
+- Explique pourquoi la section reste intégralement nulle sans rencontre StreetPass.
+
+### Section `0x0F` (`4 004` octets = `0xFA4`) — Historique des QR codes scannés
+
+Allouée par `FUN_00363204` (`0xFB8` octets au total en RAM), lue par `FUN_0033ad08` et écrite par `FUN_0033b2cc` (`0x005c7a78`, `case 0xf` dans `FUN_0033a3b4`) via `FUN_002ae60c` / `FUN_002ae414` avec l'identifiant `0xf` et la taille fixe `0xFA4`.
+
+| Offset dans `0x0F` | Type | Contenu |
+|---|---|---|
+| `+0x000..+0xF9F` | `1 000 × u32` | Tampon circulaire des préfixes base-36 (6 caractères `0-9A-Z`) des QR codes déjà scannés, encodés en **`prefix_b36 + 1`** (`0` = vide) |
+| `+0xFA0` | `u32` | Curseur d'écriture dans le tampon (`0..999`, rebouclage à `0` dans `FUN_0033ad50`) |
+
+Les champs suivants en RAM (`0xFA8..0xFB4`) sont éphémères et ne sont pas sérialisés (statut du dernier scan, ID de récompense résolu par `FUN_004813d0`, chaîne scannée après `'/'`).
+
+Vérifié directement sur une sauvegarde réelle contenant six scans (`game1.yw.bak`, `+0xFA0 = 6`) : les six mots `0x08025002..0x08025008`, après soustraction de `1` et conversion en base 36, redonnent exactement `280001`, `280002`, `280003`, `280005`, `280006` et `280007`.
+
 ## Ce qui reste
 
-- le contenu des sections `0x0B` (flags de carte) et `0x0F` (événements) : on
-  sait où, pas quoi ;
-- le lien entre les 241 emplacements et le Médallium : un Yo-kai recruté arme
-  un bit, mais l'ordre des emplacements n'est pas l'ordre du Médallium.
+- le contenu détaillé des sections `0x0C` (`0x005c7a68`, 236 o), `0x0D` (`0x005c7a60`, 68 o) et `0x10` (`0x005c7a80`, 160 o) ;
+- le lien exact d'indexation entre les 241 emplacements de `0x07` et le Médallium (un Yo-kai recruté arme un bit, mais l'ordre des emplacements est chronologique et non par espèce).
 
 
 ## Le Medallium est un champ de bits a `0x004DC`
