@@ -174,11 +174,19 @@ Lecture en direct (session du 13/11, stub GDB) sur un objet à **`0x0853E844`**
    0x002AF240` a déclenché sur `+0x1C` (`0x0853E860`).** `0x0853E844` n'était
    **pas** l'enregistrement de `0x84` octets de `0x005C7A90` (qui range
    `MinHP` à `+0x08` et `ScoutableHash` à `+0x1C`, soit `0x14` octets plus bas).
-   De plus, **`FUN_002AF20C`** (`0x002AF240 : ldr r1, [r0, #0xdc]`) ne lit pas
-   `0x005C7A90`, mais l'autre table **`0x005C7BB8`** (`FUN_002acc18`,
-   enregistrements de **`0xE4`** octets, commandes/compétences de combat) : un accès à `0x0853E860` via
-   `ldr r1, [r0, #0xdc]` place `r0` à `0x0853E784` dans le même tas
-   `0x0853xxxx`, pas sur les stats de Woko.
+   Quant à **`FUN_002AF20C`** (`0x002AF240 : ldr r1, [r0, #0xdc]`), il n'accède
+   pas à `0x005C7A90`. Mais l'adresse qu'il touche, `0x0853E860`, vaut
+   `0x0853E844 + 0x1C` : c'est **la première statistique du record de Woko**,
+   celle que le paragraphe précédent nomme `29` PV. L'arithmétique le confirme :
+   `0x0853E844 - 0x0853E784 = 0xC0` et `0xDC - 0xC0 = 0x1C`, donc le record est
+   embarqué à `+0xC0` d'un objet plus large, et le champ `+0xDC` de cet objet
+   est le même octet que le `+0x1C` du record.
+
+   Reste à établir à quelle structure appartient l'objet à `0x0853E784` : une
+   session l'a rattaché à `0x005C7BB8` (`0xE4` octets) via `FUN_002acc18`, une
+   autre à `FUN_003DD740`. Ces deux attributions ne sont pas réconciliées, et ce
+   point reste ouvert ; ce qui est exclu, c'est seulement que l'accès porte sur
+   l'entrée `0x84` de `0x005C7A90`.
 
 ### Ce que les points d'arrêt en lecture avaient montré
 
@@ -187,7 +195,7 @@ posé par le stub :
 
 | Adresse | Durée | Résultat | Interprétation mise à jour |
 |---|---|---|---|
-| `+0x1C` (`0x0853E860`) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) | accès sur un bloc `0xE4` de `0x005C7BB8` (`0x0853E784 + 0xDC`) |
+| `+0x1C` (`0x0853E860`) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) | accès à `0x0853E860` = `+0x1C` du record ; ni `0x005C7A90`, ni un descripteur (voir point 3) |
 | `+0x30` (`0x0853E874`) | 300 s, deux fois | jamais lu | normal : `func_6` lit `+0x1C` de `0x005C7A90` (entrées de `0x84` octets), et non `0x0853E844` |
 | `+0x34` | 11,1 s | **lu au recrutement** | champ du même objet surveillé |
 
