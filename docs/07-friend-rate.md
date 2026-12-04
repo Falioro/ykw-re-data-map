@@ -1,6 +1,6 @@
 # 07 — La table d'amitié (`CHARA_FRIEND_RATE_INFO`)
 
-**Statut : ✅ prouvé pour la table (`CHARA_FRIEND_RATE_INFO`), le désassemblage de `func_6` (`0x00486468`) et l'identité de `param` (`0x005C7A90`, pas `0x84`).** *(Les champs `BlueWisp`/`GoldenWisp` et les multiplicateurs externes restent non vérifiés ici.)*
+**Statut : ✅ prouvé pour la table (`CHARA_FRIEND_RATE_INFO`), le désassemblage de `func_6` (`0x00486468`) et l'identité de `param` (`0x005C7A90`, entrées de `0x84` octets, distinct de `0x0853E844`).** *(Les champs `BlueWisp`/`GoldenWisp` et les multiplicateurs externes restent non vérifiés ici.)*
 
 Pendant longtemps, le taux de recrutement d'un Yo-kai n'était qu'une valeur
 statistique : on savait que `+0x34` valait 0 à 8 et que 0 signifiait « jamais »,
@@ -175,8 +175,8 @@ Lecture en direct (session du 13/11, stub GDB) sur un objet à **`0x0853E844`**
    **pas** l'enregistrement de `0x84` octets de `0x005C7A90` (qui range
    `MinHP` à `+0x08` et `ScoutableHash` à `+0x1C`, soit `0x14` octets plus bas).
    De plus, **`FUN_002AF20C`** (`0x002AF240 : ldr r1, [r0, #0xdc]`) ne lit pas
-   `0x005C7A90`, mais l'autre table **`0x005C7BB8`** (`FUN_002acc18`, pas
-   **`0xE4`**, commandes/compétences de combat) : un accès à `0x0853E860` via
+   `0x005C7A90`, mais l'autre table **`0x005C7BB8`** (`FUN_002acc18`,
+   enregistrements de **`0xE4`** octets, commandes/compétences de combat) : un accès à `0x0853E860` via
    `ldr r1, [r0, #0xdc]` place `r0` à `0x0853E784` dans le même tas
    `0x0853xxxx`, pas sur les stats de Woko.
 
@@ -188,12 +188,13 @@ posé par le stub :
 | Adresse | Durée | Résultat | Interprétation mise à jour |
 |---|---|---|---|
 | `+0x1C` (`0x0853E860`) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) | accès sur un bloc `0xE4` de `0x005C7BB8` (`0x0853E784 + 0xDC`) |
-| `+0x30` (`0x0853E874`) | 300 s, deux fois | jamais lu | normal : `func_6` lit `+0x1C` de la table `0x005C7A90` (pas `0x84`) |
+| `+0x30` (`0x0853E874`) | 300 s, deux fois | jamais lu | normal : `func_6` lit `+0x1C` de `0x005C7A90` (entrées de `0x84` octets), et non `0x0853E844` |
 | `+0x34` | 11,1 s | **lu au recrutement** | champ du même objet surveillé |
 
 Ces relevés de session sont conservés comme repère historique : c'est
-`0x005C7A90` (pas `0x84`, `ScoutableHash` à `+0x1C`) qu'il faut surveiller pour
-observer `func_6` (`0x0048647c`) en direct.
+`0x005C7A90` (`0x84` octets par entrée, `ScoutableHash` à `+0x1C`, et non
+`0x0853E844`) qu'il faut surveiller pour observer `func_6` (`0x0048647c`) en
+direct.
 
 ## Les tirages sont-ils décidés au chargement ?
 
@@ -224,8 +225,8 @@ plus qu'une intuition.
 **L'effet du nombre d'exemplaires possédés** (`1/8`, puis `1/32` ou `1/64` selon
 l'échelle) n'est pas dans `CHARA_FRIEND_RATE_INFO` : la table n'a qu'une ligne
 par classe. Il est **localisé à `0x00486468` (`func_6`)** et détaillé plus haut :
-`(ScoutableHash >> (28 - 4 × owned)) & 0xF` sur `param + 0x1C` (`0x005C7A90`, pas
-`0x84`).
+`(ScoutableHash >> (28 - 4 × owned)) & 0xF` sur `param + 0x1C` (`0x005C7A90`,
+entrées de `0x84` octets).
 
 **L'écart `7 → 1` en mémoire.** Résolu — et ce n'était pas un écart. Les entrées
 238 à 241 valent `7` dans la `0.01` et `1` dans la **`0.02`**, le fichier que
@@ -239,7 +240,7 @@ La décompilation de `IsDesireFriend` (`FUN_0048853C`, lignes 94–176) confirme
 structure publiée par 101Leafy (Mt. Wildwood) et donne la chaîne exacte des
 lectures :
 
-1. `FUN_0029f028` → `0x005C7A90` (`param`, pas `0x84`) puis `FUN_00486468(table,
+1. `FUN_0029f028` → `0x005C7A90` (`param`, entrée de `0x84` octets) puis `FUN_00486468(table,
    param, owned)` (`0x00486468`) qui retourne le pointeur de classe (`ushort *`)
    à `base + 18 × classe`, avec `*puVar9 = dénominateur n` (refus immédiat si
    `NULL` ou `n == 0`).
