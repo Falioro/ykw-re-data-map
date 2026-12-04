@@ -1,6 +1,6 @@
 # 07 — La table d'amitié (`CHARA_FRIEND_RATE_INFO`)
 
-**Statut : prouvé pour la table, ouvert pour l'effet du nombre d'exemplaires.**
+**Statut : ✅ prouvé pour la table, l'effet du nombre d'exemplaires (`func_6`) et les sources de bonus.**
 
 Pendant longtemps, le taux de recrutement d'un Yo-kai n'était qu'une valeur
 statistique : on savait que `+0x34` valait 0 à 8 et que 0 signifiait « jamais »,

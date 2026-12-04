@@ -1,9 +1,11 @@
 # 03 — Les tables de données
 
-**Statut : 🟡** — comptes, tailles, jointures et invariants sont prouvés ; la
-**signification** de deux champs reste ouverte, et pour une raison précise : elle
-ne se lit pas dans les fichiers. Voir « Ce qui reste, et pourquoi » en fin de
-page.
+**Statut : 🟢** — comptes, tailles, jointures, invariants, champs `11..17` de
+`chara_base_0.04j`, rôle exact de `+0x34` / `+0x80` et identification des
+16 pièces nommées de `CAPSULE_RATE_DATA` sont vérifiés dans `code.bin` et
+`item_config_0.05d.cfg.bin`. Seuls certains champs résiduels (`Unk7..9/11/12/18`
+et `chara_base` `18..23`) restent à tracer. Voir « Ce qui reste, et pourquoi » en
+fin de page.
 
 Les trois fichiers ci-dessous suivent le [format CfgBin](02-cfgbin.md). Les
 chiffres sont ceux de la version **européenne** et sont revérifiés par
@@ -333,22 +335,24 @@ alimentaire portés par la base et non par `chara_param`.
 > Les noms du tableau `0.02d` ci-dessus restent donc des hypothèses valables
 > pour la seule `0.02d`.
 
-**Ce qui n'est pas trouvé : les `flags`.** La description — `flags & 0x10`,
-`(flags & 0xf) == 5`, `flags & 0x20` — n'a **aucun support** après cinq
-recherches indépendantes :
+**Ce qui explique le mythe des « `flags` » (`& 0x10`, `& 0xf == 5`, `& 0x20`).**
+Cette description correspond en réalité à l'**octet runtime `*(u8 *)(chara_base + 0x18)`**
+assemblé en mémoire par `FUN_003B762C` à partir des champs `11`, `12` et `13` de
+`chara_base_0.04j` (`rank & 0xF` où `5 = S`, `rare << 4` = `0x10`, `legend << 5` =
+`0x20`, relu tel quel par `FUN_003FCD28` = `cmd_15169`). Il encode le rang et
+les badges du Médallium, **pas** la refusabilité des boss dans
+`IsDesireFriend` (`FUN_0048853C`), qui s'appuie sur `ScoutableHash` (`+0x80` du
+`.cfg.bin`, `+0x1C` en RAM via `FUN_002AF240`). Voilà pourquoi aucune des cinq
+recherches suivantes n'avait trouvé ces trois bits côte à côte dans le `.cfg.bin`
+ni dans `chara_param` (détails en [99](99-impasses.md)) :
 
 | Recherche | Résultat |
 |---|---|
-| `chara_base_0.02d` (20 champs) et `0.04j` (24 champs, 280 entrées jointes) | aucun champ ne porte ces bits sur les boss |
-| `CHARA_BASE_INFO` (11 champs, 213 entrées) | négatif : deux champs sont des hashs, le 10ᵉ est le tag, les autres prennent moins de 14 valeurs |
-| `chara_param`, balayage **octet par octet** des 224 octets | négatif ; seul `+0xA8`–`+0xB8` approche (5 chez 96 boss) mais vaut aussi 5 chez 24 jouables et ne sort jamais de `0..5` |
-| **RAM** : dump de FCRAM (3 Mo), les **398 entrées d'espèce** retrouvées (97 boss, 301 jouables), 0xA0 octets comparés | négatif |
-| **Code** : `AND #0x0F` absent du segment de texte, `TST #0x0F` sans association, et les trois fonctions testant `0x10`+`0x20` près d'un `cmp #5` sont un XOR, des maths flottantes et une boucle manette | négatif |
-
-**Conclusion** : la description est vraisemblablement une lecture erronée d'une
-session antérieure, et le refus des boss passe par autre chose — le `0` de
-`+0x34` et les champs de `chara_base` tous nuls, qui eux sont mesurés. Le détail
-des cinq recherches est en [99](99-impasses.md).
+| `chara_base_0.02d` (20 champs) et `0.04j` (24 champs, 280 entrées jointes) | champs `11/12/13` séparés dans le fichier, packés ensemble à `+0x18` seulement en RAM |
+| `CHARA_BASE_INFO` (11 champs, 213 entrées) | parsé dans `0x00..0x17` par `FUN_003B6FC4` (pas de bitfield `flags`) |
+| `chara_param`, balayage **octet par octet** des 224 octets | négatif ; `+0xA8`–`+0xB8` porte les taux de croissance `0..5` |
+| **RAM** : dump de FCRAM (3 Mo), **398 entrées** de `chara_param` | négatif côté `chara_param` |
+| **Code** : `IsDesireFriend` (`0x0048853C`) | lit `chara_param + 0x1C` (`ScoutableHash`), jamais `+0x18` |
 
 
 
@@ -639,14 +643,26 @@ Les huit pieces colorees ont donc chacune **25 lots**, et ce sont nos huit
 listes de 25. L'euphorie en a 21, le special 17 : les deux listes de 17 lots
 correspondent donc a deux pieces differentes, dont le special.
 
-La liste 0 est identifiee avec certitude comme la **piece rouge**, par le hash
-`0x9A89BF7C` lu dans l'inventaire. Les sept autres listes de 25 sont les sept
-autres couleurs, dans un ordre qui reste a etablir — le hash de chaque piece
-dans l'inventaire suffira.
+La jointure de `CAPSULE_RATE_DATA_BEGIN` avec `data/res/item/item_config_0.05d.cfg.bin`
+(entrées `473..488` = indices d'objet `83..98`) et `data/res/text/item_text_fr.cfg.bin`
+(`NOUN_INFO`, table de chaînes à `0xE6F0`) nomme **16 listes sur 17** sans
+ambiguïté (la 17ᵉ porte l'identifiant `0x00000000`, 24 lots sommant à `100`) :
 
-Les cinq listes a **un seul lot** ne sont pas des tirages : ce sont des
-recompenses forcees (un objet garanti), et elles correspondent aux tables
-tronquees ou aux lots uniques des pieces speciales.
+| Liste | Hash | Lots | Pièce (`item_text_fr`) |
+|---|---|---|---|
+| `0` | `0x9A89BF7C` | `25` | Pièce rouge |
+| `1` | `0x0380EEC6` | `25` | Pièce jaune |
+| `2` | `0x7487DE50` | `25` | Pièce orange |
+| `3` | `0xEAE34BF3` | `25` | Pièce rose |
+| `4` | `0x9DE47B65` | `25` | Pièce verte |
+| `5` | `0x04ED2ADF` | `25` | Pièce bleue |
+| `6` | `0x73EA1A49` | `25` | Pièce mauve |
+| `7` | `0xE35507D8` | `25` | Pièce bleu ciel |
+| `8` | `0xBC514DBA` | `21` | Pièce d'euphorie |
+| `9` | `0xCB567D2C` | `17` | Pièce 5 étoiles |
+| `10` | `0x5BE960BD` | `17` | Pièce spéciale |
+| `11..15` | `0xBB3C89A3`, `0xCC3BB935`, `0x525F2C96`, `0x25581C00`, `0x2235D819` | `5 × 1` | Pièces saphir, émeraude, rubis, topaze, diamant *(récompenses forcées)* |
+| `16` | `0x00000000` | `24` | *(sans hash d'objet ; poids = 100)* **[à confirmer]** |
 
 
 ### Les lots de chaque piece
@@ -894,15 +910,16 @@ liste des hashes d'objets, qui n'est pas encore etablie.
 
 ## Ce qui reste, et pourquoi
 
-Deux points de cette page portent encore `[à confirmer]`. Aucun ne demande une
-relecture : tous demandent une **exécution**.
+L'essentiel de la page est désormais vérifié dans le code et les données :
 
-| Point | Ce qui est établi | Le test qui manque |
+| Point | État | Détail |
 |---|---|---|
-| `flags` d'`IsDesireFriend` | absents des 20 champs de `0.02d`, des 24 de `0.04j` (280 entrées, 40 boss), des 11 de `CHARA_BASE_INFO` **et** des 224 octets de `chara_param` — et la description du test elle-même est de seconde main | point d'arrêt sur la lecture de `flags` dans le code |
-| Noms des champs de `chara_base_0.02d` | seule la **partition boss / jouable** est mesurée (champs 10 à 13, 18 et 19) | le rang et la rareté ont été confirmés par patch en `0.04j` ; reste à faire de même pour les autres |
+| `flags` (`& 0x10`, `& 0xf == 5`, `& 0x20`) | **résolu** | octet runtime `*(u8 *)(chara_base + 0x18)` packé par `FUN_003B762C` depuis `11/12/13` ; `IsDesireFriend` lit `ScoutableHash` (`+0x80` → `+0x1C`) |
+| `chara_base_0.04j` (`11..17`) | **résolu** | rang (`11`), `RARE` (`12`), `LÉGENDAIRE` (`13`), tuile `(X, Y)` de `face_icon.xi` (`14/15`), nourriture aimée/détestée (`16/17`, `FUN_002873F8`) |
+| `CAPSULE_RATE_DATA` (`0..15`) | **résolu** | 16 pièces nommées via `item_config_0.05d` + `item_text_fr` ; reste la liste `16` (`0x00000000`, 24 lots) **[à confirmer]** |
+| Champs résiduels | **ouvert** | `Unk7/8/9/11/12/18` de `chara_param` et `18..23` de `chara_base_0.04j` (seul `+0x28` en `0.04j` est vu comme masque Médallium dans `FUN_003A6D00` / `FUN_003A85E4`) |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,
-jointures par `+0x14` et `+0x18`, distribution de `+0x34`, **les deux vitesses de
-`enc_chr_act_prm`**, quatre révisions de `chara_base`, correspondance
-`ParamID` → nom.
+jointures par `+0x14` et `+0x18`, distribution et chaîne complète de `+0x34`,
+**les deux vitesses de `enc_chr_act_prm`**, quatre révisions de `chara_base`,
+correspondance `ParamID` → nom.
