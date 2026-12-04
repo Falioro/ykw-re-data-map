@@ -1,6 +1,6 @@
 # 03 — Les tables de données
 
-**Statut : 🟢** — comptes, tailles, jointures, invariants, champs `11..17` de
+**Statut : ✅** — comptes, tailles, jointures, invariants, champs `11..17` de
 `chara_base_0.04j`, rôle exact de `+0x34` / `+0x80` et identification des
 16 pièces nommées de `CAPSULE_RATE_DATA` sont vérifiés dans `code.bin` et
 `item_config_0.05d.cfg.bin`. Seuls certains champs résiduels (`Unk7..9/11/12/18`
@@ -222,9 +222,13 @@ boss non recrutables (Médalliums **224 à 242**).
   `FUN_003c6900` parse les champs et `FUN_003c6f40` trie la table. *(À ne pas
   confondre avec `0x005c7bb8` / `FUN_002acc18`, au pas `0xe4`, qui porte les
   commandes/compétences de combat `"seq/battle/spcmnd/%s"` dans `FUN_00421dd4`.)*
-- **Offset runtime** : `FUN_003c6900` écrit le champ `#8` (`+0x34` du fichier)
-  en **`*(u8 *)(chara_param + 0x18)`** (tandis que `Tribe` est à `+0x17` et le
-  descripteur d'amitié à `+0x1C`).
+- **Offset runtime** : `FUN_003c6900` écrit dans la structure de `0x84` octets :
+  `+0x00` `ParamHash`, `+0x04` `BaseHash`, `+0x08..+0x10` `MinHP..MinSpeed` en
+  `u16`, `+0x17` `Tribe` (`u8`), **`+0x18` `Attitude` (`u8`, champ `#8`)** et
+  **`+0x1C` `ScoutableHash` (`u32`, champ `#27`, relu tel quel par
+  `FUN_00486468` en [07](07-friend-rate.md))**. *(Note : `FUN_002af20c` à
+  `0x002AF240` lit `ldr r1, [r0, #0xdc]` sur `0x005c7bb8` au pas `0xe4`, pas sur
+  `0x005c7a90`.)*
 - **Copie à la création / évolution** : à l'obtention d'un Yo-kai
   (`FUN_002af018`) et lors d'une fusion/évolution (`FUN_00361dc4`), le jeu
   recopie `*(u8 *)(chara_param + 0x18)` dans **`*(u8 *)(unit + 0x59)`** — qui

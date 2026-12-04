@@ -1,6 +1,6 @@
 # 07 — La table d'amitié (`CHARA_FRIEND_RATE_INFO`)
 
-**Statut : ✅ prouvé pour la table, l'effet du nombre d'exemplaires (`func_6`) et les sources de bonus.**
+**Statut : ✅ prouvé pour la table (`CHARA_FRIEND_RATE_INFO`), le désassemblage de `func_6` (`0x00486468`) et l'identité de `param` (`0x005C7A90`, pas `0x84`).** *(Les champs `BlueWisp`/`GoldenWisp` et les multiplicateurs externes restent non vérifiés ici.)*
 
 Pendant longtemps, le taux de recrutement d'un Yo-kai n'était qu'une valeur
 statistique : on savait que `+0x34` valait 0 à 8 et que 0 signifiait « jamais »,
@@ -145,51 +145,55 @@ copiée dans `unit + 0x59` = sauvegarde `0x07` `+0x55` à l'acquisition
 
 ## Ce que la mémoire dit, et que le fichier ne dit pas
 
-Lecture en direct, stub GDB sur le jeu en cours, record de Woko à
-`0x0853E844` — retrouvé en cherchant la paire `ParamHash, BaseHash`
-(`0xAD283FB7`, `0x849BD212`) dans le tas.
+Lecture en direct (session du 13/11, stub GDB) sur un objet à **`0x0853E844`**
+— retrouvé dans le tas en cherchant la paire `ParamHash, BaseHash`
+(`0xAD283FB7`, `0x849BD212`).
 
-**Le runtime ne garde pas le layout du fichier.** Les statistiques y sont
-compactées en `u16` (`+0x1C` = 29 PV, `+0x1E` = 27 FOR), là où le fichier les
-range en `u32` à `+0x20` et `+0x24`. 46 des 50 champs ont donc un offset
-différent en mémoire.
+**Ce qu'on y voyait alors :** les statistiques compactées en `u16` (`+0x1C` =
+`29` PV, `+0x1E` = `27` FOR) et le descripteur à `+0x30` portant
+**`0x13345632`** (`1, 3, 3, 4, 5, 6`), là où `chara_param_0.01.cfg.bin`
+(`+0x80`) portait `0x12345632` (`1, 2, 3, 4, 5, 6`).
 
-**Et le descripteur n'est pas le même** :
+**Réconciliation complète via `code.bin` et `chara_param_0.02.cfg.bin` :**
 
-| | valeur | nibbles |
-|---|---|---|
-| fichier, `+0x80` | `0x12345632` | 1, 2, 3, 4, 5, 6 |
-| mémoire, `+0x30` | `0x13345632` | **1, 3, 3, 4, 5, 6** |
+1. **Aucune retransformation `123456 → 133456` au chargement.** Dans
+   `chara_param_0.01.cfg.bin`, Woko (`0xAD283FB7`) porte bien `(30, 25, 19, 18,
+   26)` et `0x12345632` (`+0x80`). Dans **`chara_param_0.02.cfg.bin`** — la
+   révision que le jeu charge réellement — Woko porte déjà `(29, 27, 19, 17, 26)`
+   et **`0x13345632`** à `+0x80`. Le chargeur (`FUN_003c6900`) recopie la
+   `0.02` sans la modifier.
+2. **Identité de `param` dans `func_6` (`0x00486468`).** `IsDesireFriend`
+   (`0x0048853c`) obtient `param` via `FUN_0029f028` (`0x0029f028`) →
+   `FUN_0031a234`, qui renvoie un enregistrement de **`0x84` octets** dans la
+   table **`0x005C7A90`** parsée par `FUN_003c6900` (voir [03](03-tables.md)).
+   Dans cette structure de `0x84` octets : `+0x00` = `ParamHash`, `+0x04` =
+   `BaseHash`, `+0x08..+0x10` = `MinHP..MinSpeed` en `u16`, **`+0x1C` =
+   `ScoutableHash`** (`0x13345632` pour Woko en `0.02`). C'est bien là que
+   `0x0048647c` lit `ldr r1, [r1, #0x1c]`.
+3. **Pourquoi `+0x30` à `0x0853E844` n'était jamais lu, et pourquoi `PC =
+   0x002AF240` a déclenché sur `+0x1C` (`0x0853E860`).** `0x0853E844` n'était
+   **pas** l'enregistrement de `0x84` octets de `0x005C7A90` (qui range
+   `MinHP` à `+0x08` et `ScoutableHash` à `+0x1C`, soit `0x14` octets plus bas).
+   De plus, **`FUN_002AF20C`** (`0x002AF240 : ldr r1, [r0, #0xdc]`) ne lit pas
+   `0x005C7A90`, mais l'autre table **`0x005C7BB8`** (`FUN_002acc18`, pas
+   **`0xE4`**, commandes/compétences de combat) : un accès à `0x0853E860` via
+   `ldr r1, [r0, #0xdc]` place `r0` à `0x0853E784` dans le même tas
+   `0x0853xxxx`, pas sur les stats de Woko.
 
-Le second est exactement l'échelle que la documentation publique attribuait à
-la classe 1 — celle qu'on avait crue fausse parce que le fichier disait autre
-chose. Le fichier ne stocke donc pas la table finale : **le chargeur la
-recalcule**, et c'est sa version que `func_6` consomme.
+### Ce que les points d'arrêt en lecture avaient montré
 
-Ce que cela laisse ouvert, et qui est maintenant bien cadré : la transformation
-exacte (de `123456` à `133456`) et le fait que `func_6` lise `param + 0x1C`,
-qui n'est pas l'endroit du descripteur dans ce record — donc `param` est un
-objet différent de l'enregistrement, ou un décalage reste à établir.
+Trois sessions de surveillance sur `0x0853E844`, avec `Z3` (arrêt en lecture)
+posé par le stub :
 
-### Ce que les points d'arrêt en lecture ont donné
+| Adresse | Durée | Résultat | Interprétation mise à jour |
+|---|---|---|---|
+| `+0x1C` (`0x0853E860`) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) | accès sur un bloc `0xE4` de `0x005C7BB8` (`0x0853E784 + 0xDC`) |
+| `+0x30` (`0x0853E874`) | 300 s, deux fois | jamais lu | normal : `func_6` lit `+0x1C` de la table `0x005C7A90` (pas `0x84`) |
+| `+0x34` | 11,1 s | **lu au recrutement** | champ du même objet surveillé |
 
-Trois sessions de surveillance sur le record de Woko, avec `Z3` (arrêt en
-lecture) posé par le stub :
-
-| Adresse | Durée | Résultat |
-|---|---|---|
-| `+0x1C` (première statistique) | 5,8 s | **lu**, `PC = 0x002AF240` (`ldr r1, [r0, #0xdc]`) |
-| `+0x30` (descripteur) | 300 s, deux fois | jamais lu |
-| `+0x34` (début des six coups) | 11,1 s | **lu au recrutement** |
-
-Donc le record est bien vivant et consommé — les statistiques sont lues en jeu
-normal — mais le descripteur n'est pas lu pendant l'exploration ni pendant les
-combats ordinaires. Soit le tirage d'amitié ne s'est pas déclenché dans la
-fenêtre, soit `param` dans `func_6` est un **autre objet**, une copie compacte
-construite à la volée, et c'est elle qu'il faut surveiller.
-
-C'est un négatif mesuré, pas une impasse : il élimine « le jeu relit le
-descripteur du record à chaque combat ».
+Ces relevés de session sont conservés comme repère historique : c'est
+`0x005C7A90` (pas `0x84`, `ScoutableHash` à `+0x1C`) qu'il faut surveiller pour
+observer `func_6` (`0x0048647c`) en direct.
 
 ## Les tirages sont-ils décidés au chargement ?
 
@@ -215,33 +219,45 @@ Ce paragraphe est une hypothèse de terrain, pas une mesure. Elle est enregistr�
 parce qu'elle est cohérente avec trois négatifs indépendants, ce qui est déjà
 plus qu'une intuition.
 
-## Ce que la table n'explique pas
+## Effet du nombre d'exemplaires et formule de `IsDesireFriend`
 
-**L'effet du nombre d'exemplaires possédés.** La documentation publique décrit
-une progression du taux à mesure qu'on possède des copies (`1/8`, puis `1/32`,
-`1/32`, `1/64`…). Cette progression n'est pas dans la table : elle n'a qu'une
-ligne par classe. Elle est donc calculée par le code, dans l'appel
-`func_6(table, param, owned)` — reste à localiser.
+**L'effet du nombre d'exemplaires possédés** (`1/8`, puis `1/32` ou `1/64` selon
+l'échelle) n'est pas dans `CHARA_FRIEND_RATE_INFO` : la table n'a qu'une ligne
+par classe. Il est **localisé à `0x00486468` (`func_6`)** et détaillé plus haut :
+`(ScoutableHash >> (28 - 4 × owned)) & 0xF` sur `param + 0x1C` (`0x005C7A90`, pas
+`0x84`).
 
-**L'écart 7 → 1 en mémoire.** Résolu — et ce n'était pas un écart. Les entrées
+**L'écart `7 → 1` en mémoire.** Résolu — et ce n'était pas un écart. Les entrées
 238 à 241 valent `7` dans la `0.01` et `1` dans la **`0.02`**, le fichier que
-le jeu charge réellement. L'hypothèse « deux révisions » avait été écartée à
-tort, sur un tampon extrait du mauvais offset : la vraie `0.02` est à
-`0x202F2390` dans l'archive, avec des enregistrements de 224 octets. Voir la
-correction dans [99](99-impasses.md) et [03](03-tables.md).
+le jeu charge réellement (`0x202F2390`, 224 octets/entrée). Il en va de même
+pour Woko : `0x12345632` en `0.01`, `0x13345632` en `0.02`. Voir [99](99-impasses.md)
+et [03](03-tables.md).
 
-## Le code
+## Le code : `IsDesireFriend` (`0x0048853C`)
 
-La formule publiée par 101Leafy (Mt. Wildwood), non rejouée ici :
+La décompilation de `IsDesireFriend` (`FUN_0048853C`, lignes 94–176) confirme la
+structure publiée par 101Leafy (Mt. Wildwood) et donne la chaîne exacte des
+lectures :
+
+1. `FUN_0029f028` → `0x005C7A90` (`param`, pas `0x84`) puis `FUN_00486468(table,
+   param, owned)` (`0x00486468`) qui retourne le pointeur de classe (`ushort *`)
+   à `base + 18 × classe`, avec `*puVar9 = dénominateur n` (refus immédiat si
+   `NULL` ou `n == 0`).
+2. Recrutement forcé via `FUN_002ca92c(0xABCB4EE6)` (`retourne 1`).
+3. Bonus de nourriture lancée (`puVar9[1..4]`), multiplié selon `FUN_002873F8`
+   (`chara_base + 0x1E` favori × `0xD854C36D`, `+0x1F` détesté × `0x0EEE0DA5` ;
+   voir [03](03-tables.md)), puis bonus `chara_ability` (`0xFB93BD3A`,
+   `0x8C948DAC` → `puVar9[5]`, `puVar9[6]`) et palier `+0x32BC == 5`
+   (`puVar9[7..8]`).
+4. Tirage Xorshift128 (`FUN_0028f714` à `0x0028F714`, canal `1` = `0x006297CC`,
+   voir [06](06-rng.md)) avec `DAT_00488824 = 0x271` (`625`, d'où `625 × 16 =
+   10 000`) :
 
 ```c
-int n = rate->denominator;
-/* nourriture, sympathie, antipathie, cloche… -> bonus, en dix-millièmes */
-return func_13(1, n * 10000 - 1) < bonus * n + base_chance * 10000;
+/* base_mult vaut 1, ou la valeur de 0xFFE7D897 si owned == 0 et flag 0x1DD878BF */
+int range = n * 625 * 16; /* n * 10000 */
+return FUN_0028f714(1, range - 1) < (int)bonus * n + base_mult * 625 * 16;
 ```
-
-(`func_13` est à `0x0028F714` : `bl 0x28F714` depuis `0x004887D8`, et tire sur
-le **canal `1` (`0x006297CC`)** du Xorshift128 — voir [06](06-rng.md).)
 
 Six des huit constantes de cette fonction sont présentes dans le code
 décompressé. Le pool littéral à `0x388804` les aligne :
