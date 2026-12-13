@@ -666,7 +666,7 @@ ambiguïté (la 17ᵉ porte l'identifiant `0x00000000`, 24 lots sommant à `100`
 | `9` | `0xCB567D2C` | `17` | Pièce 5 étoiles |
 | `10` | `0x5BE960BD` | `17` | Pièce spéciale |
 | `11..15` | `0xBB3C89A3`, `0xCC3BB935`, `0x525F2C96`, `0x25581C00`, `0x2235D819` | `5 × 1` | Pièces saphir, émeraude, rubis, topaze, diamant *(récompenses forcées)* |
-| `16` | `0x00000000` | `24` | *(sans hash d'objet ; poids = 100)* **[à confirmer]** |
+| `16` | `0x00000000` | `24` | **Pièces de jeu 3DS** *(10 Play Coins : `field1 = 0x0A` à `0x5B1C`, 4 Yo-kai + 20 objets, poids = 100 ; mode `r1 = 1` sur `tmp_gacha_game_coin_num` à `0x0036FAD0` quand `tmp_gacha_coin_1..4 == 0` dans `0x0036F700..0x0036F7E4`)* |
 
 
 ### Les lots de chaque piece
@@ -920,7 +920,7 @@ L'essentiel de la page est désormais vérifié dans le code et les données :
 |---|---|---|
 | `flags` (`& 0x10`, `& 0xf == 5`, `& 0x20`) | **résolu** | octet runtime `*(u8 *)(chara_base + 0x18)` packé par `FUN_003B762C` depuis `11/12/13` ; `IsDesireFriend` lit `ScoutableHash` (`+0x80` → `+0x1C`) |
 | `chara_base_0.04j` (`11..17`) | **résolu** | rang (`11`), `RARE` (`12`), `LÉGENDAIRE` (`13`), tuile `(X, Y)` de `face_icon.xi` (`14/15`), nourriture aimée/détestée (`16/17`, `FUN_002873F8`) |
-| `CAPSULE_RATE_DATA` (`0..15`) | **résolu** | 16 pièces nommées via `item_config_0.05d` + `item_text_fr` ; reste la liste `16` (`0x00000000`, 24 lots) **[à confirmer]** |
+| `CAPSULE_RATE_DATA` (`0..16`) | **résolu** | 16 pièces nommées via `item_config_0.05d` + `item_text_fr` + liste `16` (`0x00000000`, `field1 = 10`, 24 lots) prouvée comme **Pièces de jeu 3DS** (`tmp_gacha_game_coin_num` à `0x0036FAD0`) |
 | Champs résiduels | **ouvert** | `Unk7/8/9/11/12/18` de `chara_param` et `18..23` de `chara_base_0.04j` (seul `+0x28` en `0.04j` est vu comme masque Médallium dans `FUN_003A6D00` / `FUN_003A85E4`) |
 
 Le reste de la page est mesuré : comptes, pas, marqueurs, sommes de poids,

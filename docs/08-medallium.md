@@ -119,9 +119,15 @@ remonter à l'offset de l'entrée par `offset = position − 0xA330 − arbre`.
 - **32 numéros sont portés par plusieurs lignes** de `chara_param` (398 lignes
   pour 246 numéros) : ce sont des doublons d'espèce, et c'est la première ligne
   qui remplit l'emplacement.
-- **Deux collisions réelles** : le numéro `0`, partagé par toutes les tribus,
-  et le **`166`**, porté à la fois par une ligne Mignon et une ligne Sinistre
-  **[à confirmer]** — on ne sait pas encore laquelle gagne à l'affichage.
+- **Collision résolue (`#166`)** : dans `chara_param_0.02.cfg.bin`, les deux
+  lignes portant `MedaliumOffset = 166` partagent le même `BaseHash`
+  (`0xADF03F88`, `chara_base_0.04j[88]`), mais seule la ligne `87`
+  (`0x4C3C`, `ParamHash = 0x8443D22D`, `ScoutableHash = 0x13445632`) a
+  **`ShowInMedalium = 1`** (`+0xDC`) ; la ligne `243` (`0xD4BC`,
+  `ParamHash = 0xE37EB56C`, `ScoutableHash = 0`) a **`ShowInMedalium = 0`** et
+  n'est pas affichée. Sur les 398 entrées de `0.02`, chaque numéro `1..245` n'a
+  qu'une seule entrée avec `ShowInMedalium = 1` (seul `0` est partagé par les
+  entrées hors Médallium).
 
 ## Ressources dans l'archive
 

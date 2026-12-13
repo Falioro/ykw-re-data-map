@@ -22,55 +22,172 @@ ram:
     address: "0x0868D118"
     type: u32
     status: proven
-    evidence: "63 -> 179 après un combat ; écriture de 9999 -> « 99,99 € » affiché"
+    evidence: "63 -> 179 après un combat ; écriture de 9999 -> « 99,99 € » affiché (singleton fixe 0x005C7A20)"
 
   - id: item_qty
     name: "Quantité d'un objet (Riz à la prune)"
     address: "0x0868D8B0"
     type: u32
     status: proven
-    evidence: "5 achetés -> 4 -> 3 sur deux usages concordants"
+    evidence: "5 achetés -> 4 -> 3 sur deux usages concordants ; champ *(i8 *)(record + 8) dans FUN_00288a68"
 
-  - id: neighbor_counter_880
-    name: "Compteur voisin (PAS la quantité d'objet)"
+  - id: category_slot_count_880
+    name: "Nombre de slots occupés d'une catégorie d'inventaire (desc + 0x10, PAS la quantité)"
     address: "0x0868D880"
     type: u32
-    status: refuted
-    evidence: "valait 1 alors que l'inventaire était vide ; voir docs/99-impasses.md"
+    status: proven
+    evidence: "décrémenté à 0x00288C3C (ldr/sub/str [r4,#0xC], r4 = desc+4) dans FUN_00288a68 sur *(*0x005C7A28 + 0x10) ; voir docs/04-ram.md et docs/99-impasses.md"
 
-  - id: item_counters
-    name: "Autres compteurs d'objets (voisinage)"
+  - id: item_counters_890_8a0
+    name: "Voisinage 0x0868D890 / 0x0868D8A0 (PAS des quantités d'objets)"
     address: "0x0868D890"
     type: u32
-    status: to_confirm
-    evidence: "vue à côté de 0x0868D8B0 lors des diffs"
+    status: refuted
+    evidence: "dans les descripteurs de catégorie de pas 0x2C de FUN_00288a68 (+0x10 / +0x20 après desc+0x10)"
 
   - id: param_table_ram
-    name: "Copie de la table des paramètres Yo-kai"
+    name: "Tables de paramètres / instances en RAM (0x005C7A90 et 0x005C7BB8)"
     address: "0x08530000"
     type: blob
-    status: to_confirm
-    evidence: "clés Yo-kai retrouvées dans la zone 0x0853xxxx"
+    status: proven
+    evidence: "chara_param_0.02 porté par 0x005C7A90 (pas 0x84), instances/combat par 0x005C7BB8 (pas 0xE4) ; voir docs/04-ram.md et docs/07-friend-rate.md"
 
   - id: battle_structs
-    name: "Structures de combat"
+    name: "Zone transitoire de combat"
     address: "0x08740000"
     type: blob
     status: to_confirm
-    evidence: "zone qui bouge entre avant et après combat (0x0874xxxx)"
+    evidence: "zone qui bouge entre avant et après combat (0x0874xxxx) ; table d'instances statique résolue via 0x005C7BB8"
+
+static_pointers:
+  - id: save_sec_07_yokai
+    name: "Gestionnaire section 0x07 (Yo-kai possédés)"
+    address: "0x005C7A18"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x07 (pool 0x0033A784), indirection *(*addr + 0x10)"
+
+  - id: save_sec_08_team_money
+    name: "Gestionnaire section 0x08 (équipe / argent)"
+    address: "0x005C7A20"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x08 (pool 0x0033A780), indirection *(*addr + 0x10)"
+
+  - id: save_sec_03_inventory
+    name: "Gestionnaire section 0x03 (inventaire, 4 catégories de pas 0x2C)"
+    address: "0x005C7A28"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x03 (pool 0x0033A77C) ; passé à FUN_00288a68 par FUN_0029f15c (pool 0x0029F188)"
+
+  - id: save_sec_02_camera
+    name: "Gestionnaire section 0x02 (équipe / caméra)"
+    address: "0x005C7A30"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x02 (pool 0x0033A778)"
+
+  - id: save_sec_01_medallium
+    name: "Gestionnaire section 0x01 (général, Médallium)"
+    address: "0x005C7A38"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x01 (pool 0x0033A770) ; voir docs/05-save.md et docs/08-medallium.md"
+
+  - id: save_sec_0b_wayfarer
+    name: "Gestionnaire section 0x0B (Manoir des Voyageurs / StreetPass)"
+    address: "0x005C7A50"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x0B (pool 0x0033A788) ; voir docs/05-save.md"
+
+  - id: save_sec_0d_counters
+    name: "Gestionnaire section 0x0D (compteurs de partie)"
+    address: "0x005C7A60"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x0D (pool 0x0033A790)"
+
+  - id: save_sec_0c_progress
+    name: "Gestionnaire section 0x0C (progression secondaire)"
+    address: "0x005C7A68"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x0C (pool 0x0033A78C)"
+
+  - id: save_sec_0e_crank_rng
+    name: "Gestionnaire section 0x0E (32 états Xorshift128 Bingo-kai)"
+    address: "0x005C7A70"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x0E (pool 0x0033A794) ; *(*0x005C7A70 + 0x10) + 4 + idx*16, voir docs/06-rng.md"
+
+  - id: save_sec_0f_qr_history
+    name: "Gestionnaire section 0x0F (historique QR codes)"
+    address: "0x005C7A78"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x0F (pool 0x0033A798) ; voir docs/05-save.md"
+
+  - id: save_sec_10_settings
+    name: "Gestionnaire section 0x10 (réglages, StreetPass)"
+    address: "0x005C7A80"
+    type: ptr
+    status: proven
+    evidence: "FUN_0033a3b4 case 0x10 (pool 0x0033A79C)"
+
+  - id: chara_param_mgr
+    name: "Gestionnaire chara_param_0.02.cfg.bin (pas 0x84)"
+    address: "0x005C7A90"
+    type: ptr
+    status: proven
+    evidence: "FUN_00442ac0 -> FUN_00392e98 -> FUN_003b7c80 ; voir docs/03-tables.md et docs/07-friend-rate.md"
+
+  - id: item_config_mgr
+    name: "Gestionnaire item_config (*0x005C7AB0 + 0x10)"
+    address: "0x005C7AB0"
+    type: ptr
+    status: proven
+    evidence: "FUN_00288a68 (pool 0x00288C68) -> FUN_00291164 (lookup par item_id)"
+
+  - id: battle_instance_table
+    name: "Table d'instances / records de combat (pas 0xE4)"
+    address: "0x005C7BB8"
+    type: ptr
+    status: proven
+    evidence: "FUN_00442ac0, FUN_002acc18 (tableau *(mgr+0x14), compte *(i16*)(mgr+0x0E))"
 
 code:
   - id: item_consume_method
-    name: "Méthode appelée à la consommation d'un objet"
-    address: "0x288B00"
+    name: "FUN_00288a68 — consommation d'un objet (dispatch vtable à 0x00288AFC)"
+    address: "0x00288A68"
     status: proven
-    evidence: "point d'arrêt atteint lors d'une utilisation ; dispatch par vtable (blx) depuis 0x288AFC"
+    evidence: "point d'arrêt à 0x00288B00 ; décompilation Ghidra + désassemblage Rizin ; appelé par FUN_0029f15c"
 
   - id: counter_decrement
-    name: "Décrément d'un compteur (ldr/sub/str [r4,#0xC])"
-    address: "0x288C3C"
+    name: "Décrément du compteur de slots occupés (ldr/sub/str [r4,#0xC] = desc+0x10)"
+    address: "0x00288C3C"
     status: proven
-    evidence: "observé au watchpoint sur 0x0868D880 — concerne ce compteur, pas la quantité d'objet"
+    evidence: "observé au watchpoint sur 0x0868D880 ; confirmé dans FUN_00288a68 après bl 0x438844"
+
+  - id: item_config_lookup
+    name: "FUN_00291164 — lookup d'un item_id dans item_config (0x005C7AB0)"
+    address: "0x00291164"
+    status: proven
+    evidence: "décompilation Ghidra ; appelé par FUN_00288a68"
+
+  - id: battle_record_lookup
+    name: "FUN_002acc18 — lookup d'une entrée de 0xE4 octets dans 0x005C7BB8"
+    address: "0x002ACC18"
+    status: proven
+    evidence: "décompilation Ghidra ; utilisé par FUN_002af20c"
+
+  - id: save_section_dispatcher
+    name: "FUN_0033a3b4 — dispatcheur de chargement des sections 0x01..0x10 (conteneur 0xF3)"
+    address: "0x0033A3B4"
+    status: proven
+    evidence: "décompilation Ghidra ; pool de pointeurs 0x005C7A18..0x005C7A80 à 0x0033A770..0x0033A79C"
 
 files:
   - id: code_dump

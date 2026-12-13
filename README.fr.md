@@ -32,7 +32,7 @@ c'est à ça que sert `tools/validate.py`.
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, archive `yw1_a.fa`, L5CC | ✅ |
 | 02 | [CfgBin](docs/02-cfgbin.md) | format des `.cfg.bin` | ✅ |
 | 03 | [Tables](docs/03-tables.md) | capsule, paramètres, révisions de `chara_base`, rencontres | ✅ |
-| 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM | 🟡 |
+| 04 | [Mémoire vive](docs/04-ram.md) | carnet d'adresses FCRAM et racines fixes `0x005C7xxx` | ✅ |
 | 05 | [Sauvegarde](docs/05-save.md) | `game1.yw` + `head.yw` : argent, inventaire, équipe | ✅ |
 | 06 | [Aléa](docs/06-rng.md) | LCG, Xorshift128, Bingo-kai et recrutement | ✅ |
 | 07 | [Table d'amitié](docs/07-friend-rate.md) | les neuf classes et les hashes du pool | ✅ |

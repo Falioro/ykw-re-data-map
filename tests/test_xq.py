@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.xq import (  # noqa: E402
     ARG_FLOAT,
+    ARG_FUNC_NAME,
     ARG_HASH,
     ARG_INT,
     ARG_REF,
@@ -130,6 +131,7 @@ class TestXQ(unittest.TestCase):
         from tools.xq import XQArg, format_arg
 
         self.assertEqual(format_arg(XQArg(ARG_REF, 4002), script), "g2")
+        self.assertEqual(format_arg(XQArg(ARG_FUNC_NAME, 0), script), "TestFn")
         self.assertEqual(
             format_arg(XQArg(ARG_HASH, 0x12345678), script, {0x12345678: "WaitFrame"}),
             "WaitFrame",

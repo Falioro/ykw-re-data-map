@@ -32,6 +32,7 @@ ARG_HASH = 2
 ARG_FLOAT = 3
 ARG_REF = 4
 ARG_STRING = 24
+ARG_FUNC_NAME = 25
 
 CORE_OPS = {
     10: "ret",
@@ -355,6 +356,8 @@ def format_arg(arg: XQArg, script: XQScript, names: dict[int, str] | None = None
         return format_slot(arg.value)
     if arg.kind == ARG_STRING:
         return repr(script.read_string(arg.value))
+    if arg.kind == ARG_FUNC_NAME:
+        return script.read_string(arg.value)
     if arg.kind == ARG_HASH:
         if names and arg.value in names:
             return names[arg.value]

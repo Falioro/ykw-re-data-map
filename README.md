@@ -32,7 +32,7 @@ what `tools/validate.py` is for.
 | 01 | [RomFS & ARC0](docs/01-romfs-arc0.md) | IVFC, `yw1_a.fa` archive, L5CC | ✅ |
 | 02 | [CfgBin](docs/02-cfgbin.md) | the `.cfg.bin` format | ✅ |
 | 03 | [Tables](docs/03-tables.md) | capsule, params, `chara_base` revisions, encounters | ✅ |
-| 04 | [RAM](docs/04-ram.md) | FCRAM address book | 🟡 |
+| 04 | [RAM](docs/04-ram.md) | FCRAM address book & static `0x005C7xxx` roots | ✅ |
 | 05 | [Save](docs/05-save.md) | `game1.yw` + `head.yw`: money, inventory, team | ✅ |
 | 06 | [Randomness](docs/06-rng.md) | LCG, Xorshift128, Crank-a-kai & befriend RNG | ✅ |
 | 07 | [Friend rate](docs/07-friend-rate.md) | the befriend table and the pool's hashes | ✅ |
