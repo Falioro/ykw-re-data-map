@@ -39,6 +39,8 @@ c'est à ça que sert `tools/validate.py`.
 | 08 | [Médallium](docs/08-medallium.md) | numérotation, mise en page, bits de sauvegarde | ✅ |
 | 09 | [Sceau légendaire](docs/09-legende.md) | les cinq sceaux et leurs listes | ✅ |
 | 10 | [Scripts `.xq`](docs/10-xq.md) | format `XQ32`/`XSEQ`, sections L5CC et bytecode | ✅ |
+| 11 | [Combat & IA](docs/11-combat.md) | tables de combat, compétences, envoûtements, formules dégâts/précision/critique/soin | ✅ |
+| 12 | [Stats & Yo-kai](docs/12-stats-et-yokai.md) | stats cachées (IV), formule cubique des stats (`1..99`), attitudes et évolutions | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu

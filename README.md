@@ -39,6 +39,8 @@ what `tools/validate.py` is for.
 | 08 | [Medallium](docs/08-medallium.md) | numbering, layout, save bitfield | ✅ |
 | 09 | [Legend seal](docs/09-legende.md) | the five legendary seals and their lists | ✅ |
 | 10 | [XQ32 scripts](docs/10-xq.md) | `XQ32`/`XSEQ` format, L5CC sections & bytecode | ✅ |
+| 11 | [Combat & AI](docs/11-combat.md) | battle tables, skills, inspirits, damage/hit/crit/heal formulas | ✅ |
+| 12 | [Stats & Yo-kai](docs/12-stats-et-yokai.md) | hidden stats (IVs), cubic stat formula (`1..99`), attitudes & evolutions | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
