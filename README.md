@@ -42,6 +42,8 @@ what `tools/validate.py` is for.
 | 11 | [Combat & AI](docs/11-combat.md) | battle tables, skills, inspirits, damage/hit/crit/heal formulas | ✅ |
 | 12 | [Stats & Yo-kai](docs/12-stats-et-yokai.md) | hidden stats (IVs), cubic stat formula (`1..99`), attitudes & evolutions | ✅ |
 | 13 | [Weather & Time](docs/13-meteo-et-heure.md) | internal clock (`0x005C7A30`), day/night periods, weather & Oni Time | ✅ |
+| 14 | [Bugs & Fishing](docs/14-insectes-et-peche.md) | `watchmap_common`, `ITEM_CREATURE`, capture wheel & Rare ★ logic | ✅ |
+| 15 | [Daily & Manor](docs/15-quotidien-et-auberge.md) | 06:00 daily reset (`0x0098`), RTC check (`head.yw`), Wayfarer Manor & Pandanoko | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown

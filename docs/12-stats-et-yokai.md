@@ -124,6 +124,27 @@ $$\text{Stat}(\text{lv}) = \min\!\left(999,\;\left\lfloor \text{init} + \text{bo
 | `7` | 1 | 38 | 1 | 0 | 2 | 0 | **44** | **44** |
 | `8` | 1 | 35 | 2 | 0 | 1 | 0 | **39** | **39** |
 
+## Courbes d'expérience (`FUN_002a46d0`, `0x002A46D0`)
+
+`FUN_002a46d0(lv)` calcule l'EXP requise pour passer de `lv - 1` à `lv`
+(`2 <= lv <= 99`) à partir de `c = *(u8 *)(chara_param + 0x60)` (`col[42]` à
+`+0xBC` dans `chara_param_0.02.cfg.bin`, `0..6`) et du tableau de **7 coefficients
+flottants à `0x004D6734`** :
+
+| `ExperienceCurve` | Coefficient (`0x004D6734`) | Entrées dans `0.02` (`398`) |
+|---|---|---|
+| `0` | `1.00f` | `202` |
+| `1` | `0.80f` | `0` *(inutilisée)* |
+| `2` | `0.87f` | `38` |
+| `3` | `0.94f` | `40` |
+| `4` | `1.06f` | `63` |
+| `5` | `1.13f` | `48` |
+| `6` | `1.20f` | `7` |
+
+$$\text{EXP}(L - 1 \to L) = \left\lfloor \text{coeff}[c] \cdot L^3 - \text{coeff}[c] \cdot (L - 1)^3 \right\rfloor$$
+
+*(Sur `lv < 2` ou `lv > 99`, `FUN_002a46d0` retourne `0`.)*
+
 ## Pistes d'approfondissement
 
-- **Tables d'EXP brutes** par courbe `ExperienceCurve` (`0..6`) dans `.code`.
+- **Tables de synthèse détaillées** (`data/res/shop/combine_config.cfg.bin`, `0x214719C0`).

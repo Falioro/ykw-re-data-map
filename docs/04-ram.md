@@ -29,7 +29,9 @@ Tous suivent la même indirection : `mgr = *(*adresse + 0x10)`.
 | `0x005C7A28` | `0x03` | Inventaire (`0x04` objets, `0x05` équipements, `0x06` objets clés) | `FUN_0033a3b4` (`case 0x03`, pool `0x0033A77C`) ; passé à `FUN_00288a68` par `FUN_0029f15c` |
 | `0x005C7A30` | `0x02` | Heure, météo et compteur Terreur (Oni Time) | `FUN_0033a3b4` (`case 0x02`, pool `0x0033A778`) ; voir [13](13-meteo-et-heure.md) |
 | `0x005C7A38` | `0x01` | Général, Médallium (bitfields Vu / Obtenu / `NOUV.`) | `FUN_0033a3b4` (`case 0x01`, pool `0x0033A770`) ; voir [05](05-save.md), [08](08-medallium.md) |
-| `0x005C7A50` | `0x0B` | Manoir des Voyageurs / StreetPass | `FUN_0033a3b4` (`case 0x0B`, pool `0x0033A788`) ; voir [05](05-save.md) |
+| `0x005C7A40` | `0xF2` | En-tête joueur (`@0x0098` horodatage reset quotidien `06:00`) | `0x00372000` (`*(0x005C7A40+0x10)+0x8C`) ; voir [15](15-quotidien-et-auberge.md) |
+| `0x005C7A48` | `head.yw` | En-tête `head.yw` (`0xF8`, slot 0 `@0x261C` anti-triche RTC) | `0x0034FFD0`, `FUN_0034faf8` (`*(0x005C7A48+0x10)+0x2618`) ; voir [15](15-quotidien-et-auberge.md) |
+| `0x005C7A50` | `0x0B` | Manoir des Voyageurs / StreetPass (`9 × 324 o`) | `FUN_0033a3b4` (`case 0x0B`, pool `0x0033A788`) ; voir [05](05-save.md), [15](15-quotidien-et-auberge.md) |
 | `0x005C7A60` | `0x0D` | Compteurs de partie | `FUN_0033a3b4` (`case 0x0D`, pool `0x0033A790`) |
 | `0x005C7A68` | `0x0C` | Progression secondaire | `FUN_0033a3b4` (`case 0x0C`, pool `0x0033A78C`) |
 | `0x005C7A70` | `0x0E` | 32 états Xorshift128 (Bingo-kai) | `FUN_0033a3b4` (`case 0x0E`, pool `0x0033A794`) ; `*(*0x005C7A70 + 0x10) + 4 + idx × 16`, voir [06](06-rng.md) |

@@ -219,8 +219,8 @@ une valeur qu'on peut changer.
 
 Allouée par `FUN_003b8298`, lue par `FUN_00393d00` et écrite par `FUN_00394478` (`0x005c7a50`, `case 0xb` dans `FUN_0033a3b4`).
 
-- Contient **9 emplacements de `0x144` (324 octets)** (`9 × 324 = 2 916` o, plus 8 octets d'état interne = `2 924` o), construits par `FUN_00336adc(..., 0x144, 9)`.
-- Gère les voyageurs du Manoir des Voyageurs (`"npc_sasurai"` dans `FUN_003c0980`, `FUN_00401f68`, `FUN_004004f0`, `FUN_003bc74c`, `FUN_00372cf4`) : nom du voyageur, rang, drapeaux d'interaction (`& 0x40` parlé, `& 0x80` combattu, `& 0x8000` apparition), équipe de 3 Yo-kai à pas `0x60` (`+0x54` = `ParamHash`), ajout via `FUN_00393e50` et éviction du plus ancien via `FUN_0039422c`.
+- Contient **9 emplacements de `0x144` (324 octets)** dans **`0x77B0..0x831B`** (en-tête `0x77A8..0x77AF`, pied `0x831C..0x831F`, plus 8 octets d'état interne = `2 924` o), construits par `FUN_00336adc(..., 0x144, 9)`.
+- Chaque chambre se découpe en `36` o d'en-tête visiteur (`+0x00..+0x23`) + `3 × 96` o (`0x60`) d'équipe Yo-kai (`+0x24`, `+0x84`, `+0xE4`, leader à `+0xB4`), avec tirage à `10 %` de Pandanoko via `FUN_00372cf4` (voir [15](15-quotidien-et-auberge.md)).
 - Explique pourquoi la section reste intégralement nulle sans rencontre StreetPass.
 
 ### Section `0x0F` (`4 004` octets = `0xFA4`) — Historique des QR codes scannés

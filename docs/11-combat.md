@@ -147,6 +147,29 @@ si non nul).
 palier de Vitesse (`1, 5, 8, 11, 14, 17, …`) à trois temps d'attente
 décroissants (ex. `VIT 1` → `116, 137, 91` ; `VIT 5` → `115, 136, 90`).
 
+## Envoûtements, Âmultimes et IA des Attitudes
+
+### 1. Envoûtements (`SKILL_TORITUKU_INFO` & `BATTLE_STEFF_INFO`)
+
+- **`SKILL_TORITUKU_INFO`** (`0xACE6C110` dans `skill_config_0.04.cfg.bin`, `328 × 24 o @0x7A10`) : répartit les envoûtements en 4 classes `col[0]` (`{0: 67, 1: 113, 2: 80, 3: 68}`).
+- **`BATTLE_STEFF_INFO`** (`0x1A51740F` dans `battle_states_effect_0.01p.cfg.bin`, `77 × 28 o @0x001C`) : `24` types (`col[0] = 1..24`), chargés dans `0x005D6858` / `0x005C7BB8` (`0x003DF3B0`). `FUN_00286fe0` convertit ces IDs en masques d'état d'unité (ex. `type = 5` garde `0x100`, `type = 6` buffs `0x1000000..0x8000000`, `type = 7` debuffs `0x10000..0x80000`, `type = 21` `0xF00000F`). *(Le détail complet des 24 types reste **[à confirmer]**.)*
+
+### 2. Commandes et Âmultimes (`BATTLE_COMMAND_INFO` & `BATTLE_COMMAND_STEFF_INFO`)
+
+Dans `battle_command_0.02f.cfg.bin` (`0x202724E0`, `131 664` o) :
+
+- **`BATTLE_COMMAND_INFO`** (`0xB2F72C72`, `801` nœuds de `152` o, `pc=34`) :
+  - `col[1]` : CRC32 du nom dans `skill_text_fr` (`631 / 801` résolus) ;
+  - `col[2]` : catégorie (`0` = `20`, `1` = `7`, `2` = `27`, `3` = `496`, **`5` = `251` Âmultimes**) ;
+  - `col[3]` : sous-type des 251 Âmultimes (`0` = `90` Physique, `1` = `111` Technique/Magique, `2` = `50` Soutien/Soin/Envoûtement).
+- **`BATTLE_COMMAND_STEFF_INFO`** (`0x831DE266`, `96` nœuds de `40` o, premier enfant à `0x16AC`) : imbriqués comme nœuds enfants sous `BATTLE_COMMAND_INFO`, tous liés à `BATTLE_STEFF_INFO` (`96 / 96`).
+
+### 3. IA et Attitudes en combat (`battle_ai_0.01.cfg.bin`)
+
+- **`BTL_AI_GAMBIT_INFO`** (`0xF0A82550`, `13 × 20 o @0x001C`, `id = 1..13`) indexe les `105` règles de **`BTL_AI_GAMBIT_DATA`** (`0x96D2E764`, `105 × 32 o @0x0134`), qui pointent toutes (`105 / 105`) sur les `62` conditions de **`BTL_AI_ACT_CONDITION`** (`0xFB15989F` dans `battle_command_0.02f.cfg.bin`, `62 × 16 o @0x1EAC8`, entrée `[0]` = `0` o toujours vraie, évaluées par `FUN_00281320`).
+- **`BTL_AI_SP_RATE_INFO`** (`3 × 24 o @0x0E68`) et **`BTL_AI_PURIFY_RATE_INFO`** (`5 × 36 o @0x0EC4`, ex. palier 0 à `0` partout, palier 4 de `1000` à `9000`) pondèrent la fréquence d'action spéciale et de purification.
+- Dans `system_text_fr.cfg.bin` (`nodes[400..416]`), le jeu définit **5 tendances de paresse** (*Sérieux*, *Ferme*, *Frivole*, *Flâneur*, *Méchant*) et **12 attitudes** (*grognon, logique, prudent, gentil, bizarre, altruiste, dur, futé, calme, tendre, cruel, dévoué*). *(La correspondance exacte 1-à-1 entre ces 12 attitudes et les 13 profils `BTL_AI_GAMBIT_INFO` via `0x002AC2B4` / `0x005C7B80` reste **[à confirmer]**.)*
+
 ## Pistes d'approfondissement
 
 - **Noms complets** des 157 hashes de `battle_variable_config.cfg.bin`

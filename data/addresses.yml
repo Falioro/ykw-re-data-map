@@ -95,12 +95,26 @@ static_pointers:
     status: proven
     evidence: "FUN_0033a3b4 case 0x01 (pool 0x0033A770) ; voir docs/05-save.md et docs/08-medallium.md"
 
+  - id: save_sec_f2_header
+    name: "Gestionnaire section 0xF2 (en-tête joueur, horodatage reset 06:00 à game1.yw @0x0098)"
+    address: "0x005C7A40"
+    type: ptr
+    status: proven
+    evidence: "0x00372000 (*(0x005C7A40+0x10)+0x8C = F2+0x88 = game1.yw @0x0098) ; voir docs/15-quotidien-et-auberge.md"
+
+  - id: save_head_yw
+    name: "Gestionnaire head.yw (0xF8, slot 0 @0x261C anti-triche RTC)"
+    address: "0x005C7A48"
+    type: ptr
+    status: proven
+    evidence: "0x0034FFD0, FUN_0034faf8 (*(0x005C7A48+0x10)+0x2618) ; voir docs/15-quotidien-et-auberge.md"
+
   - id: save_sec_0b_wayfarer
     name: "Gestionnaire section 0x0B (Manoir des Voyageurs / StreetPass)"
     address: "0x005C7A50"
     type: ptr
     status: proven
-    evidence: "FUN_0033a3b4 case 0x0B (pool 0x0033A788) ; voir docs/05-save.md"
+    evidence: "FUN_0033a3b4 case 0x0B (pool 0x0033A788) ; 9 x (36 + 3x96 B) ; voir docs/05-save.md et docs/15-quotidien-et-auberge.md"
 
   - id: save_sec_0d_counters
     name: "Gestionnaire section 0x0D (compteurs de partie)"
