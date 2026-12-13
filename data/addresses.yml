@@ -81,12 +81,12 @@ static_pointers:
     status: proven
     evidence: "FUN_0033a3b4 case 0x03 (pool 0x0033A77C) ; passé à FUN_00288a68 par FUN_0029f15c (pool 0x0029F188)"
 
-  - id: save_sec_02_camera
-    name: "Gestionnaire section 0x02 (équipe / caméra)"
+  - id: save_sec_02_time_weather
+    name: "Gestionnaire section 0x02 (heure, météo et Terreur / Oni Time)"
     address: "0x005C7A30"
     type: ptr
     status: proven
-    evidence: "FUN_0033a3b4 case 0x02 (pool 0x0033A778)"
+    evidence: "FUN_0033a3b4 case 0x02 (pool 0x0033A778) ; FUN_002b3a18 (horloge +0x0C), FUN_002b39e4 (météo +0x14) ; voir docs/13-meteo-et-heure.md"
 
   - id: save_sec_01_medallium
     name: "Gestionnaire section 0x01 (général, Médallium)"

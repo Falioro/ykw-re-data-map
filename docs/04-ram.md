@@ -27,7 +27,7 @@ Tous suivent la même indirection : `mgr = *(*adresse + 0x10)`.
 | `0x005C7A18` | `0x07` | Yo-kai possédés | `FUN_0033a3b4` (`case 0x07`, pool `0x0033A784`) |
 | `0x005C7A20` | `0x08` | Conteneur équipe / argent (`0x09` argent + `0x0A` roue) | `FUN_0033a3b4` (`case 0x08`, pool `0x0033A780`) |
 | `0x005C7A28` | `0x03` | Inventaire (`0x04` objets, `0x05` équipements, `0x06` objets clés) | `FUN_0033a3b4` (`case 0x03`, pool `0x0033A77C`) ; passé à `FUN_00288a68` par `FUN_0029f15c` |
-| `0x005C7A30` | `0x02` | Équipe / caméra | `FUN_0033a3b4` (`case 0x02`, pool `0x0033A778`) |
+| `0x005C7A30` | `0x02` | Heure, météo et compteur Terreur (Oni Time) | `FUN_0033a3b4` (`case 0x02`, pool `0x0033A778`) ; voir [13](13-meteo-et-heure.md) |
 | `0x005C7A38` | `0x01` | Général, Médallium (bitfields Vu / Obtenu / `NOUV.`) | `FUN_0033a3b4` (`case 0x01`, pool `0x0033A770`) ; voir [05](05-save.md), [08](08-medallium.md) |
 | `0x005C7A50` | `0x0B` | Manoir des Voyageurs / StreetPass | `FUN_0033a3b4` (`case 0x0B`, pool `0x0033A788`) ; voir [05](05-save.md) |
 | `0x005C7A60` | `0x0D` | Compteurs de partie | `FUN_0033a3b4` (`case 0x0D`, pool `0x0033A790`) |

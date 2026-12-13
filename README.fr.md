@@ -41,6 +41,7 @@ c'est à ça que sert `tools/validate.py`.
 | 10 | [Scripts `.xq`](docs/10-xq.md) | format `XQ32`/`XSEQ`, sections L5CC et bytecode | ✅ |
 | 11 | [Combat & IA](docs/11-combat.md) | tables de combat, compétences, envoûtements, formules dégâts/précision/critique/soin | ✅ |
 | 12 | [Stats & Yo-kai](docs/12-stats-et-yokai.md) | stats cachées (IV), formule cubique des stats (`1..99`), attitudes et évolutions | ✅ |
+| 13 | [Météo & Heure](docs/13-meteo-et-heure.md) | horloge interne (`0x005C7A30`), périodes jour/nuit, météo et Terreur | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu

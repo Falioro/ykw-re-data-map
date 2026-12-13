@@ -41,6 +41,7 @@ what `tools/validate.py` is for.
 | 10 | [XQ32 scripts](docs/10-xq.md) | `XQ32`/`XSEQ` format, L5CC sections & bytecode | ✅ |
 | 11 | [Combat & AI](docs/11-combat.md) | battle tables, skills, inspirits, damage/hit/crit/heal formulas | ✅ |
 | 12 | [Stats & Yo-kai](docs/12-stats-et-yokai.md) | hidden stats (IVs), cubic stat formula (`1..99`), attitudes & evolutions | ✅ |
+| 13 | [Weather & Time](docs/13-meteo-et-heure.md) | internal clock (`0x005C7A30`), day/night periods, weather & Oni Time | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
