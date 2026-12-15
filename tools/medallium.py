@@ -51,7 +51,8 @@ def main(argv: list[str]) -> int:
     sys.path.insert(0, repo.rstrip("\\/"))
     from tools.yw_save import decrypt, encrypt, FOOTER
 
-    raw = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        raw = fh.read()
     plain, ok = decrypt(raw)
     if not ok:
         print("CRC invalide", file=sys.stderr)
@@ -62,7 +63,8 @@ def main(argv: list[str]) -> int:
     for medal in medals:
         changed = activate(body, medal)
         print("  medaille %3d : %s" % (medal, "activee" if changed else "deja active"))
-    open(path, "wb").write(encrypt(bytes(body), seed))
+    with open(path, "wb") as fh:
+        fh.write(encrypt(bytes(body), seed))
     return 0
 
 

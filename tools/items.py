@@ -54,7 +54,8 @@ def main(argv: list[str]) -> int:
     sys.path.insert(0, repo.rstrip("\\/"))
     from tools.yw_save import decrypt
 
-    plain, ok = decrypt(open(argv[0], "rb").read())
+    with open(argv[0], "rb") as fh:
+        plain, ok = decrypt(fh.read())
     if not ok:
         print("CRC invalide", file=sys.stderr)
         return 1
