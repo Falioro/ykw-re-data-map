@@ -57,7 +57,7 @@ Sur `game1` déchiffré, cela donne **19 sections**, toutes refermées à l'octe
 | `0x000008` | `0xF2` | 152 | `0x0000A8` | en-tête joueur |
 | `0x0000AC` | `0xF3` | 38 428 | `0x0096D0` | corps de la sauvegarde |
 | `0x0000B4` | `0x01` | 1 280 | `0x0005BC` | général, Médallium |
-| `0x0005C0` | `0x02` | 20 | `0x0005DC` | heure, météo et compteur Terreur (voir [13](13-meteo-et-heure.md)) |
+| `0x0005C0` | `0x02` | 20 | `0x0005DC` | chapitre/phase (`0x05C8..0x05CE`), heure (`0x05D0`), compte à rebours Terreur (`0x05D4`), météo (`0x05D8`) (voir [13](13-meteo-et-heure.md)) |
 | `0x0005E0` | `0x03` | 5 908 | `0x001CFC` | conteneur inventaire |
 | `0x0005E8` | `0x04` | 3 072 | `0x0011F0` | objets et nourriture |
 | `0x0011F4` | `0x05` | 1 600 | `0x00183C` | équipements |

@@ -16,12 +16,12 @@ la vtable, d'où le décalage fixe `+4` entre la section et `mgr`).
 
 | Offset save (`0x05C8+`) | Offset `mgr` | Type | Rôle | Preuve (`ywcmp/before.bin` + `.code`) |
 |---|---|---|---|---|
-| `+0x00` (`0x05C8`) | `+0x04` | `u16` | Compteur Terreur (poids fort, `× 10 000`) | `FUN_002aedfc` (`hi * 625 * 16 + lo`) ; vaut `3` |
-| `+0x02` (`0x05CA`) | `+0x06` | `u16` | Compteur Terreur (poids faible, `0..9999`) | `FUN_002aedfc` ; vaut `30` → `30 030` |
-| `+0x04` (`0x05CC`) | `+0x08` | `u16` | Seuil / cible Terreur (poids fort, `× 10 000`) | `FUN_00364cac` (`val / 10000`) ; vaut `3` |
-| `+0x06` (`0x05CE`) | `+0x0A` | `u16` | Seuil / cible Terreur (poids faible, `0..9999`) | `FUN_00364cac` (`val % 10000`) ; vaut `30` → `30 030` |
-| `+0x08` (`0x05D0`) | `+0x0C` | `u32` | **Horloge du jour en ticks** | `FUN_002b3a18` / `FUN_002b3afc` ; vaut `0x0001A5E0` = **`108 000`** (`10h00m00s`) |
-| `+0x0C` (`0x05D4`) | `+0x10` | `u32` | **Compte à rebours caché Terreur** (frames à `60` Hz, `0..324 000`) | `FUN_0029ed28` / `FUN_0029ecfc` ; vaut `0` sur `ywcmp/before.bin` |
+| `+0x00` (`0x05C8`) | `+0x04` | `u16` | **Chapitre courant** (`× 10 000`, `CHAPTER%02d` à `0x00434DFC`) | `FUN_002aedfc` (`ch * 10000 + phase`) ; `(4, 20)` en Ch.4, `(10, 50)` en Ch.10 |
+| `+0x02` (`0x05CA`) | `+0x06` | `u16` | **Phase / scène courante** dans le chapitre (`0..9999`) | `FUN_002aedfc` ; `20` en Ch.4, `50` en Ch.10 |
+| `+0x04` (`0x05CC`) | `+0x08` | `u16` | **Chapitre cible** d'événement (`× 10 000`) | `FUN_00282100` / `FUN_00364cac` (`val / 10000`) |
+| `+0x06` (`0x05CE`) | `+0x0A` | `u16` | **Phase / scène cible** (`0..9999`) | `FUN_00364cac` (`val % 10000`) |
+| `+0x08` (`0x05D0`) | `+0x0C` | `u32` | **Horloge du jour en ticks** | `FUN_002b3a18` / `FUN_002b3afc` ; `64 800` (`06h00`) sur `save/game1.yw` |
+| `+0x0C` (`0x05D4`) | `+0x10` | `u32` | **Compte à rebours caché Terreur** (frames à `60` Hz, `0..324 000`) | `FUN_0029ed28` / `FUN_0029ecfc` ; `76 030` (~21 min) sur `apres-shogunyan.yw` |
 | `+0x10` (`0x05D8`) | `+0x14` | `u8` | **Météo actuelle** (`GetWeatherNow`) | `FUN_002b39e4(0)` ; vaut `0` (beau temps) |
 | `+0x11..+0x13` (`0x05D9..0x05DB`) | `+0x15..+0x17` | `u8[3]` | **Prévisions / créneaux météo suivants** | `FUN_002b39e4(idx)` (`idx = 1..3`) |
 
