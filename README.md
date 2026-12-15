@@ -44,6 +44,9 @@ what `tools/validate.py` is for.
 | 13 | [Weather & Time](docs/13-meteo-et-heure.md) | internal clock (`0x005C7A30`), day/night periods, weather & Oni Time | ✅ |
 | 14 | [Bugs & Fishing](docs/14-insectes-et-peche.md) | `watchmap_common`, `ITEM_CREATURE`, capture wheel & Rare ★ logic | ✅ |
 | 15 | [Daily & Manor](docs/15-quotidien-et-auberge.md) | 06:00 daily reset (`0x0098`), RTC check (`head.yw`), Wayfarer Manor & Pandanoko | ✅ |
+| 16 | [Items, Fusions & Shops](docs/16-objets-fusions-boutiques.md) | `item_config_0.05d` (`381` items, `60` equipment), `combine_config` (`44` fusions), `30` shops | ✅ |
+| 17 | [Quests, World & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quests), `52` wanted Yo-kai, `common_enc_0.02m`, passwords & QR | ✅ |
+| 18 | [RE Methodology](docs/18-methodologie-re.md) | end-to-end procedure: `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
@@ -86,7 +89,7 @@ The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
 python -m unittest discover -s tests
-# Ran 146 tests in 0.07s
+# Ran 161 tests in 0.08s
 # OK (skipped=20)
 ```
 
@@ -170,14 +173,27 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 138 tests, 20 skip
+python -m unittest discover -s tests -v          # 161 tests, 20 skip
 YKW_DATA=/path/to/extracted YKW_CODE=/path/to/code.bin \
-    python -m unittest discover -s tests -v      # everything runs
+    YKW_ROM=/path/to/game.3ds YKW_SAVE=/path/to/game1_body.bin \
+    python -m unittest discover -s tests -v      # everything runs (0 skip)
 ```
 
 The 20 skipped ones are measurements, not code: they check the invariants the
 pages claim (`chara_param`, `chara_base`, `chara_ability`, the LCG) against the
 real files and need `YKW_DATA` / `YKW_CODE` to run.
+
+## Repositories and tools used
+
+See [docs/18-methodologie-re.md](docs/18-methodologie-re.md) for the full step-by-step workflow:
+
+- **[Azahar](https://github.com/azahar-emu/azahar)** — Nintendo 3DS emulator and built-in GDB stub (`-g 24689`);
+- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** — headless ARM32 static analysis and decompilation;
+- **[Rizin](https://github.com/rizinorg/rizin)** — fast ARM32 disassembly and binary table inspection;
+- **[REA (Reverse Engineer Anything)](https://github.com/morluto/rea)** — MCP server for assisted reverse engineering;
+- **[CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)** — reference implementation of the Level-5 T2b (`.cfg.bin`) format;
+- **[Mt. Wildwood Wiki](https://mtwildwood.net/fr/yw1/)** — community reference used to cross-check Yo-kai Watch 1 mechanics coverage;
+- **[ykw-kaizo](https://github.com/Falioro/ykw-kaizo)** — downstream Kaizo / Hardcore mod project built on top of this map.
 
 ## Contributing
 

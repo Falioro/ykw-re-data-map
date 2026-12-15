@@ -152,7 +152,19 @@ décroissants (ex. `VIT 1` → `116, 137, 91` ; `VIT 5` → `115, 136, 90`).
 ### 1. Envoûtements (`SKILL_TORITUKU_INFO` & `BATTLE_STEFF_INFO`)
 
 - **`SKILL_TORITUKU_INFO`** (`0xACE6C110` dans `skill_config_0.04.cfg.bin`, `328 × 24 o @0x7A10`) : répartit les envoûtements en 4 classes `col[0]` (`{0: 67, 1: 113, 2: 80, 3: 68}`).
-- **`BATTLE_STEFF_INFO`** (`0x1A51740F` dans `battle_states_effect_0.01p.cfg.bin`, `77 × 28 o @0x001C`) : `24` types (`col[0] = 1..24`), chargés dans `0x005D6858` / `0x005C7BB8` (`0x003DF3B0`). `FUN_00286fe0` convertit ces IDs en masques d'état d'unité (ex. `type = 5` garde `0x100`, `type = 6` buffs `0x1000000..0x8000000`, `type = 7` debuffs `0x10000..0x80000`, `type = 21` `0xF00000F`). *(Le détail complet des 24 types reste **[à confirmer]**.)*
+- **`BATTLE_STEFF_INFO`** (`0x1A51740F` dans `battle_states_effect_0.01p.cfg.bin`, `77 × 28 o @0x001C`) : `24` types (`col[0] = 1..24`, effectifs : `type 12` = 20 états spéciaux, `type 2` = 8, `types 3/6/7/10/11` = 5 chacun, `type 4` = 4, `type 9` = 3, `types 8/13` = 2 chacun, `types 1/5/14..24` = 1 chacun), chargés dans `0x005D6858` / `0x005C7BB8` (`0x003DF3B0`). `FUN_00286fe0` convertit leurs hashes (`col[1]`) en masques d'état 64 bits `(r0, r1)` sur 3 branches :
+  - **Branche 1 (`r1 != 0`, buffs / garde)** : `0x175CCE22` → `0x8000000`, `0xF952AF0E` → `0x4000000`, `0x1EA8DE9F` (`type = 21`) → `0x0F00000F`, buffs unitaires `0x1..0x8` et `0x1000000..0x8000000` (`0x0F000000` global) ;
+  - **Branche 2 (`r2 != 0`, debuffs / garde)** : `0x61999483` (`type = 7`) → `0x10000` (`0x10000..0x80000`, `0xF0000` global), `0x62792C28` (`type = 5`) → `0x100`, `0x1000` et `0x2000` ;
+  - **Branche 3 (`r3 != 0`, états spéciaux `type = 12`)** : `0x158B226D` → `r0 = 0x2`, `0xF048566A` → `0x4000000`, `0x00287318..0x0028734C` → bits `0x8`, `0x100`, `0x20000`, `0x40000`, `0x2000000`.
+- **Bonus d'Unité de Tribu (`BTL_FRIEND_BONUS_INFO`, `16 × 28 o @0x0001C` dans `battle_config_0.02i.cfg.bin`) :** `8` tribus (`1..8`) × `2` ou `3` Yo-kai adjacents de la même tribu :
+  - Tribus `1` (Vaillant), `2` (Mystérieux), `3` (Costaud), `5` (Bienveillant) : `2` → **`+15 %`**, `3` → **`+30 %`** ;
+  - Tribu `4` (Mignon) : `2` → **`+12 %`**, `3` → **`+24 %`** ;
+  - Tribu `7` (Sinistre) : `2` → **`+10 %`**, `3` → **`+20 %`** ;
+  - Tribus `6` (Sombre), `8` (Insaisissable) : `2` → **`+20 %`**, `3` → **`+40 %`**.
+- **Lueurs / Wisps en combat (`battle_config_0.02i.cfg.bin`) :**
+  - **`BTL_SPIRIT_APPEAR_LV_INFO`** (`3 × 16 o @0x00BB4`) : probabilité de base selon `niv_ennemi - niv_joueur` : `>= 5` → **`30 %`**, `>= 0` → **`20 %`**, `< 0` (`-1`) → **`10 %`** ;
+  - **`BTL_SPIRIT_APPEAR_TIME_INFO`** (`9 × 16 o @0x00BF8`) : bonus de temps par palier de `6` s : `6 s` (`+0 %`), `12 s` (`+5 %`), `18 s` (`+10 %`), `24 s` (`+15 %`), `30 s` (`+20 %`), `36 s` (`+25 %`), `42 s` (`+30 %`), `48 s` (`+35 %`), `54 s` (`+40 %`) ;
+  - **`BTL_PURIFY_EXP_INFO`** (`100 × 24 o @0x001F0`, 5 groupes) : courbe d'EXP bonus de purification.
 
 ### 2. Commandes et Âmultimes (`BATTLE_COMMAND_INFO` & `BATTLE_COMMAND_STEFF_INFO`)
 

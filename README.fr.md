@@ -44,6 +44,9 @@ c'est à ça que sert `tools/validate.py`.
 | 13 | [Météo & Heure](docs/13-meteo-et-heure.md) | horloge interne (`0x005C7A30`), périodes jour/nuit, météo et Terreur | ✅ |
 | 14 | [Insectes & Pêche](docs/14-insectes-et-peche.md) | `watchmap_common`, `ITEM_CREATURE`, roue de capture et variantes Rare ★ | ✅ |
 | 15 | [Quotidien & Auberge](docs/15-quotidien-et-auberge.md) | reset `06:00` (`0x0098`), anti-triche RTC (`head.yw`), Manoir & Pandanoko | ✅ |
+| 16 | [Objets, Fusions & Boutiques](docs/16-objets-fusions-boutiques.md) | `item_config_0.05d` (`381` objets, `60` équipements), `combine_config` (`44` fusions), `30` boutiques | ✅ |
+| 17 | [Quêtes, Monde & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quêtes), `52` Yo-kai recherchés, `common_enc_0.02m`, mots de passe & QR | ✅ |
+| 18 | [Méthodologie RE](docs/18-methodologie-re.md) | procédure complète : `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
@@ -88,7 +91,7 @@ images CfgBin en mémoire :
 
 ```bash
 python -m unittest discover -s tests
-# Ran 146 tests in 0.07s
+# Ran 161 tests in 0.08s
 # OK (skipped=20)
 ```
 
@@ -171,14 +174,27 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 138 tests, 20 ignorés
+python -m unittest discover -s tests -v          # 161 tests, 20 ignorés
 YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
-    python -m unittest discover -s tests -v      # tout s'exécute
+    YKW_ROM=/chemin/vers/jeu.3ds YKW_SAVE=/chemin/vers/game1_body.bin \
+    python -m unittest discover -s tests -v      # tout s'exécute (0 ignoré)
 ```
 
 Les 20 ignorés sont des mesures, pas du code : ils vérifient sur les vrais
 fichiers les invariants qu'affirment les pages (`chara_param`, `chara_base`,
 `chara_ability`, le LCG) et ont besoin de `YKW_DATA` / `YKW_CODE`.
+
+## Dépôts et outils utilisés
+
+Voir [docs/18-methodologie-re.md](docs/18-methodologie-re.md) pour la procédure complète :
+
+- **[Azahar](https://github.com/azahar-emu/azahar)** — émulateur Nintendo 3DS et stub GDB intégré (`-g 24689`) ;
+- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** — analyse statique et décompilation ARM32 en mode headless ;
+- **[Rizin](https://github.com/rizinorg/rizin)** — désassemblage ARM32 rapide et inspection des tables binaires ;
+- **[REA (Reverse Engineer Anything)](https://github.com/morluto/rea)** — serveur MCP de rétro-ingénierie assistée ;
+- **[CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)** — implémentation de référence du format Level-5 T2b (`.cfg.bin`) ;
+- **[Mt. Wildwood Wiki](https://mtwildwood.net/fr/yw1/)** — référence communautaire utilisée pour vérifier la couverture des mécaniques ;
+- **[ykw-kaizo](https://github.com/Falioro/ykw-kaizo)** — projet dérivé de mod Kaizo / Hardcore utilisant cette cartographie.
 
 ## Contribuer
 

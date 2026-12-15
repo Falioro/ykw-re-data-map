@@ -56,9 +56,12 @@ Appelé à `0x004358EC`, `FUN_0034faf8` lit le slot `0` de `head.yw`
 Si l'ID console concorde et que **`|FUN_002a8d5c() - *(s64 *)(slot + 0x68)| >= 3600`**
 (`+0xE10` à `0x0034FB8C`, `-0xE10` à `0x0034FB98`), `FUN_0034faf8` retourne `1`
 et `0x00435910` déclenche `common_trigger` `0x65` (`RunCmd_Common65[158..160]` →
-`t100b52` + `ev50_0080.xq`, avertissement de Gargaros). *(Note : `ev50_0080.xq`
-ne pose aucun flag de blocage ; l'existence d'un verrou persistant du Bingo-kai
-après `ev50_0080` en EU 1.0 reste **[à confirmer]**.)*
+`t100b52` + `ev50_0080.xq`, avertissement de Gargaros), puis **retourne
+immédiatement à `0x00435934` en sautant `bl 0x003776B0`** (`0x00435944`).
+`FUN_003776b0` lit `[0x005C7A40]` (`secF2`, l'horodatage quotidien) et exécute
+la réinitialisation journalière : c'est ce court-circuit (et non un flag écrit
+par `ev50_0080.xq`) qui empêche les événements quotidiens / Bingo-kai de se
+réinitialiser après un changement d'horloge.
 
 ### 4. Pièces de jeu et Yo-kai recherchés
 
@@ -82,7 +85,7 @@ Prouvé par `FUN_0037bd64`, `FUN_003a4464` et `FUN_00393e50` :
 
 | Plage | Taille | Contenu | Preuve |
 |---|---|---|---|
-| `+0x00..+0x23` | `36` o | `+0x00 u16` ID/statut, `+0x02 u16` drapeaux (bit 7 = `0x80` déjà parlé/combattu à `0x003C0BB0`), `+0x04..+0x23` (`32` o) nom / Mii / message du visiteur **[à confirmer pour les sous-champs]** | `FUN_0037bd64`, `FUN_003c0980` |
+| `+0x00..+0x23` | `36` o | `+0x00 u16` ID/statut, `+0x02 u16` drapeaux (bit 6 = `0x40` posé à `0x003C0CD4`, bit 7 = `0x80` déjà parlé/combattu à `0x003C0BB0`), `+0x04..+0x23` (`32` o) **chaîne unique du nom du visiteur** (copiée sur `0x20` o et passée à `FUN_002af2b0(buf, 0x20, 1)` à `0x003C0A60..0x003C0AA0`) | `FUN_0037bd64`, `FUN_003c0980` |
 | `+0x24..+0x83` | `96` o (`0x60`) | Slot Yo-kai 0 (`77` o `+0x00..+0x4C` de stats/données + `ParamHash` à `+0x30`, soit `+0x54`) | `FUN_003a4464`, `FUN_00401f68` |
 | `+0x84..+0xE3` | `96` o (`0x60`) | Slot Yo-kai 1 (`ParamHash` à `+0x30`, soit **`+0xB4`** = Yo-kai leader affiché dans la chambre par `FUN_003bc74c` à `0x003BC8D4`) | `FUN_003bc74c`, `FUN_00401f68` |
 | `+0xE4..+0x143` | `96` o (`0x60`) | Slot Yo-kai 2 (`ParamHash` à `+0x30`, soit `+0x114`) | `FUN_00401f68` |
