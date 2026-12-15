@@ -2,13 +2,13 @@
 
 **Statut : ✅ tout ce qui se lit ; ✅ écriture validée en jeu.**
 
-## Les fichiers
+## Les fichiers (mesurés sur la sauvegarde testée)
 
-| Fichier | Taille | Rôle |
+| Fichier | Taille (save testée) | Rôle |
 |---|---|---|
-| `game1.yw` | 38 624 o | sauvegarde de partie |
-| `head.yw` | 10 176 o | en-tête (nom du joueur, carte courante) |
-| `00000001.metadata` | 16 o | métadonnées du système de fichiers |
+| `game1.yw` | `38 624` o | sauvegarde de partie (sections à capacité fixe en EU 1.0 ; peut varier selon la région ou la version) |
+| `head.yw` | `10 176` o | en-tête (nom du joueur, carte courante, anti-triche RTC) |
+| `00000001.metadata` | `16` o | métadonnées du système de fichiers 3DS / émulateur |
 
 Sous émulateur :
 `sdmc/Nintendo 3DS/<id>/<id>/title/00040000/00167800/data/00000001/`
@@ -173,7 +173,7 @@ de la page.
 | 19 sections refermées à `offset + 8 + taille` | ✅ 19/19 |
 | somme des IV `+0x45..+0x4A` | ✅ 10 sur 12 Yo-kai |
 | roue d'équipe → emplacements | ✅ 6/6 |
-| nom du joueur | « Matéo » à `0x28`, et `0x261C` dans `head` |
+| nom du joueur *(champ fixe, ex. « Matéo » sur la sauvegarde testée)* | `« Matéo »` en UTF-8 nul-terminé à `0x28` (`game1.yw`), et `0x261C` dans `head.yw` |
 | identifiant de carte | `t101i02` à `0x48` |
 | argent | `19006` à `0x73CC` → **`190,06 €`** à l'écran |
 | écriture | `19006` → `19007` rechiffré, le jeu affiche **`190,07 €`** |
