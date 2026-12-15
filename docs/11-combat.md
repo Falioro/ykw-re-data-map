@@ -168,7 +168,11 @@ Dans `battle_command_0.02f.cfg.bin` (`0x202724E0`, `131 664` o) :
 
 - **`BTL_AI_GAMBIT_INFO`** (`0xF0A82550`, `13 × 20 o @0x001C`, `id = 1..13`) indexe les `105` règles de **`BTL_AI_GAMBIT_DATA`** (`0x96D2E764`, `105 × 32 o @0x0134`), qui pointent toutes (`105 / 105`) sur les `62` conditions de **`BTL_AI_ACT_CONDITION`** (`0xFB15989F` dans `battle_command_0.02f.cfg.bin`, `62 × 16 o @0x1EAC8`, entrée `[0]` = `0` o toujours vraie, évaluées par `FUN_00281320`).
 - **`BTL_AI_SP_RATE_INFO`** (`3 × 24 o @0x0E68`) et **`BTL_AI_PURIFY_RATE_INFO`** (`5 × 36 o @0x0EC4`, ex. palier 0 à `0` partout, palier 4 de `1000` à `9000`) pondèrent la fréquence d'action spéciale et de purification.
-- Dans `system_text_fr.cfg.bin` (`nodes[400..416]`), le jeu définit **5 tendances de paresse** (*Sérieux*, *Ferme*, *Frivole*, *Flâneur*, *Méchant*) et **12 attitudes** (*grognon, logique, prudent, gentil, bizarre, altruiste, dur, futé, calme, tendre, cruel, dévoué*). *(La correspondance exacte 1-à-1 entre ces 12 attitudes et les 13 profils `BTL_AI_GAMBIT_INFO` via `0x002AC2B4` / `0x005C7B80` reste **[à confirmer]**.)*
+- Dans `system_text_fr.cfg.bin` (`+0x29F7..+0x2A7D`), le jeu définit **5 tendances de paresse** (*Sérieux*, *Ferme*, *Frivole*, *Flâneur*, *Méchant*) et **12 attitudes** numérotées `1..12`. Prouvé en `.code` : `0x002864B8` copie l'octet d'attitude `[src + 0x59]` vers `BattleUnit + 0x132`, puis `0x0041D02C` passe `*(u8 *)(unit + 0x132)` à `0x00483BC8` (recherche binaire par ID `1..13` dans `[0x005C7BD0]->0x10` via `0x004BF35C`) avant d'appeler `FUN_0041c9c0` (`0x0041D040`). La correspondance entre les 12 attitudes et les 13 profils `BTL_AI_GAMBIT_INFO` est donc directe **1-à-1** :
+  - `1` **grognon** → Profil `1` (Attaque ×5) ; `2` **logique** → Profil `2` (Technique ×5) ; `3` **prudent** → Profil `3` (Garde ×10, Technique ×4) ; `4` **gentil** → Profil `4` (Technique soin ×5, Garde ×5) ;
+  - `5` **bizarre** → Profil `5` (Envoûtement ×3) ; `6` **altruiste** → Profil `6` (Envoûtement ×5, Technique ×5) ; `7` **dur** → Profil `7` (Attaque ×10) ; `8` **futé** → Profil `8` (Technique ×10) ;
+  - `9` **calme** → Profil `9` (Garde ×10, Technique ×4) ; `10` **tendre** → Profil `10` (Technique soin ×5, Garde ×5) ; `11` **cruel** → Profil `11` (Envoûtement ×5) ; `12` **dévoué** → Profil `12` (Envoûtement ×10, Technique ×10) ;
+  - `13` *(profil spécial hors attitudes joueur)* → Profil `13` (Attaque/Technique uniquement, `0` Envoûtement / `0` Garde).
 
 ## Pistes d'approfondissement
 
