@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import struct
 import sys
+import unicodedata
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -263,6 +264,50 @@ def parse_state_arg(text: str) -> State:
     return (vals[0], vals[1], vals[2], vals[3])
 
 
+def _normalize(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).casefold()
+
+
+def find_draws(
+    prize_list: PrizeList,
+    rewards: dict[int, CapsuleReward],
+    state: State,
+    query: str,
+    item_names: dict[int, str],
+    yokai_names: dict[int, str],
+    max_search: int = 200,
+    max_hits: int = 3,
+) -> list[PredictedDraw]:
+    """Cherche les prochains tirages correspondant à `query` (nom FR ou hash hex)."""
+    if max_search < 0 or max_hits < 0:
+        raise ValueError("max_search et max_hits doivent être >= 0")
+    q_norm = _normalize(query.strip())
+    if not q_norm or max_hits == 0:
+        return []
+    q_hash: int | None = None
+    if q_norm.startswith("0x"):
+        try:
+            q_hash = int(q_norm, 16) & 0xFFFFFFFF
+        except ValueError:
+            q_hash = None
+
+    hits: list[PredictedDraw] = []
+    for draw in predict_draws(prize_list, rewards, state, count=max_search):
+        rew = draw.reward
+        if q_hash is not None:
+            if draw.reward_id == q_hash or (rew is not None and rew.target_hash == q_hash):
+                hits.append(draw)
+        elif rew is not None:
+            lookup = item_names if rew.is_item else yokai_names
+            label = lookup.get(rew.target_hash, "")
+            if label and q_norm in _normalize(label):
+                hits.append(draw)
+        if len(hits) >= max_hits:
+            break
+    return hits
+
+
 def _format_reward(
     draw: PredictedDraw,
     item_names: dict[int, str],
@@ -290,6 +335,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--coin", type=int, default=None, help="Index de la pièce (0..16, voir --all)")
     parser.add_argument("--all", action="store_true", help="Prédire pour les 17 pièces")
     parser.add_argument("--count", type=int, default=10, help="Nombre de tirages à prédire (défaut : 10)")
+    parser.add_argument(
+        "--find",
+        type=str,
+        default=None,
+        help="Chercher un Yo-kai ou objet (nom FR insensible à la casse/accents, ou hash 0x...)",
+    )
+    parser.add_argument(
+        "--max-search",
+        type=int,
+        default=200,
+        help="Horizon maximal de recherche pour --find (défaut : 200 tirages par pièce)",
+    )
     parser.add_argument(
         "--names-dir",
         type=Path,
@@ -325,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"erreur état/sauvegarde : {exc}", file=sys.stderr)
         return 1
 
-    if args.all:
+    if args.all or (args.find is not None and args.coin is None):
         indices = list(range(len(lists)))
     else:
         idx = 0 if args.coin is None else args.coin
@@ -341,6 +398,35 @@ def main(argv: list[str] | None = None) -> int:
 
     if daily_used is not None:
         print(f"Bingo-kai · tirages du jour (0x020C) : {daily_used}/3")
+
+    if args.find is not None:
+        found_any = False
+        for idx in indices:
+            plist = lists[idx]
+            st = states[idx] if states is not None else manual_state
+            assert st is not None
+            hits = find_draws(
+                plist,
+                rewards,
+                st,
+                args.find,
+                item_names,
+                yokai_names,
+                max_search=args.max_search,
+                max_hits=min(args.count, 5),
+            )
+            if not hits:
+                continue
+            found_any = True
+            coin_label = item_names.get(plist.coin, COIN_NAMES.get(plist.coin, f"0x{plist.coin:08X}"))
+            owned_str = f" · en sac : x{owned_coins.get(plist.coin, 0)}" if states is not None and plist.coin != 0 else ""
+            print(f"\n[{idx:2d}] {coin_label} (0x{plist.coin:08X}){owned_str}")
+            for d in hits:
+                desc = _format_reward(d, item_names, yokai_names)
+                print(f"  -> tirage #{d.step:3d}  roll={d.roll:3d}/{d.total_weight:<3d} ({d.weight:3d}%)  {desc}")
+        if not found_any:
+            print(f"Aucun résultat pour {args.find!r} dans les {args.max_search} prochains tirages.")
+        return 0
 
     for idx in indices:
         plist = lists[idx]

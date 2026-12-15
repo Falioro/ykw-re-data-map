@@ -26,6 +26,7 @@ from tools.crank_predict import (  # noqa: E402
     SEC0E_BASE,
     TAG_CAPSULE_CONFIG_INFO,
     CapsuleReward,
+    find_draws,
     load_plain_save,
     main,
     parse_capsule_rewards,
@@ -176,6 +177,47 @@ class TestCrankPredictCli(unittest.TestCase):
             with contextlib.redirect_stderr(err):
                 rc = main(["--capsule", str(cap_p), "--state", "1,2,3,4", "--coin", "99"])
             self.assertEqual(rc, 2)
+
+    def test_find_draws_matches_accent_insensitive_name_and_hex_hash(self):
+        plist = PrizeList(coin=0x9A89BF7C, offset=0, lots=((0x11, 30), (0x22, 70)))
+        rewards = {
+            0x11: CapsuleReward(0x11, False, 0xAAAA0001, 1, (0, 50, 30, 15, 5)),
+            0x22: CapsuleReward(0x22, True, 0xBBBB0002, 1, (40, 30, 20, 10, 0)),
+        }
+        yokai_names = {0xAAAA0001: "Camaïeul"}
+        item_names = {0xBBBB0002: "Poupée d'or"}
+
+        hits = find_draws(plist, rewards, (1, 2, 3, 29), "camaieul", item_names, yokai_names, max_search=10)
+        self.assertTrue(hits)
+        self.assertEqual(hits[0].step, 1)
+        self.assertEqual(hits[0].reward_id, 0x11)
+
+        hits_hex = find_draws(plist, rewards, (1, 2, 3, 30), "0xBBBB0002", item_names, yokai_names, max_search=5)
+        self.assertTrue(hits_hex)
+        self.assertEqual(hits_hex[0].step, 1)
+
+        self.assertEqual(
+            find_draws(plist, rewards, (1, 2, 3, 29), "introuvable", item_names, yokai_names, max_search=5),
+            [],
+        )
+
+    def test_cli_find_searches_all_coins_by_default(self):
+        cap = _build_synthetic_capsule()
+        with tempfile.TemporaryDirectory() as tmp:
+            cap_p = Path(tmp) / "capsule_config.cfg.bin"
+            cap_p.write_bytes(cap)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main([
+                    "--capsule", str(cap_p),
+                    "--state", "1,2,3,29",
+                    "--find", "0xAAAA0001",
+                    "--max-search", "5",
+                ])
+            self.assertEqual(rc, 0)
+            self.assertIn("tirage #  1", out.getvalue())
+            self.assertIn("Pièce rouge", out.getvalue())
+            self.assertIn("Pièce saphir", out.getvalue())
 
 
 @unittest.skipUnless(

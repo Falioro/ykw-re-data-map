@@ -95,7 +95,7 @@ images CfgBin en mémoire :
 
 ```bash
 python -m unittest discover -s tests
-# Ran 171 tests in 0.08s
+# Ran 173 tests in 0.08s
 # OK (skipped=21)
 ```
 
@@ -160,6 +160,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
   Oui, c'est **100 % déterministe** et validé en direct sur Azahar : chaque pièce possède son propre état Xorshift128 de `16` octets dans la section `0x0E` de `game1.yw` (`0x8470..0x8670`, voir [docs/06](docs/06-rng.md)). Lancer :
   ```bash
   python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --all --count 5
+  python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --names-dir <dossier_extrait> --find "Damona"
   ```
   Ajouter `--names-dir <dossier_extrait>` (contenant `item_config_0.05d`, `item_text_fr`, `chara_param_0.02`, `chara_base_0.04j`, `chara_text_fr`) pour afficher les noms français des Yo-kai et objets.
 - **« Peut-on aussi prédire le recrutement ou les combats depuis `game1.yw` ? »**
@@ -193,7 +194,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 171 tests, 21 ignorés
+python -m unittest discover -s tests -v          # 173 tests, 21 ignorés
 YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
     YKW_ROM=/chemin/vers/jeu.3ds YKW_SAVE=/chemin/vers/game1_body.bin \
     python -m unittest discover -s tests -v      # tout s'exécute (0 ignoré)

@@ -93,7 +93,7 @@ The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
 python -m unittest discover -s tests
-# Ran 171 tests in 0.08s
+# Ran 173 tests in 0.08s
 # OK (skipped=21)
 ```
 
@@ -159,6 +159,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
   Yes — it is **100% deterministic** and verified live on Azahar: each coin has its own 16-byte Xorshift128 state in section `0x0E` of `game1.yw` (`0x8470..0x8670`, see [docs/06](docs/06-rng.md)). Run:
   ```bash
   python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --all --count 5
+  python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --names-dir <extracted_dir> --find "Damona"
   ```
   Pass `--names-dir <extracted_dir>` (with `item_config_0.05d`, `item_text_fr`, `chara_param_0.02`, `chara_base_0.04j`, `chara_text_fr`) to print human-readable Yo-kai and item names.
 - **"Can I also predict befriending or battle RNG from `game1.yw`?"**
@@ -192,7 +193,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 171 tests, 21 skip
+python -m unittest discover -s tests -v          # 173 tests, 21 skip
 YKW_DATA=/path/to/extracted YKW_CODE=/path/to/code.bin \
     YKW_ROM=/path/to/game.3ds YKW_SAVE=/path/to/game1_body.bin \
     python -m unittest discover -s tests -v      # everything runs (0 skip)
