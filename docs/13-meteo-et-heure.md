@@ -70,13 +70,24 @@ puis `FUN_002ac93c(heure)` :
 
 Dans `FUN_0042d528`, le déclenchement compare le compteur courant
 `FUN_002aedfc(mgr)` (`hi × 10 000 + lo` à `mgr + 0x04..+0x06`) au seuil renvoyé
-par `FUN_00282100`. Cinq cartes extérieures embarquent chacune leur table
-`ORGE_CONFIG` dans `yw1_a.fa` :
+par `FUN_00282100` (`mgr + 0x08..+0x0A`). Cinq cartes extérieures embarquent
+chacune leur table `ORGE_CONFIG` (`N × 28` o, `5` champs `u32`), leur graphe
+A* (`*_orge.astarbin`) et les `3` définitions d'Oni poursuivants
+(`s_orge_t101_01..03.npcbin` à `0x203D4700..0x203D4A28`, `400` o chacun pour
+Gargaros, Ogralos et Orqanos) dans `yw1_a.fa` :
 
 | Fichier dans `yw1_a.fa` | Offset ARC0 | Taille | Arbre principal |
 |---|---|---|---|
-| `data/res/map/t101g00/t101g00_orge_time.cfg.bin` | `0x206B0C7C` | 3 552 o | `ORGE_CONFIG` (95 entrées, 5 champs, `0x001C..0x0A80`) |
+| `data/res/map/t101g00/t101g00_orge_time.cfg.bin` | `0x206B0C7C` | 3 552 o | `ORGE_CONFIG` (`95` patrouilles : `64` `0xB066727B` + `31` `0x48CF24A8`) |
 | `data/res/map/t103g00/t103g00_orge_time.cfg.bin` | `0x20AFC494` | 2 064 o | `ORGE_CONFIG` |
 | `data/res/map/t104g00/t104g00_orge_time.cfg.bin` | `0x20DF2528` | 2 064 o | `ORGE_CONFIG` |
 | `data/res/map/t105g00/t105g00_orge_time.cfg.bin` | `0x21117000` | 2 176 o | `ORGE_CONFIG` |
 | `data/res/map/t106g00/t106g00_orge_time.cfg.bin` | `0x213DA5E8` | 1 984 o | `ORGE_CONFIG` |
+
+### Colonnes vérifiées de `ORGE_CONFIG` (`t101g00`, `95 × 28` o `@0x001C`)
+
+- `col[0]` : hash unique de la patrouille (`u32`) ;
+- `col[1]` : index de trajet (`0, 10, 20, ..., 720`) ;
+- `col[2]` : **délai d'apparition en secondes** après le début de la Terreur (`0, 5, 6, 7, 13, 15, 30, 38, 48, 60, 65, 80, 90` sur `t101g00`) ;
+- `col[3]` : drapeau/comportement (`7` ou `8`) ;
+- `col[4]` : **type de guetteur** (`0xB066727B` = `64` Égaroni, `0x48CF24A8` = `31` Suspicioni sur `t101g00`, conforme aux `64 + 31` rondes documentées).
