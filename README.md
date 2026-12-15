@@ -48,6 +48,8 @@ what `tools/validate.py` is for.
 | 17 | [Quests, World & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quests), `52` wanted Yo-kai, `common_enc_0.02m`, passwords & QR | ✅ |
 | 18 | [RE Methodology](docs/18-methodologie-re.md) | end-to-end procedure: `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
 | 19 | [Yo-kai & Boss Catalog](docs/19-catalogue-yokai.md) | complete list of all `398` entries (`5` legendaries, `59` rares, `213` normals, `121` bosses) with offsets & hashes | ✅ |
+| 20 | [Items Catalog](docs/20-catalogue-objets.md) | complete list of all `381` items (`60` equipment, `132` consumables, `129` key items, `60` creatures) with offsets, prices & stats | ✅ |
+| 21 | [Shops Catalog](docs/21-catalogue-boutiques.md) | all `30` shops (`shop_shp*.cfg.bin`, `241` articles) with prices & unlock conditions | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
@@ -60,6 +62,7 @@ what `tools/validate.py` is for.
 | `tools/lzss.py` | Decompress the ExeFS `.code` (the backwards LZSS the loader applies); its output is checked against a RAM dump (**0 bytes off over 3,934,184**) |
 | `tools/arc0_extract.py` | Pull one named file out of the `yw1_a.fa` archive |
 | `tools/capsule.py` | What are the Crank-a-kai prize lists and their weights? |
+| `tools/crank_predict.py` | Predict upcoming Crank-a-kai pulls for all 17 coins from `game1.yw` (section `0x0E`, Xorshift128) or a manual state |
 | `tools/friend_rate.py` | What are the nine recruitment classes of `chara_param`? |
 | `tools/yw_save.py` | Decrypt or re-encrypt `game1.yw` |
 | `tools/yw_sections.py` | Walk the section tree of a decrypted save |
@@ -90,8 +93,8 @@ The test suite needs no game file — it builds its own CfgBin images in memory:
 
 ```bash
 python -m unittest discover -s tests
-# Ran 161 tests in 0.08s
-# OK (skipped=20)
+# Ran 171 tests in 0.08s
+# OK (skipped=21)
 ```
 
 Then check the extracted tables against what is documented:
@@ -174,7 +177,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 161 tests, 20 skip
+python -m unittest discover -s tests -v          # 171 tests, 21 skip
 YKW_DATA=/path/to/extracted YKW_CODE=/path/to/code.bin \
     YKW_ROM=/path/to/game.3ds YKW_SAVE=/path/to/game1_body.bin \
     python -m unittest discover -s tests -v      # everything runs (0 skip)

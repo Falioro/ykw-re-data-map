@@ -48,6 +48,8 @@ c'est à ça que sert `tools/validate.py`.
 | 17 | [Quêtes, Monde & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quêtes), `52` Yo-kai recherchés, `common_enc_0.02m`, mots de passe & QR | ✅ |
 | 18 | [Méthodologie RE](docs/18-methodologie-re.md) | procédure complète : `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
 | 19 | [Catalogue Yo-kai & Boss](docs/19-catalogue-yokai.md) | liste exhaustive des `398` entrées (`5` légendaires, `59` rares, `213` normaux, `121` boss) avec offsets et hashes | ✅ |
+| 20 | [Catalogue des objets](docs/20-catalogue-objets.md) | liste exhaustive des `381` objets (`60` équipements, `132` consommables, `129` objets clés, `60` créatures) avec offsets, prix et stats | ✅ |
+| 21 | [Catalogue des boutiques](docs/21-catalogue-boutiques.md) | les `30` boutiques (`shop_shp*.cfg.bin`, `241` articles) avec prix et conditions | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
@@ -60,6 +62,7 @@ c'est à ça que sert `tools/validate.py`.
 | `tools/lzss.py` | Décompresser le `.code` d'ExeFS (le LZSS à rebours que le loader applique) ; la sortie est vérifiée contre un dump de la mémoire (**0 octet d'écart sur 3 934 184**) |
 | `tools/arc0_extract.py` | Extraire un fichier nommé de l'archive `yw1_a.fa` |
 | `tools/capsule.py` | Quelles sont les listes de lots du Bingo-kai et leurs poids ? |
+| `tools/crank_predict.py` | Prédire les prochains tirages du Bingo-kai (les 17 pièces) depuis `game1.yw` (section `0x0E`, Xorshift128) ou un état manuel |
 | `tools/friend_rate.py` | Quelles sont les neuf classes de recrutement de `chara_param` ? |
 | `tools/yw_save.py` | Déchiffrer ou re-chiffrer `game1.yw` |
 | `tools/yw_sections.py` | Parcourir l'arbre des sections d'une sauvegarde déchiffrée |
@@ -92,8 +95,8 @@ images CfgBin en mémoire :
 
 ```bash
 python -m unittest discover -s tests
-# Ran 161 tests in 0.08s
-# OK (skipped=20)
+# Ran 171 tests in 0.08s
+# OK (skipped=21)
 ```
 
 Ensuite, vérifier que les tables extraites correspondent à ce qui est documenté :
@@ -175,7 +178,7 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v          # 161 tests, 20 ignorés
+python -m unittest discover -s tests -v          # 171 tests, 21 ignorés
 YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
     YKW_ROM=/chemin/vers/jeu.3ds YKW_SAVE=/chemin/vers/game1_body.bin \
     python -m unittest discover -s tests -v      # tout s'exécute (0 ignoré)
