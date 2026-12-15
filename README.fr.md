@@ -47,6 +47,7 @@ c'est à ça que sert `tools/validate.py`.
 | 16 | [Objets, Fusions & Boutiques](docs/16-objets-fusions-boutiques.md) | `item_config_0.05d` (`381` objets, `60` équipements), `combine_config` (`44` fusions), `30` boutiques | ✅ |
 | 17 | [Quêtes, Monde & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quêtes), `52` Yo-kai recherchés, `common_enc_0.02m`, mots de passe & QR | ✅ |
 | 18 | [Méthodologie RE](docs/18-methodologie-re.md) | procédure complète : `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
+| 19 | [Catalogue Yo-kai & Boss](docs/19-catalogue-yokai.md) | liste exhaustive des `398` entrées (`5` légendaires, `59` rares, `213` normaux, `121` boss) avec offsets et hashes | ✅ |
 | 99 | [Impasses](docs/99-impasses.md) | hypothèses réfutées | — |
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu

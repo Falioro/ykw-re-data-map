@@ -47,6 +47,7 @@ what `tools/validate.py` is for.
 | 16 | [Items, Fusions & Shops](docs/16-objets-fusions-boutiques.md) | `item_config_0.05d` (`381` items, `60` equipment), `combine_config` (`44` fusions), `30` shops | ✅ |
 | 17 | [Quests, World & Codes](docs/17-quetes-monde-et-codes.md) | `quest_config_0.02` (`142` quests), `52` wanted Yo-kai, `common_enc_0.02m`, passwords & QR | ✅ |
 | 18 | [RE Methodology](docs/18-methodologie-re.md) | end-to-end procedure: `lzss`/`arc0`/`cfgbin`/`xq`, Ghidra, Rizin, REA, Azahar + GDB | ✅ |
+| 19 | [Yo-kai & Boss Catalog](docs/19-catalogue-yokai.md) | complete list of all `398` entries (`5` legendaries, `59` rares, `213` normals, `121` bosses) with offsets & hashes | ✅ |
 | 99 | [Dead ends](docs/99-impasses.md) | refuted hypotheses | — |
 
 ✅ proven · 🟡 partial · ❌ unknown
