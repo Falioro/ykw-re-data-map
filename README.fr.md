@@ -154,6 +154,21 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 | `YKW_DATA` | `tests/` | Dossier des `.cfg.bin` extraits ; les tests qui en ont besoin s'ignorent tant qu'elle n'est pas définie |
 | `YKW_CODE` | `tests/` | Chemin du `.code` d'ExeFS décompressé ; les trois tests d'aléa s'ignorent tant qu'il n'est pas défini |
 
+## FAQ
+
+- **« Je veux prédire l'aléatoire du Bingo-kai (Crank-a-kai) »**
+  Oui, c'est **100 % déterministe** et validé en direct sur Azahar : chaque pièce possède son propre état Xorshift128 de `16` octets dans la section `0x0E` de `game1.yw` (`0x8470..0x8670`, voir [docs/06](docs/06-rng.md)). Lancer :
+  ```bash
+  python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --all --count 5
+  ```
+  Ajouter `--names-dir <dossier_extrait>` (contenant `item_config_0.05d`, `item_text_fr`, `chara_param_0.02`, `chara_base_0.04j`, `chara_text_fr`) pour afficher les noms français des Yo-kai et objets.
+- **« Peut-on aussi prédire le recrutement ou les combats depuis `game1.yw` ? »**
+  Non depuis la sauvegarde seule : les tirages de combat et de recrutement (`IsDesireFriend`, canal 1 Xorshift128 à `0x006297CC`) vivent uniquement en RAM et sont amorcés depuis l'horloge système au démarrage (voir [docs/06](docs/06-rng.md) et [docs/07](docs/07-friend-rate.md)).
+- **« Je cherche l'offset ou le hash d'un Yo-kai, d'un objet ou d'une boutique »**
+  Tout est indexé dans les catalogues complets : [19 — Catalogue Yo-kai & Boss](docs/19-catalogue-yokai.md) (`398` entrées), [20 — Catalogue des objets](docs/20-catalogue-objets.md) (`381` objets) et [21 — Catalogue des boutiques](docs/21-catalogue-boutiques.md) (`30` boutiques).
+- **« Je veux faire pareil sur un autre système ou un autre jeu Level-5 3DS »**
+  La procédure complète (extraction ARC0, décompression LZSS, Rizin, Ghidra headless, REA, Azahar + stub GDB) est détaillée pas à pas dans [docs/18-methodologie-re.md](docs/18-methodologie-re.md).
+
 ## Dépannage
 
 | Symptôme | Cause et correctif |

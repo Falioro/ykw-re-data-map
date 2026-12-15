@@ -153,6 +153,21 @@ python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
 | `YKW_DATA` | `tests/` | Folder holding the extracted `.cfg.bin` files; tests that need them skip when it is unset |
 | `YKW_CODE` | `tests/` | Path to the decompressed ExeFS `.code`; the three RNG tests skip when it is unset |
 
+## FAQ
+
+- **"I want to predict the Crank-a-kai RNG"**
+  Yes — it is **100% deterministic** and verified live on Azahar: each coin has its own 16-byte Xorshift128 state in section `0x0E` of `game1.yw` (`0x8470..0x8670`, see [docs/06](docs/06-rng.md)). Run:
+  ```bash
+  python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --all --count 5
+  ```
+  Pass `--names-dir <extracted_dir>` (with `item_config_0.05d`, `item_text_fr`, `chara_param_0.02`, `chara_base_0.04j`, `chara_text_fr`) to print human-readable Yo-kai and item names.
+- **"Can I also predict befriending or battle RNG from `game1.yw`?"**
+  Not from the save file alone: battle rolls and befriending (`IsDesireFriend`, Xorshift128 channel 1 at `0x006297CC`) live only in RAM and are seeded from the system clock on boot (see [docs/06](docs/06-rng.md) and [docs/07](docs/07-friend-rate.md)).
+- **"Where do I find the offset or hash of a Yo-kai, item, or shop?"**
+  Everything is listed in the full catalogs: [19 — Yo-kai & Boss Catalog](docs/19-catalogue-yokai.md) (`398` entries), [20 — Items Catalog](docs/20-catalogue-objets.md) (`381` items), and [21 — Shops Catalog](docs/21-catalogue-boutiques.md) (`30` shops).
+- **"How can I reproduce this reverse engineering myself?"**
+  Follow the step-by-step workflow (ARC0 extraction, LZSS decompression, Rizin, Ghidra headless, REA, Azahar + GDB stub) in [docs/18-methodologie-re.md](docs/18-methodologie-re.md).
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
