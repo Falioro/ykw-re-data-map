@@ -21,7 +21,7 @@ la vtable, d'où le décalage fixe `+4` entre la section et `mgr`).
 | `+0x04` (`0x05CC`) | `+0x08` | `u16` | Seuil / cible Terreur (poids fort, `× 10 000`) | `FUN_00364cac` (`val / 10000`) ; vaut `3` |
 | `+0x06` (`0x05CE`) | `+0x0A` | `u16` | Seuil / cible Terreur (poids faible, `0..9999`) | `FUN_00364cac` (`val % 10000`) ; vaut `30` → `30 030` |
 | `+0x08` (`0x05D0`) | `+0x0C` | `u32` | **Horloge du jour en ticks** | `FUN_002b3a18` / `FUN_002b3afc` ; vaut `0x0001A5E0` = **`108 000`** (`10h00m00s`) |
-| `+0x0C` (`0x05D4`) | `+0x10` | `u32` | Compteur météo / état auxiliaire | vaut `0` sur `ywcmp/before.bin` |
+| `+0x0C` (`0x05D4`) | `+0x10` | `u32` | **Compte à rebours caché Terreur** (frames à `60` Hz, `0..324 000`) | `FUN_0029ed28` / `FUN_0029ecfc` ; vaut `0` sur `ywcmp/before.bin` |
 | `+0x10` (`0x05D8`) | `+0x14` | `u8` | **Météo actuelle** (`GetWeatherNow`) | `FUN_002b39e4(0)` ; vaut `0` (beau temps) |
 | `+0x11..+0x13` (`0x05D9..0x05DB`) | `+0x15..+0x17` | `u8[3]` | **Prévisions / créneaux météo suivants** | `FUN_002b39e4(idx)` (`idx = 1..3`) |
 
@@ -66,7 +66,24 @@ puis `FUN_002ac93c(heure)` :
   injecté dans la variable texte `WEATHER` (`0x0033E748`) par `FUN_0033e578`
   pour le chargement des variantes visuelles/météo de carte.
 
-## Terreur / Oni Time (`*_orge_time.cfg.bin`)
+- **Probabilité de pluie (`1/7`, `0x00371A18..0x00371A38`) :** lors du tirage
+  météo, `FUN_00318a38(1.0)` est comparé à **`0x3E124925`** (`1/7 ≈ 0.14285715`
+  en IEEE 754) : si inférieur, le créneau passe à `1` (pluie), sinon `0`.
+
+## Terreur / Oni Time (`*_orge_time.cfg.bin` et décompte caché)
+
+### 1. Compte à rebours caché (`mgr + 0x10`, `0x05D4`) et facteur `4×` sous la pluie
+
+Prouvé en `.code` (`FUN_0029ed28` / `FUN_0029ecfc`, `FUN_00371fb4`, `0x0042F9D4..0x0042FB54` et `0x004327F4..0x00432814`) :
+
+- **Stockage :** le compte à rebours vit à **`game1.yw @0x05D4`** (`*(u32 *)(mgr + 0x10)` dans `0x005C7A30`), en unités de `1/60` s (`60` Hz).
+- **Tirage initial (`0x004327F4..0x00432814`) :** dès que le flag de déblocage `0xB443AA77` (chapitre 4+) est actif et que le compteur vaut `0`, le jeu tire `u = rand(1.0)` (`0x00318a38`) et initialise :
+  `timer = floor(2160.0 + u * 321840.0)`
+  soit entre **`2 160` (`36` s)** et **`324 000` (`5 400` s = `90` min)**.
+- **Décompte sur le terrain (`0x0042F9D8..0x0042FAF4`, `FUN_00371fb4`) :** à chaque frame en exploration, le multiplicateur vaut `1.0f` (`0x0042FD0C`), ou **`4.0f`** (`0x0042FD14`) si la météo courante est pluvieuse (`[r0 + 0x904] == 3` à `0x0042FAD0`). `FUN_00371fb4` soustrait `dt * s16` du compteur, borné à `0`.
+- **Déclenchement (`0x0042FB00..0x0042FB54`) :** lorsque `FUN_0029ed28()` atteint `0`, `0x0042FB2C` déclenche **`common_trigger 0x29`** (`bl 0x2ca10c`), qui lance l'Heure de la terreur.
+
+### 2. Tables par carte (`*_orge_time.cfg.bin`) et poursuivants
 
 Dans `FUN_0042d528`, le déclenchement compare le compteur courant
 `FUN_002aedfc(mgr)` (`hi × 10 000 + lo` à `mgr + 0x04..+0x06`) au seuil renvoyé
