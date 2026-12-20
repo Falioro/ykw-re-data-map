@@ -1,6 +1,11 @@
 ﻿# ykw-re-data-map
 
-[Français](README.fr.md) | [English](README.md)
+[![Tests](https://github.com/Falioro/ykw-re-data-map/actions/workflows/test.yml/badge.svg)](https://github.com/Falioro/ykw-re-data-map/actions/workflows/test.yml)
+[![Release v1.3](https://img.shields.io/badge/release-v1.3-blue.svg)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
+
+[Français](README.fr.md) | [English](README.md) | [Changelog](CHANGELOG.md)
 
 Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
 tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
