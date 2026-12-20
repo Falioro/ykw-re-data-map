@@ -344,6 +344,190 @@
           ]
         }
       ]
+    },
+    {
+      "id": "battle_config_002i",
+      "path": "battle_config_0.02i.cfg.bin",
+      "aliases": [
+        "battle_config_0.02i.cfg.bin"
+      ],
+      "size": 5904,
+      "nodes": 233,
+      "data_size": 5328,
+      "archive_offset": "0x20294908",
+      "doc": "docs/11-combat.md",
+      "trees": [
+        {
+          "name": "BTL_ACT_WAIT_TIME_INFO",
+          "hash": "0x8DFB4DE3",
+          "count": 87,
+          "count_at": "0xC98",
+          "entry_base": "0xC9C",
+          "stride": 24,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "item_config_005d",
+      "path": "item_config_0.05d.cfg.bin",
+      "aliases": [
+        "item_config_0.05d.cfg.bin"
+      ],
+      "size": 45376,
+      "nodes": 807,
+      "data_size": 44768,
+      "archive_offset": "0x20354408",
+      "doc": "docs/16-objets-fusions-boutiques.md",
+      "trees": [
+        {
+          "name": "ITEM_EQUIPMENT",
+          "hash": "0x7B97BA9E",
+          "count": 60,
+          "entry_base": "0x1C",
+          "stride": 112,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        },
+        {
+          "name": "ITEM_CREATURE",
+          "hash": "0xE2DC2279",
+          "count": 60,
+          "count_at": "0x7A88",
+          "entry_base": "0x7A8C",
+          "stride": 88,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine_config",
+      "path": "combine_config.cfg.bin",
+      "aliases": [
+        "combine_config.cfg.bin"
+      ],
+      "size": 1760,
+      "nodes": 46,
+      "data_size": 1632,
+      "archive_offset": "0x214719C0",
+      "doc": "docs/16-objets-fusions-boutiques.md",
+      "trees": [
+        {
+          "name": "COMBINE_INFO",
+          "hash": "0xF9D0FE0F",
+          "count": 44,
+          "entry_base": "0x1C",
+          "stride": 36,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quest_config_002",
+      "path": "quest_config_0.02.cfg.bin",
+      "aliases": [
+        "quest_config_0.02.cfg.bin"
+      ],
+      "size": 74368,
+      "nodes": 2043,
+      "data_size": 63088,
+      "archive_offset": "0x2145E1A4",
+      "doc": "docs/17-quetes-monde-et-codes.md",
+      "trees": [
+        {
+          "name": "QUEST_CONFIG",
+          "hash": "0x77EF3D06",
+          "count": 142,
+          "entry_base": "0x1C",
+          "stride": 68,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wanted_config_004l",
+      "path": "wanted_config_0.04l.cfg.bin",
+      "aliases": [
+        "wanted_config_0.04l.cfg.bin"
+      ],
+      "size": 2144,
+      "nodes": 93,
+      "data_size": 1760,
+      "archive_offset": "0x2147115C",
+      "doc": "docs/17-quetes-monde-et-codes.md",
+      "trees": [
+        {
+          "name": "WANTED_INFO",
+          "hash": "0x68A7793D",
+          "count": 52,
+          "entry_base": "0x1C",
+          "stride": 16,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t101g00_orge_time",
+      "path": "t101g00_orge_time.cfg.bin",
+      "aliases": [
+        "t101g00_orge_time.cfg.bin"
+      ],
+      "size": 3552,
+      "nodes": 97,
+      "data_size": 2704,
+      "archive_offset": "0x206B0C7C",
+      "doc": "docs/13-meteo-et-heure.md",
+      "trees": [
+        {
+          "name": "ORGE_CONFIG",
+          "hash": "0x087578F0",
+          "count": 95,
+          "entry_base": "0x1C",
+          "stride": 28,
+          "hash_offset": 0,
+          "checks": [
+            {
+              "kind": "separator",
+              "expect": "0xFFFFFF00"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

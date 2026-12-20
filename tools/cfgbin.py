@@ -125,10 +125,12 @@ def sniff(buf: bytes) -> str:
     if len(buf) < HEADER_SIZE:
         return "truncated"
 
-    nodes, data_size, a, b, fmt, flags, count = struct.unpack_from("<7I", buf, 0)
+    nodes, data_size, str_len, str_cnt, fmt, flags, count = struct.unpack_from("<7I", buf, 0)
+    strings_ok = (str_len == 0 and str_cnt == 0) or (
+        str_len > 0 and str_cnt > 0 and DATA_BASE + data_size + str_len <= len(buf)
+    )
     looks_right = (
-        a == 0
-        and b == 0
+        strings_ok
         and flags == MAGIC_FLAGS
         and count > 0
         and data_size > 0

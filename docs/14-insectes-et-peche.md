@@ -17,12 +17,12 @@ et logique de la roue de capture (`FUN_003899ec`, `0x003FAA24`, `FUN_0039075c`,
 
 ### Prix et variantes Rare ★ (`ITEM_CREATURE`, `WM_INSECT_INFO`, `WM_FISH_INFO`)
 
-- **`WM_INSECT_INFO` (`14 × 40 o @0x22F8`, `pc=8`) :** `col[0]` = item normal,
-  `col[6]` = item Rare ★, `col[4]` = CRC vers `WM_OBJECT_DIFFICULTY`,
-  `col[5]` = `70` sur les 3 cigales (`0` ailleurs) **[à confirmer]**.
-- **`WM_FISH_INFO` (`16 × 36 o @0x253C`, `pc=7`) :** `col[0]` = item normal,
-  `col[4]` = item Rare ★, `col[2]` = CRC vers `WM_OBJECT_DIFFICULTY`,
-  `col[6]` = `1` sur Huchon géant / Têtes-de-serpent / Marlin (`0` ailleurs) **[à confirmer]**.
+- **`WM_INSECT_INFO` (`14 × 40 o @0x22F8`, `pc=8`, chargé à `0x003F98D4..0x003F995C` en struct runtime de `24` o) :** `col[0]` = item normal (`+0x00`),
+  `col[6]` = item Rare ★ (`+0x10`), `col[4]` = CRC vers `WM_OBJECT_DIFFICULTY` (`+0x0C` via `0x0048796C`),
+  `col[5]` = `u16` chargé à `+0x08` (`0x003F9920`, vaut `70` sur les 3 cigales, `0` ailleurs).
+- **`WM_FISH_INFO` (`16 × 36 o @0x253C`, `pc=7`, chargé à `0x003F95CC..0x003F9658` en struct runtime de `20` o) :** `col[0]` = item normal (`+0x00`),
+  `col[4]` = item Rare ★ (`+0x0C`), `col[2]` = CRC vers `WM_OBJECT_DIFFICULTY` (`+0x08` via `0x0048796C`),
+  `col[6]` = drapeau `u8` chargé à `+0x07` (`0x003F9654`, vaut `1` sur Huchon géant / Têtes-de-serpent / Marlin, `0` ailleurs).
 - **`ITEM_CREATURE` (`60 × 88 o @0x7A8C`) :** `col[10]` est le **prix de revente**
   (`54..2400` pour les insectes, `108..4800` pour ★ ; `60..3000` et `120..6000`
   pour les poissons), et `col[11]` la **valeur nominale** (`180..8000` /
@@ -57,7 +57,9 @@ structure runtime de **`28` (`0x1C`) octets** :
    en cas de succès, mélange `[0..11]`, remplace **une case `touche (1)` par
    `2` (Or ★)** et positionne la variable script `g22 = 1` (`0x00390A1C..0x00390A50`).
 4. Dans `__WM_OnTapObject_Catch[632..644]`, si `g22 == 0` et que `cmd_1101(8)`
-   est vrai **[à confirmer]**, force `g22 = 1` et place `2` sur une case aléatoire.
+   est vrai (`0x001682A8 → 0x003005FC`, test du bit `8` = `0x100` parmi les `14`
+   boutons `0..13` du pad dans `[r0 + 0xBC]`, verrouillé si `[r3 + 0x1D] != 0`),
+   force `g22 = 1` et place `2` sur une case aléatoire.
    À l'arrêt du curseur sur une case `0` adjacente à `> 0`, le jeu accorde
    **`1/8`** de chance (`cmd_520(8) == 0`) de glisser sur la case gagnante.
 5. **Mélasse / Appât (`case 56` → `FUN_0038ee20`, `WM_UseItem[1128]`) :** tire
