@@ -7,6 +7,8 @@
 
 [French](README.fr.md) | [English](README.md) | [Changelog](CHANGELOG.md)
 
+> **Yo-kai Watch 3DS RE Ecosystem:** **[YKW1 Data Map](https://github.com/Falioro/ykw-re-data-map)** · [YKW2 Psychic Specters Data Map](https://github.com/Falioro/Yo-kai-Watch-2-Psychic-Specters-data-map) · [YKW3 Data Map](https://github.com/Falioro/ykw3-re-data-map) · [YKW1 Kaizo Mod](https://github.com/Falioro/ykw-kaizo)
+
 Data map of **Yo-kai Watch 1** (Nintendo 3DS): containers, `.cfg.bin` tables,
 RAM addresses, save file — and the tools that let you re-check every line
 yourself.
