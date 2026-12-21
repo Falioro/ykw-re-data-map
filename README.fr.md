@@ -83,6 +83,36 @@ Les données sont dans `data/` : `addresses.yml` (le carnet d'adresses RAM,
 éditable à la main) et `tables.json` (description des tables et invariants que
 vérifie le validateur).
 
+## Miroir CLI Rust (`rust/` — `ykw1`)
+
+Un miroir autonome en Rust pur de tous les outils Python est disponible dans
+[`rust/`](rust/), sans aucune dépendance Python à l'exécution et vérifié par
+tests différentiels Rust vs Python (`cargo test`). Les scripts de `tools/`
+restent intacts.
+
+| Outil Python | Sous-commande Rust | Notes |
+|---|---|---|
+| `tools/cfgbin.py` | `ykw1 cfgbin <file>` | Inspecteur d'en-tête, pied T2b et nœuds |
+| `tools/lzss.py` | `ykw1 lzss <rom> [-o <file>]` | Décompresseur LZSS inverse de `.code` |
+| `tools/arc0_extract.py` | `ykw1 arc0 --archive <fa> [--list \| --name <path>]` | Sort avec le code `3` sans pied T2b |
+| `tools/capsule.py` | `ykw1 capsule <capsule_config.cfg.bin>` | Listes de lots du Bingo-kai |
+| `tools/crank_predict.py` | `ykw1 crank-predict --capsule <file> (--save \| --state)` | Prédicteur Xorshift128 des 17 pièces |
+| `tools/friend_rate.py` | `ykw1 friend-rate <chara_param_0.01.cfg.bin>` | 9 classes de recrutement |
+| `tools/yw_save.py` | `ykw1 save {decrypt\|encrypt} <src> <dst> [--seed <n>]` | Chiffrement `game1.yw` / `head.yw` |
+| `tools/yw_sections.py` | `ykw1 sections <decrypted_save>` | Parcours de l'arbre TLV |
+| `tools/items.py` | `ykw1 items <save.yw>` | Lecture de l'inventaire |
+| `tools/medallium.py` | `ykw1 medallium <save.yw> <medal>...` | Activation in-place du Médallium |
+| `tools/live_session.py` | `ykw1 live-session --rom <3ds> [--read <addr>] [--rsp]` | Lanceur GDB + client TCP `--rsp` natif |
+| `tools/xq.py` | `ykw1 xq <script.xq> [--common <file>]` | Désassembleur `XQ32` / `XSEQ` |
+| `tools/validate.py` | `ykw1 validate [--dir <dir>] [--spec <json>] [--quiet]` | Validateur `data/tables.json` |
+
+```bash
+cd rust
+cargo build --release
+cargo test            # tests unitaires + parité différentielle Rust vs Python
+cargo clippy --all-targets -- -D warnings
+```
+
 ## Installation
 
 Python 3.10 ou plus récent, bibliothèque standard uniquement — rien à installer :

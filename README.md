@@ -82,6 +82,35 @@ what `tools/validate.py` is for.
 Data lives in `data/`: `addresses.yml` (the RAM address book, hand-editable) and
 `tables.json` (table descriptions plus the invariants the validator checks).
 
+## Rust CLI mirror (`rust/` — `ykw1`)
+
+A standalone pure-Rust mirror of every Python tool lives in [`rust/`](rust/) with
+zero Python runtime dependency and verified differential parity (`cargo test`).
+The Python scripts in `tools/` remain completely untouched.
+
+| Python tool | Rust subcommand | Notes |
+|---|---|---|
+| `tools/cfgbin.py` | `ykw1 cfgbin <file>` | Format/footer/node inspector |
+| `tools/lzss.py` | `ykw1 lzss <rom> [-o <file>]` | Reverse-LZSS `.code` extractor |
+| `tools/arc0_extract.py` | `ykw1 arc0 --archive <fa> [--list \| --name <path>]` | Exits `3` when extracted blob has no T2b footer |
+| `tools/capsule.py` | `ykw1 capsule <capsule_config.cfg.bin>` | Crank-a-kai prize lists |
+| `tools/crank_predict.py` | `ykw1 crank-predict --capsule <file> (--save \| --state)` | Xorshift128 predictor across all 17 coins |
+| `tools/friend_rate.py` | `ykw1 friend-rate <chara_param_0.01.cfg.bin>` | 9 recruitment tiers |
+| `tools/yw_save.py` | `ykw1 save {decrypt\|encrypt} <src> <dst> [--seed <n>]` | `game1.yw` / `head.yw` cipher |
+| `tools/yw_sections.py` | `ykw1 sections <decrypted_save>` | TLV section tree walker |
+| `tools/items.py` | `ykw1 items <save.yw>` | Save inventory reader |
+| `tools/medallium.py` | `ykw1 medallium <save.yw> <medal>...` | In-place Medallium bitset editor |
+| `tools/live_session.py` | `ykw1 live-session --rom <3ds> [--read <addr>] [--rsp]` | GDB stub launcher + native TCP `--rsp` reader |
+| `tools/xq.py` | `ykw1 xq <script.xq> [--common <file>]` | `XQ32` / `XSEQ` disassembler |
+| `tools/validate.py` | `ykw1 validate [--dir <dir>] [--spec <json>] [--quiet]` | `data/tables.json` invariant checker |
+
+```bash
+cd rust
+cargo build --release
+cargo test            # unit tests + Rust-vs-Python differential parity
+cargo clippy --all-targets -- -D warnings
+```
+
 ## Install
 
 Python 3.10 or newer, standard library only — nothing to install:
