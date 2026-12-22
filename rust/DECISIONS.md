@@ -1,7 +1,7 @@
 # Architecture Decisions — `ykw1` (Pure Rust Mirror)
 
-These ADRs govern the pure-Rust CLI mirror of `ykw-re-data-map/tools/*.py`,
-agreed before implementation (ADR-001 through ADR-007).
+These ADRs govern the pure-Rust CLI mirror of `ykw1-re-data-map/tools/*.py`,
+agreed before implementation (ADR-001 through ADR-008).
 
 ## ADR-001 — Unified Binary Shape
 Build a single unified CLI binary `ykw1` inside `rust/` with one subcommand per
@@ -43,3 +43,20 @@ a mandatory user review checkpoint after each repository completes.
 Update `.gitignore` (`rust/target/`), `.github/workflows/test.yml`, `README.md`,
 and `README.fr.md`. Never store ROMs, `.code` binaries, extracted game assets,
 saves, or encryption keys (`LEGAL.md`). Do not commit or push before user review.
+
+## ADR-008 — Duplication & Future Shared `ykw-core` Crate
+The three data maps (`ykw1-re-data-map`, `ykw2-re-data-map`, `ykw3-re-data-map`)
+currently maintain independent Rust crates and Python `tools/` so each repository
+stays self-contained, cloneable on its own, and free of cross-repo coupling.
+
+**Accepted duplication (watch list):** core Level-5/3DS format parsers overlap
+substantially across the three repositories — `lzss`, `l5cc`, `arc0`, `cfgbin`,
+`xq`, `rng`, `yw_save` (`YWCipher` / AES-128-CCM), and the TCP GDB RSP client.
+Any bug fix in one of these shared layers must currently be ported across all
+three repositories.
+
+**Future evolution path (trigger criteria):** if cross-game parser fixes become
+frequent or a fourth Level-5 title is added, extract those shared format modules
+into a standalone `ykw-core` crate (or a Cargo workspace monorepo) with per-game
+schema/offset specs remaining in each data map. Until then, keep each mirror
+standalone with automated differential parity tests against its local `tools/*.py`.

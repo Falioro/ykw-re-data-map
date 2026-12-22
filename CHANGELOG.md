@@ -1,7 +1,24 @@
 # Changelog
 
-Notable changes to **ykw-re-data-map** (Yo-kai Watch 1, Nintendo 3DS, Europe).
+Notable changes to **ykw1-re-data-map** (Yo-kai Watch 1, Nintendo 3DS, Europe).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the Git tags.
+
+## [1.4] - 2026-12-22
+
+### Added
+- **Pure-Rust CLI mirror `ykw1` (`rust/`)**: standalone binary mirroring all 13 Python tools (`lzss`, `cfgbin`, `save`, `sections`, `xq`, `arc0`, `capsule`, `items`, `medallium`, `friend-rate`, `crank-predict`, `validate`, `live-session` with native TCP `--rsp` GDB reader), zero Python runtime dependency.
+- Automated Rust-vs-Python differential parity tests (`rust/tests/parity.rs`) and `rust` CI job on Ubuntu + Windows (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
+- `.github/dependabot.yml` for weekly `github-actions` and `cargo` (`rust/`) dependency updates.
+- `ADR-008` in `rust/DECISIONS.md` documenting parser duplication across YKW1/YKW2/YKW3 and the future shared `ykw-core` crate evolution path.
+
+### Changed
+- Repository renamed from `ykw-re-data-map` to **`ykw1-re-data-map`**; badges, URLs, clone snippet, docs, and Cargo metadata updated (GitHub redirects the old URL).
+- Dual-license metadata harmonized: MIT badge/section explicitly covers `tools/`, `tests/`, and `rust/`; added `Docs: CC BY-NC-SA 4.0` badge linking to `LICENSE-docs.md`.
+- Removed broken links to the private `ykw-kaizo` repository from public READMEs and updated ecosystem links to `ykw2-re-data-map`.
+- Bumped `rust/Cargo.toml` version to `1.4.0`.
+
+### Fixed
+- `LICENSE-docs.md`: fixed broken link `[LICENSE-tools.md](LICENSE-tools.md)` → `[LICENSE](LICENSE)` and explicitly included `tests/` and `rust/`.
 
 ## [1.3] - 2026-12-20
 

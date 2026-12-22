@@ -7,7 +7,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 #[command(
     name = "ykw1",
     version,
-    about = "Pure-Rust CLI mirror of ykw-re-data-map tools (Yo-kai Watch 1, Nintendo 3DS)"
+    about = "Pure-Rust CLI mirror of ykw1-re-data-map tools (Yo-kai Watch 1, Nintendo 3DS)"
 )]
 struct Cli {
     #[command(subcommand)]

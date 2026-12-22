@@ -1,4 +1,4 @@
-# Migration Map — `ykw-re-data-map` → `ykw1`
+# Migration Map — `ykw1-re-data-map` → `ykw1`
 
 | Wave | Python Tool | Rust Module | Subcommand | Status | Parity & Tests |
 |---|---|---|---|---|---|

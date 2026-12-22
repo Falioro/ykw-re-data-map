@@ -1,7 +1,7 @@
 # 18 — Méthodologie de rétro-ingénierie (comment reproduire)
 
 Cette page documente la **procédure complète** et les **outils** utilisés pour
-construire et vérifier `ykw-re-data-map` sur Yo-kai Watch 1 (3DS, EU). Elle
+construire et vérifier `ykw1-re-data-map` sur Yo-kai Watch 1 (3DS, EU). Elle
 permet à n'importe qui de reproduire chaque mesure ou d'appliquer la même
 démarche à un autre titre Level-5 3DS.
 

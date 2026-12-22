@@ -1,13 +1,14 @@
-﻿# ykw-re-data-map
+﻿# ykw1-re-data-map
 
-[![Tests](https://github.com/Falioro/ykw-re-data-map/actions/workflows/test.yml/badge.svg)](https://github.com/Falioro/ykw-re-data-map/actions/workflows/test.yml)
-[![Release v1.3](https://img.shields.io/badge/release-v1.3-blue.svg)](CHANGELOG.md)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Tests](https://github.com/Falioro/ykw1-re-data-map/actions/workflows/test.yml/badge.svg)](https://github.com/Falioro/ykw1-re-data-map/actions/workflows/test.yml)
+[![Release v1.4](https://img.shields.io/badge/release-v1.4-blue.svg)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
+[![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE-docs.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
 
 [Français](README.fr.md) | [English](README.md) | [Changelog](CHANGELOG.md)
 
-> **Écosystème Yo-kai Watch 3DS RE :** **[YKW1 Data Map](https://github.com/Falioro/ykw-re-data-map)** · [YKW2 Spectres Psychiques Data Map](https://github.com/Falioro/Yo-kai-Watch-2-Psychic-Specters-data-map) · [YKW3 Data Map](https://github.com/Falioro/ykw3-re-data-map) · [YKW1 Mod Kaizo](https://github.com/Falioro/ykw-kaizo)
+> **Écosystème Yo-kai Watch 3DS RE :** **[YKW1 Data Map](https://github.com/Falioro/ykw1-re-data-map)** · [YKW2 Spectres Psychiques Data Map](https://github.com/Falioro/ykw2-re-data-map) · [YKW3 Data Map](https://github.com/Falioro/ykw3-re-data-map)
 
 Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
 tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
@@ -118,8 +119,8 @@ cargo clippy --all-targets -- -D warnings
 Python 3.10 ou plus récent, bibliothèque standard uniquement — rien à installer :
 
 ```bash
-git clone https://github.com/Falioro/ykw-re-data-map
-cd ykw-re-data-map
+git clone https://github.com/Falioro/ykw1-re-data-map
+cd ykw1-re-data-map
 ```
 
 Il faut un dump du jeu que **vous** possédez, et ses fichiers extraits dans un
@@ -250,8 +251,7 @@ Voir [docs/18-methodologie-re.md](docs/18-methodologie-re.md) pour la procédure
 - **[Rizin](https://github.com/rizinorg/rizin)** — désassemblage ARM32 rapide et inspection des tables binaires ;
 - **[REA (Reverse Engineer Anything)](https://github.com/morluto/rea)** — serveur MCP de rétro-ingénierie assistée ;
 - **[CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)** — implémentation de référence du format Level-5 T2b (`.cfg.bin`) ;
-- **[Mt. Wildwood Wiki](https://mtwildwood.net/fr/yw1/)** — référence communautaire utilisée pour vérifier la couverture des mécaniques ;
-- **[ykw-kaizo](https://github.com/Falioro/ykw-kaizo)** — projet dérivé de mod Kaizo / Hardcore utilisant cette cartographie.
+- **[Mt. Wildwood Wiki](https://mtwildwood.net/fr/yw1/)** — référence communautaire utilisée pour vérifier la couverture des mécaniques.
 
 ## Contribuer
 
@@ -263,7 +263,7 @@ Une affirmation réfutée vaut autant qu'une confirmation — elle va dans
 ## Licence
 
 - `docs/` et `data/` : [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/` : [MIT](LICENSE)
+- `tools/`, `tests/` et `rust/` : [MIT](LICENSE)
 
 ## Avertissement
 

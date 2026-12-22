@@ -1,4 +1,4 @@
-//! Pure-Rust mirror of `ykw-re-data-map/tools/*.py`.
+//! Pure-Rust mirror of `ykw1-re-data-map/tools/*.py`.
 
 pub mod arc0;
 pub mod capsule;

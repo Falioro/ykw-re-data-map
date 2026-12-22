@@ -1,9 +1,10 @@
 [package]
 name = "ykw1"
-version = "0.1.0"
+version = "1.4.0"
 edition = "2021"
 license = "MIT"
-description = "Pure-Rust CLI mirror of ykw-re-data-map tools (Yo-kai Watch 1, Nintendo 3DS)"
+repository = "https://github.com/Falioro/ykw1-re-data-map"
+description = "Pure-Rust CLI mirror of ykw1-re-data-map tools (Yo-kai Watch 1, Nintendo 3DS)"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
