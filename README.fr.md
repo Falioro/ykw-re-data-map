@@ -6,33 +6,33 @@
 [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/docs%20%26%20data-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE-docs.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
 
-[Français](README.fr.md) | [English](README.md) | [Changelog](CHANGELOG.md)
+[Français](README.fr.md) | [English](README.md) | [Changelog](CHANGELOG.md) | [Licence](LICENSE)
 
 > **Écosystème Yo-kai Watch 3DS RE :** **[YKW1 Data Map](https://github.com/Falioro/ykw1-re-data-map)** · [YKW2 Spectres Psychiques Data Map](https://github.com/Falioro/ykw2-re-data-map) · [YKW3 Data Map](https://github.com/Falioro/ykw3-re-data-map)
 
-Cartographie des données de **Yo-kai Watch 1** (Nintendo 3DS) : conteneurs,
-tables `.cfg.bin`, adresses mémoire vive, sauvegarde — et les outils pour
-re-vérifier chaque ligne soi-même.
+Cartographie technique de **Yo-kai Watch 1** (Nintendo 3DS, version
+européenne) : conteneurs NCSD/NCCH/ExeFS/RomFS, archives `ARC0`, tables
+`.cfg.bin` T2b, scripts `.xq`, PRNG, sauvegarde, formules de combat et adresses
+mémoire vive/`.code` vérifiées — accompagnée d'outils Python autonomes
+(bibliothèque standard uniquement) pour re-vérifier chaque mesure soi-même.
 
-Chaque affirmation porte son **offset** (dans un fichier) ou son **adresse**
-(en mémoire). Ce qui n'est pas prouvé est marqué `[à confirmer]`.
+**Discipline de preuve :** chaque affirmation cite son **offset fichier** ou son
+**adresse mémoire**. Ce qui n'est pas encore prouvé porte la balise
+`[à confirmer]`. Aucun fichier du jeu, binaire `.code`, sauvegarde ou clé n'est
+présent dans ce dépôt (voir [LEGAL.md](LEGAL.md)).
 
-## Cible
+## Cible mesurée
 
-| | |
+| Champ | Valeur |
 |---|---|
-| Jeu | Yo-kai Watch (Level-5, 2013) — version **européenne** |
-| Support | `.3ds` (CCI/NCSD), 1,24 Go, **non chiffrée** |
-| Product code | `CTR-P-AYWP` |
+| Jeu | Yo-kai Watch (Level-5, 2013) — **Europe** |
+| Support | `.3ds` (CCI/NCSD), `1,24 Go`, **non chiffrée** |
+| Product Code | `CTR-P-AYWP` |
 | Title ID | `0004000000167800` |
 | Émulateur | Azahar 2126.2, stub GDB intégré (`-g 24689`) |
 | Débogueur | `arm-none-eabi-gdb` 14.2 |
 
-Tout ce qui est publié ici a été mesuré sur **cette** version. Sur US/JP la
-structure logique reste valable, mais les tailles et les compteurs changent :
-c'est à ça que sert `tools/validate.py`.
-
-## La carte
+## Carte des systèmes
 
 | # | Page | Système | Statut |
 |---|---|---|---|
@@ -62,212 +62,100 @@ c'est à ça que sert `tools/validate.py`.
 
 ✅ prouvé · 🟡 partiel · ❌ inconnu
 
-## Ce que répondent les outils
+## Outils (`tools/` — stdlib Python uniquement)
 
-| Script | Question |
+| Script | Rôle |
 |---|---|
-| `tools/cfgbin.py` | Comment est fait un `.cfg.bin` ? En-tête, parcours des nœuds, `nombre × pas`, pied T2b — bibliothèque utilisée par les autres scripts, sans ligne de commande |
-| `tools/lzss.py` | Décompresser le `.code` d'ExeFS (le LZSS à rebours que le loader applique) ; la sortie est vérifiée contre un dump de la mémoire (**0 octet d'écart sur 3 934 184**) |
-| `tools/arc0_extract.py` | Extraire un fichier nommé de l'archive `yw1_a.fa` |
-| `tools/capsule.py` | Quelles sont les listes de lots du Bingo-kai et leurs poids ? |
-| `tools/crank_predict.py` | Prédire les prochains tirages du Bingo-kai (les 17 pièces) depuis `game1.yw` (section `0x0E`, Xorshift128) ou un état manuel |
-| `tools/friend_rate.py` | Quelles sont les neuf classes de recrutement de `chara_param` ? |
-| `tools/yw_save.py` | Déchiffrer ou re-chiffrer `game1.yw` |
-| `tools/yw_sections.py` | Parcourir l'arbre des sections d'une sauvegarde déchiffrée |
-| `tools/items.py` | Quels objets contient cette sauvegarde ? |
-| `tools/medallium.py` | Activer des entrées du Médallium dans cette sauvegarde |
-| `tools/live_session.py` | Lire la FCRAM par le stub GDB d'Azahar, en refusant les adresses que l'exheader ne mappe pas |
+| `tools/cfgbin.py` | Bibliothèque `.cfg.bin` (en-tête, parcours des nœuds, `nombre × pas`, pied T2b) — sans CLI |
+| `tools/lzss.py` | Décompresser le `.code` d'ExeFS (LZSS inverse vérifié contre un dump RAM : **0 octet d'écart sur 3 934 184**) |
+| `tools/arc0_extract.py` | Lister, chercher (`--grep`) et extraire un fichier nommé de l'archive `yw1_a.fa` |
+| `tools/capsule.py` | Inspecter les listes de lots du Bingo-kai et leurs poids |
+| `tools/crank_predict.py` | Prédire les prochains tirages du Bingo-kai (17 pièces) depuis `game1.yw` (section `0x0E`, Xorshift128) ou un état manuel |
+| `tools/friend_rate.py` | Lister les neuf classes de recrutement de `chara_param` |
+| `tools/yw_save.py` | Déchiffrer ou re-chiffrer `game1.yw` / `head.yw` |
+| `tools/yw_sections.py` | Parcourir l'arbre des sections TLV d'une sauvegarde déchiffrée |
+| `tools/items.py` | Lire l'inventaire depuis un `game1.yw` chiffré |
+| `tools/medallium.py` | Activer des entrées du Médallium dans une sauvegarde |
+| `tools/live_session.py` | Lire la FCRAM par le stub GDB d'Azahar (`-g 24689`), en refusant les adresses non mappées |
 | `tools/xq.py` | Décompresser et désassembler un script `.xq` (`XQ32` / `XSEQ`) |
-| `tools/validate.py` | Re-vérifier `data/tables.json` sur des fichiers que vous avez extraits |
+| `tools/validate.py` | Valider en lecture seule les tables extraites contre [`data/tables.json`](data/tables.json) |
 
-Les données sont dans `data/` : `addresses.yml` (le carnet d'adresses RAM,
-éditable à la main) et `tables.json` (description des tables et invariants que
-vérifie le validateur).
+Les données sont dans `data/` : [`data/addresses.yml`](data/addresses.yml)
+(carnet d'adresses RAM éditable à la main) et [`data/tables.json`](data/tables.json)
+(description des tables et invariants).
 
 ## Miroir CLI Rust (`rust/` — `ykw1`)
 
 Un miroir autonome en Rust pur de tous les outils Python est disponible dans
-[`rust/`](rust/), sans aucune dépendance Python à l'exécution et vérifié par
-tests différentiels Rust vs Python (`cargo test`). Les scripts de `tools/`
-restent intacts.
+[`rust/`](rust/), sans dépendance Python à l'exécution (incluant un client TCP
+GDB RSP natif pour `live-session`) et vérifié par tests différentiels Rust vs
+Python (`cargo test`). `tools/` reste intact.
 
-| Outil Python | Sous-commande Rust | Notes |
-|---|---|---|
-| `tools/cfgbin.py` | `ykw1 cfgbin <file>` | Inspecteur d'en-tête, pied T2b et nœuds |
-| `tools/lzss.py` | `ykw1 lzss <rom> [-o <file>]` | Décompresseur LZSS inverse de `.code` |
-| `tools/arc0_extract.py` | `ykw1 arc0 --archive <fa> [--list \| --name <path>]` | Sort avec le code `3` sans pied T2b |
-| `tools/capsule.py` | `ykw1 capsule <capsule_config.cfg.bin>` | Listes de lots du Bingo-kai |
-| `tools/crank_predict.py` | `ykw1 crank-predict --capsule <file> (--save \| --state)` | Prédicteur Xorshift128 des 17 pièces |
-| `tools/friend_rate.py` | `ykw1 friend-rate <chara_param_0.01.cfg.bin>` | 9 classes de recrutement |
-| `tools/yw_save.py` | `ykw1 save {decrypt\|encrypt} <src> <dst> [--seed <n>]` | Chiffrement `game1.yw` / `head.yw` |
-| `tools/yw_sections.py` | `ykw1 sections <decrypted_save>` | Parcours de l'arbre TLV |
-| `tools/items.py` | `ykw1 items <save.yw>` | Lecture de l'inventaire |
-| `tools/medallium.py` | `ykw1 medallium <save.yw> <medal>...` | Activation in-place du Médallium |
-| `tools/live_session.py` | `ykw1 live-session --rom <3ds> [--read <addr>] [--rsp]` | Lanceur GDB + client TCP `--rsp` natif |
-| `tools/xq.py` | `ykw1 xq <script.xq> [--common <file>]` | Désassembleur `XQ32` / `XSEQ` |
-| `tools/validate.py` | `ykw1 validate [--dir <dir>] [--spec <json>] [--quiet]` | Validateur `data/tables.json` |
+| Outil Python | Sous-commande Rust |
+|---|---|
+| `tools/cfgbin.py` | `ykw1 cfgbin <file>` |
+| `tools/lzss.py` | `ykw1 lzss <rom> [-o <file>]` |
+| `tools/arc0_extract.py` | `ykw1 arc0 --archive <fa> [--list \| --name <path>]` |
+| `tools/capsule.py` | `ykw1 capsule <capsule_config.cfg.bin>` |
+| `tools/crank_predict.py` | `ykw1 crank-predict --capsule <file> (--save \| --state)` |
+| `tools/friend_rate.py` | `ykw1 friend-rate <chara_param_0.01.cfg.bin>` |
+| `tools/yw_save.py` | `ykw1 save {decrypt\|encrypt} <src> <dst> [--seed <n>]` |
+| `tools/yw_sections.py` | `ykw1 sections <decrypted_save>` |
+| `tools/items.py` | `ykw1 items <save.yw>` |
+| `tools/medallium.py` | `ykw1 medallium <save.yw> <medal>...` |
+| `tools/live_session.py` | `ykw1 live-session --rom <3ds> [--read <addr>] [--rsp]` |
+| `tools/xq.py` | `ykw1 xq <script.xq> [--common <file>]` |
+| `tools/validate.py` | `ykw1 validate [--dir <dir>] [--spec <json>] [--quiet]` |
 
-```bash
+```powershell
 cd rust
 cargo build --release
 cargo test            # tests unitaires + parité différentielle Rust vs Python
 cargo clippy --all-targets -- -D warnings
 ```
 
-## Installation
-
-Python 3.10 ou plus récent, bibliothèque standard uniquement — rien à installer :
-
-```bash
-git clone https://github.com/Falioro/ykw1-re-data-map
-cd ykw1-re-data-map
-```
-
-Il faut un dump du jeu que **vous** possédez, et ses fichiers extraits dans un
-dossier (voir [docs/01](docs/01-romfs-arc0.md) pour l'extraction).
-
 ## Démarrage rapide
 
-La suite de tests n'a besoin d'aucun fichier du jeu — elle construit ses propres
-images CfgBin en mémoire :
+```powershell
+# 1. Tests unitaires autonomes (aucune ROM requise, 173 tests / 21 ignorés)
+python -W error::ResourceWarning -m unittest discover -s tests -v
 
-```bash
-python -m unittest discover -s tests
-# Ran 173 tests in 0.08s
-# OK (skipped=21)
+# 2. Validation des tables extraites de votre propre dump
+python tools/validate.py --dir C:\chemin\vers\fichiers_extraits
+
+# 3. Tests complets avec artefacts locaux (hors dépôt)
+$env:YKW_DATA = "C:\chemin\vers\extraits"
+$env:YKW_CODE = "C:\chemin\vers\code.bin"
+$env:YKW_ROM  = "C:\chemin\vers\jeu.3ds"
+$env:YKW_SAVE = "C:\chemin\vers\game1_body.bin"
+python -W error::ResourceWarning -m unittest discover -s tests -v
 ```
 
-Ensuite, vérifier que les tables extraites correspondent à ce qui est documenté :
+## FAQ pratique
 
-```bash
-python tools/validate.py --dir /chemin/vers/fichiers_extraits
-```
-
-`validate.py` ne modifie rien : il ouvre les fichiers en lecture seule et
-compare aux valeurs de `data/tables.json`. Sortie attendue :
-
-```
-capsule_config.cfg.bin
-  [ok]   taille = 24032
-  [ok]   data_size @0x04 = 23744
-  [ok]   nœuds @0x00 = 681
-  [ok]   CAPSULE_CONFIG_INFO : compte à 0x18 = 359
-  [ok]   CAPSULE_CONFIG_INFO : 359 entrées x 52 o depuis 0x1C
-  [ok]   CAPSULE_CONFIG_INFO : somme A..E == 100 sur 359/359
-  ...
-```
-
-## Usage
-
-**Une sauvegarde, du fichier chiffré aux sections lisibles.** `items.py` et
-`medallium.py` prennent le fichier chiffré et déchiffrent en mémoire ; les deux
-autres travaillent sur une copie déchiffrée :
-
-```bash
-python tools/yw_save.py decrypt game1.yw game1.clear.yw
-python tools/yw_sections.py game1.clear.yw
-python tools/items.py game1.yw
-```
-
-**Un fichier de l'archive.** `tools/arc0_extract.py` décode seul les tables de
-répertoires, d'entrées et de noms de l'ARC0 (`--index` est optionnel) ; `--list`
-et `--grep` le fouillent :
-
-```bash
-python tools/arc0_extract.py --archive yw1_a.fa \
-    --name data/res/character/chara_param_0.01.cfg.bin
-```
-
-**La mémoire pendant que le jeu tourne.** Lancer Azahar avec `-g 24689` **et**
-cocher *Debugging → Enable GDB stub* (`-g` ne fait que fixer le port) :
-
-```bash
-python tools/live_session.py --rom game.3ds --read 0x0853A000 --words 16
-```
-
-## Configuration
-
-| Variable | Utilisée par | Sens |
-|---|---|---|
-| `YKW_DATA` | `tests/` | Dossier des `.cfg.bin` extraits ; les tests qui en ont besoin s'ignorent tant qu'elle n'est pas définie |
-| `YKW_CODE` | `tests/` | Chemin du `.code` d'ExeFS décompressé ; les trois tests d'aléa s'ignorent tant qu'il n'est pas défini |
-
-## FAQ
-
-- **« Je veux prédire l'aléatoire du Bingo-kai (Crank-a-kai) »**
-  Oui, c'est **100 % déterministe** et validé en direct sur Azahar : chaque pièce possède son propre état Xorshift128 de `16` octets dans la section `0x0E` de `game1.yw` (`0x8470..0x8670`, voir [docs/06](docs/06-rng.md)). Lancer :
+- **Peut-on prédire l'aléatoire du Bingo-kai (Crank-a-kai) depuis `game1.yw` ?**
+  Oui, c'est **100 % déterministe** et validé en direct sur Azahar : chaque pièce possède son propre état Xorshift128 de `16` octets dans la section `0x0E` de `game1.yw` (`0x8470..0x8670`, voir [docs/06](docs/06-rng.md)) :
   ```bash
   python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --all --count 5
   python tools/crank_predict.py --capsule capsule_config.cfg.bin --save game1.yw --names-dir <dossier_extrait> --find "Damona"
   ```
-  Ajouter `--names-dir <dossier_extrait>` (contenant `item_config_0.05d`, `item_text_fr`, `chara_param_0.02`, `chara_base_0.04j`, `chara_text_fr`) pour afficher les noms français des Yo-kai et objets.
-- **« Peut-on aussi prédire le recrutement ou les combats depuis `game1.yw` ? »**
-  Non depuis la sauvegarde seule : les tirages de combat et de recrutement (`IsDesireFriend`, canal 1 Xorshift128 à `0x006297CC`) vivent uniquement en RAM et sont amorcés depuis l'horloge système au démarrage (voir [docs/06](docs/06-rng.md) et [docs/07](docs/07-friend-rate.md)).
-- **« Je cherche l'offset ou le hash d'un Yo-kai, d'un objet ou d'une boutique »**
-  Tout est indexé dans les catalogues complets : [19 — Catalogue Yo-kai & Boss](docs/19-catalogue-yokai.md) (`398` entrées), [20 — Catalogue des objets](docs/20-catalogue-objets.md) (`381` objets) et [21 — Catalogue des boutiques](docs/21-catalogue-boutiques.md) (`30` boutiques).
-- **« Je veux faire pareil sur un autre système ou un autre jeu Level-5 3DS »**
-  La procédure complète (extraction ARC0, décompression LZSS, Rizin, Ghidra headless, REA, Azahar + stub GDB) est détaillée pas à pas dans [docs/18-methodologie-re.md](docs/18-methodologie-re.md).
-
-## Dépannage
-
-| Symptôme | Cause et correctif |
-|---|---|
-| `FileNotFoundError: chara_param_0.01.cfg.bin` | Le dossier n'a pas été indiqué : définir `YKW_DATA`, ou ne lancer que les tests autonomes |
-| `gdb: connection timed out` | Le stub est désactivé dans l'émulateur, `-g` ne l'active pas : *Debugging → Enable GDB stub* |
-| CRC incorrect dans `yw_save.py` | Ce n'est pas un `game1.yw` de cette version, ou le fichier est déjà déchiffré |
-| `validate.py` signale une taille fausse | Le fichier extrait vient d'une autre région — la structure tient, les compteurs non |
-| Une adresse ne contient plus la valeur | La FCRAM bouge à chaque redémarrage de l'émulateur : la re-localiser, voir [docs/04](docs/04-ram.md) |
-
-## Conventions
-
-- **Offsets de fichier** : hexadécimal, relatifs au début du fichier.
-- **Adresses** : hexadécimal, absolues en FCRAM (`0x08xxxxxx`). Elles changent
-  à chaque redémarrage de l'émulateur — les re-localiser avant de s'en servir.
-- **Statut** d'une affirmation : `prouvé` (mesuré, avec la preuve),
-  `[à confirmer]` (hypothèse en cours), ou listé dans
-  [99-impasses](docs/99-impasses.md) (réfuté, avec le test qui l'a réfuté).
-- Un compteur se valide toujours par `nombre × taille == taille de section`.
-  Une table dont le produit ne tombe pas juste est mal parsée.
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -v          # 173 tests, 21 ignorés
-YKW_DATA=/chemin/vers/fichiers_extraits YKW_CODE=/chemin/vers/code.bin \
-    YKW_ROM=/chemin/vers/jeu.3ds YKW_SAVE=/chemin/vers/game1_body.bin \
-    python -m unittest discover -s tests -v      # tout s'exécute (0 ignoré)
-```
-
-Les 20 ignorés sont des mesures, pas du code : ils vérifient sur les vrais
-fichiers les invariants qu'affirment les pages (`chara_param`, `chara_base`,
-`chara_ability`, le LCG) et ont besoin de `YKW_DATA` / `YKW_CODE`.
-
-## Dépôts et outils utilisés
-
-Voir [docs/18-methodologie-re.md](docs/18-methodologie-re.md) pour la procédure complète :
-
-- **[Azahar](https://github.com/azahar-emu/azahar)** — émulateur Nintendo 3DS et stub GDB intégré (`-g 24689`) ;
-- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** — analyse statique et décompilation ARM32 en mode headless ;
-- **[Rizin](https://github.com/rizinorg/rizin)** — désassemblage ARM32 rapide et inspection des tables binaires ;
-- **[REA (Reverse Engineer Anything)](https://github.com/morluto/rea)** — serveur MCP de rétro-ingénierie assistée ;
-- **[CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)** — implémentation de référence du format Level-5 T2b (`.cfg.bin`) ;
-- **[Mt. Wildwood Wiki](https://mtwildwood.net/fr/yw1/)** — référence communautaire utilisée pour vérifier la couverture des mécaniques.
-
-## Contribuer
-
-Les corrections sont bienvenues, surtout celles qui **contredisent** une page :
-ouvrez une issue avec l'offset, la valeur lue et la commande qui l'a produite.
-Une affirmation réfutée vaut autant qu'une confirmation — elle va dans
-[99-impasses](docs/99-impasses.md).
+- **Peut-on aussi prédire le recrutement ou les combats depuis `game1.yw` ?**
+  Non : les tirages de combat et de recrutement (`IsDesireFriend`, canal 1 Xorshift128 à `0x006297CC`) vivent uniquement en RAM et sont amorcés depuis l'horloge système au démarrage (voir [docs/06](docs/06-rng.md) et [docs/07](docs/07-friend-rate.md)).
+- **Où trouver l'offset ou le hash d'un Yo-kai, d'un objet ou d'une boutique ?**
+  Dans les catalogues complets : [19 — Catalogue Yo-kai & Boss](docs/19-catalogue-yokai.md) (`398` entrées), [20 — Catalogue des objets](docs/20-catalogue-objets.md) (`381` objets) et [21 — Catalogue des boutiques](docs/21-catalogue-boutiques.md) (`30` boutiques).
+- **Comment vérifier une autre région (US / JP) ou reproduire cette démarche ?**
+  Extrayez les fichiers avec `tools/arc0_extract.py` puis lancez `tools/validate.py` pour voir les écarts de compteurs ou de tailles. La procédure complète ([Azahar](https://github.com/azahar-emu/azahar), [Ghidra](https://github.com/NationalSecurityAgency/ghidra), [Rizin](https://github.com/rizinorg/rizin), [REA](https://github.com/morluto/rea), [CfgBinEditor](https://github.com/onepiecefreak3/CfgBinEditor)) est dans [docs/18-methodologie-re.md](docs/18-methodologie-re.md).
+- **Pourquoi aucune ROM ni aucun `.cfg.bin` n'est fourni ?**
+  Par sécurité et légalité ([LEGAL.md](LEGAL.md)). Tous les tests unitaires fonctionnent hors ligne grâce à des images binaires synthétiques en mémoire.
 
 ## Licence
 
-- `docs/` et `data/` : [CC BY-NC-SA 4.0](LICENSE-docs.md)
-- `tools/`, `tests/` et `rust/` : [MIT](LICENSE)
+- `docs/` et `data/`: [CC BY-NC-SA 4.0](LICENSE-docs.md)
+- `tools/`, `tests/` et `rust/`: [MIT](LICENSE)
 
 ## Avertissement
 
 Projet de recherche indépendant, sans affiliation avec Nintendo, Level-5 ou
 leurs filiales. Aucun fichier du jeu n'est hébergé ni distribué ici : uniquement
-des notes, des structures et des scripts. Vous devez fournir votre propre dump.
-Voir [LEGAL.md](LEGAL.md).
+des notes, des structures, des mesures et des scripts. Vous devez fournir votre
+propre dump. Voir [LEGAL.md](LEGAL.md).
